@@ -1,6 +1,6 @@
 # Preferences: plan
 
-Status: approved, steps 1 to 4 built on the branch `preferences` (19 December 2026). Source: `feedback.md`, "Round 2" (git history, commit 77f979f) and step 3 of ROUND3.md.
+Status: approved, steps 1 to 4 released as 1.4.0 (19 December 2026). Source: `feedback.md`, "Round 2" (git history, commit 77f979f) and step 3 of ROUND3.md.
 
 ## Idea
 
@@ -56,3 +56,5 @@ Steps 1 to 4 as one preview for review, then 1.4.0.
 2. A profile changes all shore activities. It never changes the boat.
 3. Profiles: Don't mind the surf, Don't mind the dark, Don't mind the wind, Careful, and Less careful (raises the limits; added by the user).
 4. The wizard comes later.
+
+After the first preview: "Default" instead of "App limits", "Ignore surf, wind, darkness" instead of "Don't mind the …". The three levels are round "pick one" choices with their numbers, apart from the Ignore checkboxes. Order: shore trips (folds), boat, then the species.

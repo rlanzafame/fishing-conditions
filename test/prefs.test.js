@@ -97,5 +97,5 @@ test('saved limits: old ones are kept, broken ones are dropped', () => {
 test('every limit has a name, a range that holds the app value, and words', () => {
   for (const a of activities) for (const f of fields(a, boat)) { assert.ok(f.name, f.key); if (f.kind !== 'switch') for (const v of [f.app].flat()) assert.ok(v >= f.min && v <= f.max, `${a.id} ${f.key}`); }
   const t = describe({ 'crab-shore': { waves: [2, 4], skip: ['wind'] } }, activities, boat);
-  assert.match(t, /Crab from the beach\n- Waves: good up to 2, OK up to 4 ft \(app: good up to 3, OK up to 5 ft\)\n- Wind: ignored/);
+  assert.match(t, /Crab from the beach\n- Waves: good up to 2, OK up to 4 ft \(default: good up to 3, OK up to 5 ft\)\n- Wind: ignored/);
 });

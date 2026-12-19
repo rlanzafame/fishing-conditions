@@ -70,8 +70,8 @@ export function tuneBoat(boat, mine) {
 
 // ---- profiles: they change every shore activity, never the boat ----
 
-export const LEVELS = [['careful', 'Careful', 2 / 3], ['app', 'App limits', 1], ['less', 'Less careful', 4 / 3]];
-export const SKIPS = [['waves', 'Don’t mind the surf'], ['dark', 'Don’t mind the dark'], ['wind', 'Don’t mind the wind']];
+export const LEVELS = [['careful', 'Careful', 2 / 3], ['app', 'Default', 1], ['less', 'Less careful', 4 / 3]];
+export const SKIPS = [['waves', 'Ignore surf'], ['wind', 'Ignore wind'], ['dark', 'Ignore darkness']];
 const shore = (activities) => activities.filter((a) => !a.boat);
 const scaled = (f, k) => f.app.map((v) => Math.round((v * k) / f.step) * f.step);
 
@@ -112,7 +112,7 @@ export function say(f, v) {
 export function describe(p, activities, boat) {
   return activities.flatMap((a) => {
     const mine = p[a.id]; if (!mine) return [];
-    const l = fields(a, boat).flatMap((f) => [mine[f.key] != null && `- ${f.name}: ${say(f, mine[f.key])} (app: ${say(f, f.app)})`, (mine.skip || []).includes(f.key) && `- ${f.name}: ignored`].filter(Boolean));
+    const l = fields(a, boat).flatMap((f) => [mine[f.key] != null && `- ${f.name}: ${say(f, mine[f.key])} (default: ${say(f, f.app)})`, (mine.skip || []).includes(f.key) && `- ${f.name}: ignored`].filter(Boolean));
     return [`${a.name}`, ...l, ''];
   }).join('\n').trim();
 }

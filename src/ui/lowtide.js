@@ -38,7 +38,7 @@ export async function lowtide(p) {
   const controls = () => `<div class="two"><label class="field"><span>For</span><select id="act">${acts.map((x) => `<option value="${x.id}" ${x === a ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
     <label class="field"><span>At</span><select id="place">${list.map((x) => `<option value="${x.id}" ${x === place ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label></div>
     <label class="field"><span>Water must get below <b id="lim" class="num" style="color:var(--ink)">${ft(limit)}</b></span><input id="limit" type="range" min="-2" max="2" step="0.1" value="${limit}"></label>
-    <p class="small mute">${a.tideMaxNote && limit === a.tideMax ? `${esc(a.tideMaxNote)}. ` : ''}This is your limit in the whole app. The app’s own is ${ft(a.tideMax)}.</p>`;
+    <p class="small mute">${a.tideMaxNote && limit === a.tideMax ? `${esc(a.tideMaxNote)}. ` : ''}This is your limit in the whole app. The default is ${ft(a.tideMax)}.</p>`;
   const level = () => {
     if (!d.offset) return '<div class="card warn small">Measured water levels could not be loaded, so this uses the tide table only. The real level may differ by half a foot or more.</div>';
     const o = d.offset.last;
