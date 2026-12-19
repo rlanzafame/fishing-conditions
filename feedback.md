@@ -1,4 +1,3 @@
-
 on iphone, mock app, live data:
 - icons are ok.
 - make boat tab colorless like others. use an icon of a skiff with outbopard instead of sailoat
