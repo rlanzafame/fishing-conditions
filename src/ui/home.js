@@ -2,6 +2,7 @@
 
 import { S, esc, trip, frame, skeleton, ICON, IC, rangeText, dayName, dShort, dDow, dNum, span, link, gmark, gchip, factorChips, warnList, warnBadges, dayLink, stageText, loadPlaces, evalDay, problems, wireRetry, dialog, you, store, milesText, directions, clock, suggest, skyLine, span24 } from './kit.js';
 import { dayPicture } from './charts.js';
+import { kraken, wake } from './kraken.js';
 import { moonLine, skyData, SUN } from './sky.js';
 import { compare, seasonOn, warningsFor } from '../evaluate.js';
 import { dayBounds } from '../verdict.js';
@@ -13,15 +14,15 @@ const VARS = [['what', 'What'], ['where', 'Where'], ['when', 'When']];
 
 function wheel(t) {
   const face = { what: ICON[t.what.id], where: IC.pin, when: IC.cal }, value = { what: t.what.short, where: t.where.name, when: rangeText(t.from, t.to) };
-  return `<div class="wheel" id="wheel"><div class="ring" aria-hidden="true"></div>
-    ${VARS.map(([k, n]) => `<button class="var v-${k}" data-var="${k}" aria-label="${n}: ${esc(value[k])}. Tap to choose, or drag to the center to evaluate."><span class="face">${face[k]}</span><b>${n}</b><span class="val1">${esc(value[k])}</span></button>`).join('')}
-    <button class="hub" id="hub" aria-label="Evaluate: find the best What, Where or When"><span>Evaluate</span></button></div>
-    <p class="small mute center tip" id="tip">Drag one to the center to evaluate options.<br>Selections here are used on other pages.</p>`;
+  return `<div class="wheel" id="wheel">
+    ${VARS.map(([k, n]) => `<button class="var v-${k}" data-var="${k}" aria-label="${n}: ${esc(value[k])}. Tap to choose, or drag to the kraken to evaluate."><span class="face">${face[k]}</span><b>${n}</b><span class="val1">${esc(value[k])}</span></button>`).join('')}
+    <button class="hub" id="hub" aria-label="Evaluate: find the best What, Where or When"></button>${kraken()}</div>
+    <p class="small mute center tip" id="tip">Drag item to kraken to evaluate options.<br>Selections here are used on other pages.</p>`;
 }
 
-/** Tap a variable to choose it; drag it to the center to evaluate it; tap the center to pick which one to evaluate. */
+/** Tap a variable to choose it; drag it to the Kraken to evaluate it; tap the Kraken to pick which one to evaluate. */
 function wireWheel(m) {
-  const hub = m.querySelector('#hub'), box = m.querySelector('#wheel');
+  const hub = m.querySelector('#hub'), box = m.querySelector('#wheel'), drag = wake(box);
   hub.onclick = () => {
     const t = trip.get();
     const d = dialog('Find the best…', `<div class="pick3">${[['what', 'What', `at ${t.where.name}, ${rangeText(t.from, t.to)}`], ['where', 'Where', `for ${t.what.name.toLowerCase()}, ${rangeText(t.from, t.to)}`], ['when', 'When', `for ${t.what.name.toLowerCase()} at ${t.where.name}`]].map(([k, n, s]) => `<a class="card" href="#/eval-${k}"><h3>${n}</h3><span class="small mute">${esc(s)}</span></a>`).join('')}</div>`);
@@ -30,14 +31,14 @@ function wireWheel(m) {
   box.querySelectorAll('.var').forEach((b) => {
     let s = null;
     const inHub = (e) => { const r = hub.getBoundingClientRect(); return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < r.width * 0.75; };
-    const end = () => { b.style.transform = ''; b.classList.remove('drag'); hub.classList.remove('hot', 'ready'); s = null; };
+    const end = () => { b.style.transform = ''; b.classList.remove('drag'); box.classList.remove('hot', 'ready'); hub.classList.remove('hot'); drag(null); s = null; };
     b.addEventListener('pointerdown', (e) => { s = { x: e.clientX, y: e.clientY, moved: false }; b.setPointerCapture(e.pointerId); });
     b.addEventListener('pointermove', (e) => {
       if (!s) return;
       const dx = e.clientX - s.x, dy = e.clientY - s.y;
       if (!s.moved && Math.hypot(dx, dy) < 8) return;
-      s.moved = true; b.classList.add('drag'); hub.classList.add('ready');
-      b.style.transform = `translate(${dx}px, ${dy}px)`; hub.classList.toggle('hot', inHub(e));
+      s.moved = true; b.classList.add('drag'); box.classList.add('ready');
+      b.style.transform = `translate(${dx}px, ${dy}px)`; const hot = inHub(e); hub.classList.toggle('hot', hot); box.classList.toggle('hot', hot); drag(b.dataset.var, dx, dy);
     });
     b.addEventListener('pointerup', (e) => { if (!s) return; const { moved } = s, hit = inHub(e); end(); if (moved) { b.dataset.skip = '1'; setTimeout(() => { delete b.dataset.skip; }, 50); if (hit) location.hash = `#/eval-${b.dataset.var}`; } });
     b.addEventListener('pointercancel', end);
@@ -82,7 +83,7 @@ export async function home(p) {
       <div class="two" style="margin-top:8px"><a class="btn center" href="${link(t.what.boat ? 'boat' : 'day', { place: t.where.id, act: t.what.id, date: best.date })}">Details</a><a class="btn center" href="#/eval-when">Calendar</a></div></section>`;
   }
   // the best day (or the first one) as a picture; it only shows where the screen is tall enough
-  if (data.hilo) over += `<a class="plainlink pic" href="${link('tides', { place: t.where.id, date: look })}">${dayPicture({ date: look, hilo: data.hilo, offset: data.offset, sun: sunTimes(look, t.where.lat, t.where.lon), win, sky: skyData(t.where, look) })}</a><div class="pic row between small mute"><span><i class="k5"></i>year’s average tide</span><button class="moonbtn" ${skyData(t.where, look)}>${moonLine(look)}</button></div>`;
+  if (data.hilo) over += `<a class="plainlink pic" href="${link('tides', { place: t.where.id, date: look })}">${dayPicture({ date: look, hilo: data.hilo, offset: data.offset, sun: sunTimes(look, t.where.lat, t.where.lon), win, sky: skyData(t.where, look) })}</a><div class="pic row between small mute"><span><i class="k6"></i>0 ft tide</span><button class="moonbtn" ${skyData(t.where, look)}>${moonLine(look)}</button></div>`;
   const s = sunTimes(t.from, t.where.lat, t.where.lon);
   const m = frame('Fishing Conditions', `<div class="first"><div class="card over">${over}</div>${wheel(t)}</div>${problems([data])}${answer}
     <section class="card"><h2>Warnings</h2>${warns.length ? warnList(warns) : `<p class="mute">${data.fx.alerts ? `No official warnings for ${esc(t.where.name)} on these days.` : 'Could not be checked.'}</p>`}</section>

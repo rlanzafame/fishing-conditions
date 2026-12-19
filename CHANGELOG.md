@@ -8,6 +8,18 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
+### Added
+
+- A Kraken on the home page instead of the "Evaluate" circle. It holds What, Where and When, a poke pole and a bottle; drag an item to it to evaluate options. It keeps still if your phone is set to reduce motion.
+- Tap the Kraken's poke pole or its bottle to see what happens. Pull an item far away and it struggles to hold on.
+- An app icon, also used when you save the app to a phone's home screen.
+
+### Changed
+
+- The tide picture on the home page shows the 0 ft line (solid white) instead of the year's average. The Tides pages keep the average.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added
@@ -44,6 +56,7 @@ First public release, with live data.
 - Seasons and health rules are checked by hand. The app warns when the last check is more than 7 days old.
 - For planning only, not for navigation or safety decisions.
 
-[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/rlanzafame/fishing-conditions/releases/tag/v1.0.0

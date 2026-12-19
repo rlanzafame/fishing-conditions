@@ -5,7 +5,7 @@ Letters: F feedback · I idea · T task · Q question for you. The section an it
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
 Last capture: 2026-12-19T16:08:56Z
-Next number: 55
+Next number: 60
 
 ## Needs you
 
@@ -20,8 +20,6 @@ Next number: 55
 
 - **F31** [design] Best Where: switch between the high tides of a day; same control wherever a "best" has alternatives. *(12-19)*
 - **F33** [tides] Tapping the tide in an open item goes to Tides, with a clear button back. *(12-19)*
-- **F35** [design] Kraken instead of "Evaluate": small, tentacles around the three icons, poke pole and bottle. Text "Drag item to kraken to evaluate options." *(12-19)*
-- **F36** [design] Favicon and iPhone home screen icon from the Kraken. *(12-19)*
 - **F37** [general] Preferences: sliders for limits, ignore switches, profiles, reset, share through a filled-in issue, wizard last. Ignored things: official warnings stay visible but do not count. *(12-19)*
 - **T30** [general] Speed up the first live load (20 s for 18 places), for example with saved data from a scheduled job. *(12-19)*
 - **T9** [rules] Confirm the mussel and gaper clam bag limits in the official text. *(12-18)*
@@ -31,6 +29,7 @@ Next number: 55
 
 ## Parked
 
+- **I56** [tides] Average tidal cycle in tide charts: a typical day's rise and fall at that place, to compare a day with. This was the idea behind F52; the flat average line was a misreading. *(12-19)*
 - **I54** [tides] Moonrise and moonset in the sun and moon pop-up (needs a moon position calculation). *(12-19)*
 - **I38** [general] Per place: parking cost and ease by time of day, carrying distance. *(12-19)*
 - **I39** [general] Ranking rules that users can change, on the preferences page. *(12-19)*
@@ -40,6 +39,12 @@ Next number: 55
 
 ## Done
 
+- **F57** [design] Kraken tricks: poke pole catches a monkeyface eel, bottle gets drunk and smashed, struggling face when pulled far; pole with wire, line and hook. *(12-19)*
+- **F58** [design] Thinner 0 ft line on the home page. *(12-19)*
+- **T59** [general] Fewer approval prompts: rules for editing project files and reading GitHub runs, simpler commands. `feedback.md` is left alone until the user says to process it. *(12-19)*
+- **F35** [design] Kraken instead of "Evaluate": small, tentacles around the three icons, poke pole and bottle. Text "Drag item to kraken to evaluate options." *(12-19)*
+- **F36** [design] Favicon and iPhone home screen icon from the Kraken. *(12-19)*
+- **F55** [tides] Home tide picture: a solid white 0 ft line instead of the average; the Tides pages keep the average for now. *(12-19)*
 - **F34** [design] Pop-up with sun and moon times, from every sunrise, sunset and moon. *(12-19)*
 - **F50** [design] Round sun and moon icons, moon-colored moon. *(12-19)*
 - **F51** [design] Home tide picture without the date. *(12-19)*

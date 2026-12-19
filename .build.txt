@@ -1,2 +1,2 @@
 2026-12-19
-Version 1.1.0: sun and moon pop-up, average tide line, 24-hour time
+Version 1.2.0: the Kraken, app icon, 0 ft line

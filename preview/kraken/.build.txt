@@ -1,2 +1,2 @@
 2026-12-19
-Kraken: wider splash, varied glass, and the pour
+Version 1.2.0: the Kraken, app icon, 0 ft line
