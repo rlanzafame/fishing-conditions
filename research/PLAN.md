@@ -108,4 +108,18 @@ Each includes loading, no data, old data and bad-weather states.
 
 ## Decisions made along the way
 
-None yet.
+Round 1, 18 December 2026. All can be changed.
+
+- **Surf beyond the official forecast is estimated** from deep-water waves and period (Komar and Gaughan formula). It can say Caution or No, never Good. So crab and mussels show at best Caution until about two days before.
+- **Wave steepness** is ignored once the height alone is over the yellow limit.
+- **Today** counts only the hours that are left. A boat trip needs 3 hours of daylight.
+- **Tomales Bay** says "Good inside the bay"; the mouth has its own answer, never better than Caution.
+- **A low tide is "likely"** only if it clears the limit by more than the typical error for that many days ahead. Otherwise "possible".
+- **Muir Beach is an example place for mussels.** Whether taking them there is allowed has not been checked.
+- **Stinson Beach, Muir Beach and Rodeo Beach** are set up for crab from the beach, like Ocean Beach.
+- **Surf now has two sources:** the official surf forecast (about two days) and the CDIP beach model (about a week). The worse one decides. This replaces most of the estimate above, which stays as the fallback.
+- **The beach model alone never says Good.** Its past readings match the official forecast well, but its forecasts several days ahead have not been tested.
+- **The model is raised, never lowered,** when wave buoys showed more than it forecast in the last day.
+- **Muir and Stinson** use the official number for south and southwest facing beaches, Ocean Beach and Rodeo the highest one.
+- **Boat verdicts still come from the NOAA marine forecast.** Waves near the harbor entrance are shown beside it. The Tomales mouth uses the higher of the two.
+- **Surfline and surf-forecast.com are not used** (reasons in RESEARCH.md).

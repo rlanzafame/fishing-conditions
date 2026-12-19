@@ -52,7 +52,7 @@ Measured minus predicted water level, in feet:
 - Example: Bodega's predicted low on 22 December is −1.3 ft. With today's offset it would be about −0.5 ft, and higher if the storm surge arrives.
 - Half a foot halves the number of qualifying days (91 → 45 at Bodega).
 - Caution: a limit learned from tide tables ("I need below 0.0") is already a *predicted* number. The app should show both values and not silently swap one for the other.
-- **Adding the recent difference works** (tested on a year of hourly data, September 2025 to November 2026, at both gauges). Method: the last 30 days' average difference, plus the last day's departure from it, fading over about 4 days.
+- **Adding the recent difference works** (tested on 15 months of hourly data, September 2025 to November 2026, at both gauges). Method: the last 30 days' average difference, plus the last day's departure from it, fading over about 4 days.
 
 | Days ahead | Typical error, tide table alone | Typical error, adjusted | 90% of errors within |
 |---|---|---|---|
@@ -60,8 +60,12 @@ Measured minus predicted water level, in feet:
 | 7 | 0.6 ft | 0.3 ft | 0.45 ft |
 | 30 | 0.6 ft | 0.3 ft | 0.55 ft |
 | 60 | 0.65 ft | 0.4 ft | 0.7 ft |
+| 120 | not recorded | 0.4 ft | 0.7 ft |
+| 180 | not recorded | 0.45 ft | 0.75 ft |
+| 240 | not recorded | 0.5 ft | 0.9 ft |
 
-- That year had unusually high water, so the gain may be smaller in a normal year.
+- So months ahead, a low that only just clears the limit can't be called likely. Example: at Lawson's Landing in May 2027 the best predicted low is −1.3 ft, or about −0.4 ft with today's offset, so no day is "likely" below 0.0 and 11 are "possible".
+- That period had unusually high water, so the gain may be smaller in a normal year.
 - There are no water level gauges at Bodega or Tomales Bay. Point Reyes is nearest (38 km and 27 km).
 
 ## 3. Places
@@ -145,3 +149,66 @@ Fishing Points, TidesPro, Nautide, Tides Planner and others show tides, weather 
 | `tides` | NOAA fetching with caching and retries, tide series, Pacific time handling, moon phase, scheduled data copy, all with tests |
 | `current` | NOAA current handling, station lists, landing page habit, browser checks at true phone size |
 | Skills | `new-pages-repo` (branch previews), `marine-data-probe`, `dataviz`, phone checks from `map-dashboard-ui` |
+
+## Added while building: waves at the beach
+
+Tested 18 December 2026 on the saved storm.
+
+- The NWS grid cell at Ocean Beach gave 7 to 8 ft of waves while the official surf forecast said 15 to 20 ft. Cells at the shore are not usable for surf.
+- A deep-water cell (MTR/76,106) with the Komar and Gaughan (1973) breaking-wave formula gave about 17 ft for both days; official: 15 to 20 ft and 12 to 16 ft.
+- This is one storm and two days. The formula ignores beach direction, shelter and sandbars.
+
+## Surf forecast sources
+
+Checked 18 December 2026.
+
+| Source | What it gives | Can the app read it? | Decision |
+|---|---|---|---|
+| [CDIP MOP model](https://cdip.ucsd.edu/m/documents/models.html), UC San Diego | Wave height, period and direction at points 10 to 15 m deep, about every 100 m of coast, every 3 hours, about a week ahead. Two versions (European and NOAA input), plus a version fed by buoys, hourly | Yes, from a browser. Files say "may be redistributed and used without restriction" | **Used** |
+| [NWS surf zone forecast](https://forecast.weather.gov/product.php?site=MTR&issuedby=MTR&product=SRF) | Official surf range by the way beaches face, about two days | Yes | **Used** |
+| NWS coastal marine forecast | Offshore seas, period, wind waves, warnings, forecaster's text | Yes | **Used**, shown for shore and boat |
+| [Open-Meteo marine](https://open-meteo.com/en/docs/marine-weather-api) | Offshore waves from several global models. Their page: "Accuracy at coastal areas is limited" | Yes, with credit | Spare: adds little to the above |
+| [NWS NWPS model](https://nomads.ncep.noaa.gov/pub/data/nccf/com/nwps/prod/) | Near-shore waves; files named for rip current chance and wave run-up exist for this office | Not from a browser; large files. Contents not opened | Later, with a scheduled job |
+| [Surfline](https://www.surfline.com/) | Spot forecasts | No: it refuses automated reading (403). Terms could not be read | Not used |
+| [surf-forecast.com](https://www.surf-forecast.com/) | Spot forecasts, 16 days | Not from a browser. [Terms](https://www.surf-forecast.com/pages/terms) bar framing and allow links to the home page only | Not used |
+
+**Test of the beach model.** The buoy-fed version, turned into breaking height (undo the growth up to the model depth, then Komar and Gaughan), against the first official daytime forecast of each day, April 2025 to December 2026. "Match" means the daytime median was inside the official range, give or take 1 ft.
+
+| Beach (point tested) | Official number | Days | Match | Model ÷ middle of official range |
+|---|---|---|---|---|
+| Ocean Beach (SF029) | west or northwest | 625 | 96% | 1.02 |
+| Rodeo (MA049) | west or northwest | 625 | 85% | 0.87 |
+| Muir (MA082) | south or southwest | 282 | 89% | 1.08 |
+| Stinson (MA122) | south or southwest | 282 | 89% | 1.07 |
+
+On days the model stayed at 4 ft or less, the official forecast never went over 7 ft, but it often went over 4.
+
+Limits of this test:
+- The official number is itself a forecast, not a measurement at the beach.
+- It tests the buoy-fed version. How good the model is several days ahead was not tested.
+- The app uses neighbouring points for Rodeo, Muir and Stinson (MA048, MA078, MA123), closer to the beach. The points at Bodega Harbor (SN032) and the Tomales mouth (MA537) were not tested.
+- The model leaves out local wind waves, and nothing on its page covers the currents at the Golden Gate or the bars.
+
+## Round 2: crab from shore (18 December 2026)
+
+**Read in official pages**
+
+- CDFW, [San Francisco region](https://wildlife.ca.gov/Fishing/Ocean/Regulations/Fishing-Map/san-francisco) (updated December 18, 2026): Dungeness crab open November 7, 2026 to June 30, 2027. Limit 10, at least 5¾ inches. No crab traps until 8:01 am on January 2, 2027; hoop nets and snares allowed.
+- CDFW, San Francisco Bay page: Dungeness crab may not be taken in San Francisco Bay, east of the Golden Gate Bridge. So Fort Baker, Torpedo Wharf and Fort Point are left out.
+- Protected areas ([14 CCR 632](https://www.law.cornell.edu/regulations/california/14-CCR-632), unofficial copy): nothing may be taken in state marine reserves. Drakes Beach touches the Point Reyes reserve and is shown as not allowed. Limantour and Montara are about 0.3 km from a reserve.
+
+**Not confirmed:** Pacifica Pier closure (crabbingzone.com and Wikipedia, not the city), the Pillar Point protected area rules, access, parking and fees at every place.
+
+**Which wave height?** The limits (under 3 ft good, 3 to 5 OK, over 5 no) are heights before breaking, in 10 to 15 m of water. Share of days from November to June, by the calmest daytime hour:
+
+| Beach | under 3 ft | 3–5 ft | over 5 ft |
+|---|---|---|---|
+| Ocean Beach | 12% | 47% | 41% |
+| Rodeo | 30% | 49% | 21% |
+| Muir | 68% | 25% | 7% |
+| Stinson | 68% | 26% | 6% |
+| Bodega, south side | 54% | 37% | 9% |
+
+As breaking height, Ocean Beach would never be under 3 ft in the season and over 5 ft on 87% of days.
+
+**Line map:** US Census 2023 county outlines and CDFW protected areas (ds582), simplified to 34 KB. Not for navigation.
