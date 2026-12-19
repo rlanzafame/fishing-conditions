@@ -119,6 +119,19 @@ Buoys and health notices need a small scheduled job on GitHub that saves a copy 
 - **Mussels:** the yearly statewide quarantine runs from 1 May to 31 October. The bag limit was **not confirmed**.
 - **Shellfish warnings:** Marin was lifted on 21 May and Sonoma on 11 June 2026. No active warning was found for Marin, Sonoma or San Francisco. [CDPH](https://www.cdph.ca.gov/Programs/OPA/Pages/Shellfish-Advisories.aspx), phone line (800) 553-4133
 
+### Second check: where each rule applies (19 December 2026, read)
+
+Rules are now in `data/rules.json` with the area they cover. What was found, and what is still open:
+
+- **Crab traps go by fishing zone.** The [declaration of 18 December](https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=249589&inline) lifts the ban in zones 1 to 5 (Oregon border to Point Conception) on 2 January 2027 at 08:01. The next review is expected in mid-January and can change one zone only. Zones ([CDFW](https://wildlife.ca.gov/Conservation/Marine/Whale-Safe-Fisheries)): 1 to Cape Mendocino 40°10′; 2 to the Sonoma/Mendocino line 38°46.125′; **3 to Pigeon Point 37°11′, with all 22 places in the app**; 4 to Lopez Point 36°; 5 to Point Conception 34°27′; 6 south of it.
+- **Crab season:** to 30 June south of the Sonoma/Mendocino line, to 30 July north of it. Dungeness may not be taken in San Francisco and San Pablo bays at all. The domoic acid closure is only in Humboldt.
+- **Bag limits confirmed:** mussels 10 pounds in the shell, both species together ([29.55](https://www.law.cornell.edu/regulations/california/14-CCR-29.55)); gaper clams 10, all dug ones kept until the limit, with other limits in Humboldt Bay and Elkhorn Slough ([29.25](https://www.law.cornell.edu/regulations/california/14-CCR-29.25)). Read in Cornell Law School's copy of the state regulations; the mussel limit also on CDFW's region page.
+- **Shellfish warnings go by county** ([CDPH](https://www.cdph.ca.gov/Programs/OPA/Pages/Shellfish-Advisories.aspx)): lifted in Marin 21 May, San Mateo 26 May, Sonoma 11 June 2026; nothing listed for San Francisco.
+- **Protected areas** ([section 632](https://www.law.cornell.edu/regulations/california/14-CCR-632)): nothing may be taken in the Bodega Head, Point Reyes, Estero de Limantour and Montara reserves. Drakes Beach is inside the Point Reyes reserve. In the Bodega Head, Point Reyes and Pillar Point conservation areas Dungeness crab is allowed **by trap**; snares and hoop nets are not in the list. Duxbury Reef: no crab, clams or mussels.
+- **Night closures** ([Golden Gate compendium, 30 December 2025](https://www.nps.gov/goga/learn/management/superintendents-compendium.htm)): Muir, Stinson and China Beach and Fort Funston are closed to everyone from 1 hour after sunset to 06:00. At Baker Beach and the north end of Ocean Beach only the parking lots close. The state beaches (Montara, Half Moon Bay 08:00 to sunset; Pacifica "closes at sundown") and Doran (07:00 to sunset) post hours without saying whether the beach itself closes, so the app only warns there.
+- **Pacifica Pier:** its end collapsed on 25 November 2026; streets and parking near Sharp Park Beach were closed afterwards. No news about reopening was found ([city page](https://www.cityofpacifica.org/departments/public-works/field-services/pacifica-pier)).
+- **Not found:** hours at Salmon Creek, Dillon Beach, the Point Reyes beaches (only parking lots, closed 00:00 to 06:00) and the Pillar Point pier; a rule on crab or mussels at Muir Beach; whether the Drakes Beach seal closure is active now.
+
 ## 6. Tide limits for activities (read)
 
 - **Horseneck clams:** guides agree on minus tides, arriving about 2 hours before the low.
@@ -188,6 +201,14 @@ Limits of this test:
 - It tests the buoy-fed version. How good the model is several days ahead was not tested.
 - The app uses neighbouring points for Rodeo, Muir and Stinson (MA048, MA078, MA123), closer to the beach. The points at Bodega Harbor (SN032) and the Tomales mouth (MA537) were not tested.
 - The model leaves out local wind waves, and nothing on its page covers the currents at the Golden Gate or the bars.
+
+### Keeping forecasts to measure them (from 19 December 2026)
+
+`.github/workflows/wave-log.yml` keeps the beach model's forecast every day for 90 days, once it is on `main`. `scripts/wave-log.mjs check` compares them with the buoy-fed model. First try, with the forecasts of 18 and 19 December and only their first day: typical error 9% (European model) and 15% (NOAA model), both too low. That is one storm, 76 hours over 19 beaches; it says nothing yet about 3 to 7 days ahead. Look again in mid-January 2027.
+
+## Loading speed (tested 19 December 2026)
+
+Comparing all 18 crab places, all sources live, from a computer: 3.5 s and 1.8 s before, 1.9 s after. The slowest source in the first run was the tide table (1.4 s on average), which now comes with the app (`data/tides.json`, to the end of 2028, equal to NOAA's answers). The 20 s seen once did not come back, so its cause is not known. One hanging request could hold a page for 78 s (three tries of 25 s); now a second request starts after 6 s and everything ends after 25 s. A scheduled copy of the forecasts is not needed for now.
 
 ## Round 2: crab from shore (18 December 2026)
 

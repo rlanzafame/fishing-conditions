@@ -8,7 +8,8 @@ import { sunTimes } from '../sun.js';
 import { moonPhasesAround } from '../moon.js';
 import { localDateString } from '../time.js';
 import { tideChart, wireChart } from './charts.js';
-import { dayNav, wireDayNav, wavesCard, forecaster } from './day.js';
+import { dayNav, wireDayNav, wavesCard, forecaster, ruleGroups, placeRules } from './day.js';
+import { rulesFor, whereText } from '../rules.js';
 import { seasonBar } from './home.js';
 import { openChip } from './pick.js';
 import { usable } from './best.js';
@@ -42,7 +43,7 @@ export async function highlights(p) {
   const mo = moonPhasesAround(dayBounds(t.from)[0]).next;
   if (mo && localDateString(mo.t, TZ) <= addDays(t.to, 3)) around.push(item(moonIcon(mo.phase / 4), `${esc(mo.name)} ${dShort(localDateString(mo.t, TZ))}`, 'High and low tides are more extreme within a few days of a full or new moon.', '#/tides'));
   // rules that change soon
-  for (const r of S.D.rules.rules) if (r.from && r.from > S.today && daysBetween(S.today, r.from) <= 45) around.push(item('📅', `Changes ${dShort(r.from)}`, esc(r.text), '#/rules'));
+  for (const r of S.D.rules.rules) if (r.from && r.from > S.today && daysBetween(S.today, r.from) <= 45) around.push(item('📅', `Changes ${dShort(r.from)}`, `${esc(r.text)} ${r.where ? `Applies to: ${esc(whereText(r.where))}.` : ''}`, '#/rules'));
   // official warnings, one line each with the places they touch
   const [a, b] = [dayBounds(t.from)[0], dayBounds(t.to)[1]], warns = new Map();
   for (const x of list) for (const w of warningsFor({ place: x, activity: null, date: t.from, a, b, data: got.get(x.id) })) if (w.type === 'danger') { const k = w.name; if (!warns.has(k)) warns.set(k, { ...w, at: [] }); warns.get(k).at.push(x.name); }
@@ -112,13 +113,15 @@ export async function sea(p) {
 // ---- Rules ----
 
 export function rules() {
-  const t = trip.get(), R = S.D.rules, age = daysBetween(R.checked, S.today), old = age > R.staleDays, icon = { ok: '•', note: '!', closed: '✕' };
-  const acts = S.D.activities.filter((a) => !a.boat), shut = places().filter((x) => x.closed);
-  const line = (r) => `<p>${icon[r.level]} ${r.from && r.from > S.today ? `<b>From ${dMd(r.from)}:</b> ` : ''}${esc(r.text)} <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source)}</a></p>`;
-  const of = (topics) => R.rules.filter((r) => topics.includes(r.topic) && (!r.to || S.today <= r.to)).sort((a, b) => ((a.from || '') < (b.from || '') ? -1 : 1));
+  const t = trip.get(), R = S.D.rules, age = daysBetween(R.checked, S.today), old = age > R.staleDays;
+  const acts = S.D.activities.filter((a) => !a.boat), own = S.D.builtIn.filter((x) => x.closed || x.hours || x.caution);
+  const of = (topics) => rulesFor(R.rules, { topics, since: S.today });
+  const z = R.areas.zone3;
   frame('Rules', `<section class="card ${old ? 'warn' : ''}"><p style="margin:0">Checked by hand ${dShort(R.checked)}${old ? `, <b>${age} days ago. Check the official pages.</b>` : ', from official pages. Rules can change any day.'}</p></section>
-    <h2>Seasons</h2><section class="card">${acts.map((a) => `<div class="srow"><span class="row between"><b>${ICON[a.id]} ${esc(a.short)}</b>${openChip(a, t.from)}</span>${seasonBar(a, t.from)}</div>`).join('')}<p class="small mute">Filled months are open for all or part of the month. The outlined month is ${dShort(t.from).split(', ')[1].split(' ')[0]}, the start of your dates.</p></section>
-    ${acts.map((a) => `<h2>${esc(a.name)}</h2><section class="card">${of(a.topics.filter((x) => x !== 'shellfish')).map(line).join('')}${a.sheet.rules.length ? `<ul class="notes">${a.sheet.rules.map((x) => `<li class="small">${esc(x)}</li>`).join('')}</ul>` : ''}<p class="small"><a href="${link('sheet', { act: a.id })}">Data sheet</a> · ${suggest('what', `${a.name}: rules`)}</p></section>`).join('')}
-    <h2>Health</h2><section class="card">${of(['shellfish']).map(line).join('')}</section>
-    ${shut.length ? `<h2>Protected places</h2><section class="card">${shut.map((x) => `<p><b>${esc(x.name)}:</b> ${Object.entries(x.closed).map(([, c]) => `${esc(c.text)} <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source)}</a>`).join(' ')}</p>`).join('')}<p class="small mute">Other places have protected areas nearby. The maps show them; read the signs on site.</p></section>` : ''}`, { tab: 'rules' });
+    <section class="card" id="zones"><h2>Where a rule applies</h2><p>Some rules cover all of California, others only a part of the coast, a county or one beach. ${IC.pin} shows where each rule applies.</p><p>Every place that comes with the app is in <b>${esc(z.name)}</b>, ${esc(z.text)}. For a trip elsewhere, check the rules there: they can differ. <a href="https://wildlife.ca.gov/Fishing/Ocean/Regulations/Fishing-Map/san-francisco" target="_blank" rel="noopener">CDFW: rules for this region</a></p><p class="small"><a href="${link('day', { place: t.where.id, act: t.where.activities.includes(t.what.id) ? t.what.id : t.where.activities[0], date: t.from, to: 'rules' })}">Only the rules for ${esc(t.where.name)}, ${dMd(t.from)}</a></p></section>
+    <h2>Seasons</h2><section class="card">${acts.map((a) => `<div class="srow"><span class="row between"><b>${ICON[a.id]} ${esc(a.short)}</b>${openChip(a, t.from)}</span>${seasonBar(a, t.from)}</div>`).join('')}<p class="small mute">For the places that come with the app. Filled months are open for all or part of the month. The outlined month is ${dShort(t.from).split(', ')[1].split(' ')[0]}, the start of your dates.</p></section>
+    ${acts.map((a) => `<h2>${esc(a.name)}</h2><section class="card">${ruleGroups(of(a.topics.filter((x) => x !== 'shellfish')))}<p class="small"><a href="${link('sheet', { act: a.id })}">Data sheet</a> · ${suggest('what', `${a.name}: rules`)}</p></section>`).join('')}
+    <h2>Clams and mussels: health warnings</h2><section class="card">${ruleGroups(of(['shellfish']))}</section>
+    <h2>Protected areas</h2><section class="card">${ruleGroups(of(['place']))}<p class="small mute">The maps show these areas. Read the signs on site.</p></section>
+    <h2>Single places</h2><section class="card">${own.map((x) => `<div class="rgroup"><h3 class="rwhere">${IC.pin}<span>${esc(x.name)}</span></h3>${placeRules(x)}</div>`).join('')}<p class="small mute">For the other places the app has no hours or closures of their own. That does not mean there are none.</p></section>`, { tab: 'rules' });
 }

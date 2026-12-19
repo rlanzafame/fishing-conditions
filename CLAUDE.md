@@ -10,13 +10,16 @@ Find good days for shore and small-boat fishing on the Bodega to San Francisco c
 - `icons/`: drawn from `src/ui/kraken.js` by `scripts/make-icons.mjs`.
 - `src/`: calculations without page code (`verdict.js` decides Good/Caution/No/Not known yet; `tide.js` adds the measured water level; `waves.js` reads the CDIP beach model and compares it with the NWS; `data.js` loads live or sample data; `evaluate.js` gives one answer per place, activity and day, in one shape, and sorts them; `prefs.js` holds which limits users can change or ignore, and puts theirs into an activity: in pages use `tuned(a)` or `evalDay`, never the raw limits). `src/ui/`: `prefs.js` (preferences page), `kit.js` shared parts (trip, warnings, labels, frame), `home.js`, `kraken.js` (the moving drawing on the home page; its tricks are in `kraken-acts.js`), `pick.js` (select), `best.js` (evaluate), `day.js` (day, boat), `tabs.js`, `map.js` (line map from `data/coast.json`), `cal.js`.
 - Going back restores a page as it was left (`route()` in `app.js`): scroll for every page; a page with more to remember sets `S.save` and gets it back as `p.kept`.
-- `data/`: places, activities and limits, handwritten rules (with the date checked), saved sample forecasts (`scripts/fetch-samples.mjs` refreshes them).
+- `data/`: places, activities and limits, handwritten rules (with the date checked), saved sample forecasts (`scripts/fetch-samples.mjs` refreshes them), tide predictions to the end of 2028 (`tides.json`; `scripts/fetch-tides.mjs`, run once a year).
+- Rules by place: `data/rules.json` is the only home of rule texts; each names an `area` (none = all of California). `src/rules.js` puts areas into rules (`prepare`) and filters them (`rulesFor`, `applies`). Rules of one place (`closed`, `hours`, `caution`) are in `places.json`. Never show a rule without its area; crab trap dates go by CDFW fishing zone (the app's places are all in zone 3), shellfish warnings by county.
+- `.github/workflows/wave-log.yml` keeps each day's wave forecast as a build artifact (90 days); `scripts/wave-log.mjs check` measures them.
 - `research/`: RESEARCH.md (sources, tests), PLAN.md, ROUND2.md and ROUND3.md (decisions), INBOX.md (open questions; managed by `/go`).
 
 ## Rules the verdicts must keep
 - Missing, old or out-of-range data is never Good. The worst factor decides. A known danger beats missing data. A warning on the better high tide makes the whole day "Danger", even if the other tide is clear (the user's choice).
 - Waves in NWS cells at the shore read far too low: use `seaGrid` (deeper water). An estimated surf height never says plain Good ("Good so far" for an early forecast). Crab wave limits are heights BEFORE breaking; mussels and the official surf forecast use breaking height. When the official surf forecast and the beach model differ, the worse one decides.
 
+- Posted hours with `firm` (the beach itself is closed at night) make a trip "Not allowed" unless at least an hour is open; other posted hours only warn. An open tide is preferred over a closed one.
 - Something the user ignores keeps its value and gets the grade `skip`; a Good or OK label then names it ("Good, surf ignored"). Official warnings about it are shown but do not count. Closures, storm, flood and tsunami warnings always count; boat limits can be changed but not ignored.
 - Suitability (good, OK, poor), safety (warnings) and certainty (official, early, tide only) stay separate. No scores: sort by plain rules and show the reasons.
 

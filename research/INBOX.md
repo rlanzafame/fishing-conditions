@@ -4,8 +4,8 @@ Every point from our chats, numbered, so nothing is lost. Managed by `/go` (see 
 Letters: F feedback · I idea · T task · Q question for you. The section an item is in is its status.
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
-Last capture: 2026-12-19T19:41:01Z
-Next number: 66
+Last capture: 2026-12-19T19:51:30Z
+Next number: 72
 
 ## Needs you
 
@@ -15,12 +15,13 @@ Next number: 66
 - **Q6** [tides] How much later is low tide inside Bodega Harbor than at the entrance? *(12-18)*
 - **Q7** [boat] Are the skiff limits right? Gusts, seas, steepness, visibility and the Tomales mouth are Claude's judgement. *(12-18)*
 - **Q8** [surf] Are the surf limits for shore trips right? *(12-18)*
+- **Q69** [rules] Is the Rules page clear, grouped by where each rule applies? *(12-19)*
+- **Q70** [rules] Night trips: "Not allowed" at the four beaches that are closed at night, only a warning at state and county beaches. Right? *(12-19)*
 
 ## Claude can do
 
-- **T30** [general] Speed up the first live load (20 s for 18 places), for example with saved data from a scheduled job. *(12-19)*
-- **T9** [rules] Confirm the mussel and gaper clam bag limits in the official text. *(12-18)*
-- **T14** [surf] Save the beach model's forecasts for a few weeks and check how good they are 3 to 7 days ahead. *(12-18)*
+- **T14** [surf] Check how good the beach model is 3 to 7 days ahead. A daily job keeps the forecasts since 1.5.0; run `scripts/wave-log.mjs check` in mid-January. *(12-18)*
+- **T68** [rules] Check the crab trap rule again after the mid-January 2027 review (Fishing Zone 3). *(12-19)*
 
 ## Doing
 
@@ -37,6 +38,11 @@ Next number: 66
 
 ## Done
 
+- **T71** [general] Release 1.5.0 and delete the branches `high-tides` and `preferences`. *(12-19)*
+- **F66** [rules] Rules take the location into account (the January 2 trap date is for fishing zones 1 to 5), all rules checked again, a few more added, shown by area on the Rules page. *(12-19)*
+- **T67** [general] Everything Claude could do alone: rules check, bag limits, wave forecast log, loading. *(12-19)*
+- **T9** [rules] Bag limits confirmed: mussels 10 pounds in the shell, gaper clams 10. *(12-19)*
+- **T30** [general] Loading: tide predictions come with the app, and a hanging source cannot hold a page for more than 25 s. No scheduled job needed. *(12-19)*
 - **F64** [design] Preferences page: carefulness as round "pick one" choices with their numbers, apart from the Ignore checkboxes; "Ignore" instead of "Don't mind"; shore part folds; boat moved up. *(12-19)*
 - **F37** [general] Preferences: sliders for limits, ignore switches, profiles, reset, share through a filled-in issue. Ignored things: official warnings stay visible but do not count, and the label says "Good, surf ignored". Released as 1.4.0; see PREFERENCES.md. *(12-19)*
 - **T63** [general] Release 1.3.0. *(12-19)*

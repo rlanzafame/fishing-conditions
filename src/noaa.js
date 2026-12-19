@@ -21,6 +21,18 @@ function check(json) {
 /** Highs and lows as [t, ft, 'H' | 'L']. */
 export const parseHilo = (json) => check(json).predictions.map((p) => [noaaTime(p.t), Number(p.v), p.type[0]]).filter((r) => Number.isFinite(r[1]));
 
+/** Highs and lows in a small form for data/tides.json, and back. They must take turns; 'h' says whether the first is a high. */
+export function packHilo(rows) {
+  const d = [];
+  rows.forEach((r, i) => { if (i && r[2] === rows[i - 1][2]) throw new Error('two highs or two lows in a row'); d.push(i ? (r[0] - rows[i - 1][0]) / 6e4 : 0, Math.round(r[1] * 1000)); });
+  return { t0: rows[0][0] / 6e4, h: +(rows[0][2] === 'H'), d };
+}
+export function unpackHilo({ t0, h, d }) {
+  const out = []; let t = t0;
+  for (let i = 0; i < d.length; i += 2) { t += d[i]; out.push([t * 6e4, d[i + 1] / 1000, (i / 2) % 2 === h ? 'L' : 'H']); }
+  return out;
+}
+
 /** Hourly observations or predictions as [t, ft], without gaps filled. */
 export const parseSeries = (json) => (check(json).data || json.predictions).filter((p) => p.v !== '' && p.v != null).map((p) => [noaaTime(p.t), Number(p.v)]);
 

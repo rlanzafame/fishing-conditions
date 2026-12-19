@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { prepare } from '../src/rules.js';
 import { readFileSync } from 'node:fs';
 import { evaluate, warningsFor } from '../src/evaluate.js';
 import { clean, describe, fields, fromOld, ignores, levelOf, setLevel, setSkip, skipsAll, tune, tuneBoat } from '../src/prefs.js';
@@ -8,7 +9,7 @@ import { makeSample } from '../src/sample.js';
 import { dayBounds } from '../src/verdict.js';
 
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
-const { places } = json('data/places.json'), { activities, boat } = json('data/activities.json'), { rules } = json('data/rules.json'), real = json('data/sample/real.json');
+const { places } = json('data/places.json'), { activities, boat } = json('data/activities.json'), { rules } = prepare(json('data/rules.json'), places), real = json('data/sample/real.json');
 const place = (id) => places.find((p) => p.id === id), act = (id) => activities.find((a) => a.id === id), H = 36e5, DAY = '2026-12-20';
 const crab = act('crab-shore'), mussels = act('mussels');
 

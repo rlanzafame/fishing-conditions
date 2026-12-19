@@ -5,25 +5,42 @@ import * as noaa from './noaa.js';
 import * as nws from './nws.js';
 import { makeOffset } from './tide.js';
 import { makeSample } from './sample.js';
+import { prepare } from './rules.js';
 import { beachUrl, nowSizeUrl, nowSize, nowUrl, parseBeach, makeBeach } from './waves.js';
 
 const DAY = 864e5, MIN = 60e3;
 /** A forecast older than this is not used for verdicts. */
 export const STALE_MS = 24 * 60 * MIN;
 
-async function getJson(url, as = 'json') {
-  for (let i = 0; ; i++) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 25000);
-    try {
-      const r = await fetch(url, { signal: ctl.signal });
-      if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
-      return await r[as]();
-    } catch (e) {
-      if (i === 2 || (e.status && e.status < 500)) throw e;
-      await new Promise((s) => setTimeout(s, 1000 * (i + 1)));
-    } finally { clearTimeout(timer); }
-  }
+/**
+ * Read a web address. Servers sometimes leave one request hanging while the next is answered at once, so a second request
+ * starts after `slow` ms and the first answer wins. A server error is tried again, three requests in all. Gives up after `stop` ms.
+ */
+export async function getJson(url, as = 'json', { slow = 6000, stop = 25000, pause = 1000 } = {}) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), stop);
+  let next;
+  try {
+    return await new Promise((ok, no) => {
+      let count = 0, open = 0;
+      const read = async () => {
+        const r = await fetch(url, { signal: ctl.signal });
+        if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+        return r[as]();
+      };
+      const start = () => {
+        clearTimeout(next); count++; open++;
+        if (count < 2) next = setTimeout(start, slow);
+        read().then(ok, (e) => {
+          open--;
+          if (ctl.signal.aborted) no(new Error('no answer in time'));
+          else if (e.status && e.status < 500) no(e);
+          else if (count < 3) { clearTimeout(next); next = setTimeout(start, pause * count); } else if (!open) no(e);
+        });
+      };
+      ctl.signal.addEventListener('abort', () => no(new Error('no answer in time')));
+      start();
+    });
+  } finally { clearTimeout(timer); clearTimeout(next); ctl.abort(); }
 }
 
 /** Remember parsed answers for this tab, so moving between pages does not download again. */
@@ -54,7 +71,18 @@ export async function openData({ mode = 'live', state = '', base = '../data/' })
   };
   const need = (v) => { if (v == null) throw new Error('not in the sample'); return v; };
 
-  const hilo = (s) => once(`hilo ${s}`, async () => (sample && sample.hilo[s]) || cached(`fc hilo ${s}`, 12 * 60 * MIN, async () => noaa.parseHilo(await getJson(noaa.hiloUrl(s, now - 3 * DAY, now + 400 * DAY)))));
+  // Tide predictions come with the app (data/tides.json). NOAA is asked for other stations, and when the file runs out.
+  let tideFile = null;
+  const savedTide = async (s) => {
+    const f = await (tideFile ||= file('tides.json').catch(() => null)), rows = f && f.stations[s] ? noaa.unpackHilo(f.stations[s]).filter((r) => r[0] > now - 3 * DAY && r[0] < now + 400 * DAY) : [];
+    return { rows, full: rows.length > 0 && rows[0][0] < now - 2 * DAY && rows.at(-1)[0] > now + 370 * DAY };
+  };
+  const hilo = (s) => once(`hilo ${s}`, async () => {
+    if (sample && sample.hilo[s]) return sample.hilo[s];
+    const saved = await savedTide(s);
+    if (saved.full) return saved.rows;
+    try { return await cached(`fc hilo ${s}`, 12 * 60 * MIN, async () => noaa.parseHilo(await getJson(noaa.hiloUrl(s, now - 3 * DAY, now + 400 * DAY)))); } catch (e) { if (saved.rows.length && saved.rows[0][0] < now - DAY) return saved.rows; throw e; }
+  });
   const offset = (g) => once(`level ${g}`, async () => {
     const diff = (sample && sample.level[g]) || await cached(`fc level ${g}`, 30 * MIN, async () => {
       const [o, p] = await Promise.all([getJson(noaa.levelUrl(g, now - 30 * DAY, now)), getJson(noaa.predHourlyUrl(g, now - 30 * DAY, now))]);
@@ -110,5 +138,5 @@ export async function openData({ mode = 'live', state = '', base = '../data/' })
     return { hilo: h.value, offset: o.value, fx: stale ? { grid: null, seaGrid: null, alerts: list, surf: null, beach: null } : { grid: g.value, seaGrid: sg.value, alerts: list, surf: su.value, beach: be.value }, marine: ma.value, updated, stale, errors };
   }
 
-  return { mode, state, now, sample: !!sample, builtIn: P.places, activities: A.activities, boat: A.boat, rules, load, current, hilo, coast: () => file('coast.json'), stations: () => file('stations-ca.json'), beachPoints: async () => (await file('beach-points.json')).points, point: (lat, lon) => getJson(nws.pointUrl(lat, lon)) };
+  return { mode, state, now, sample: !!sample, builtIn: P.places, activities: A.activities, boat: A.boat, rules: prepare(rules, P.places), load, current, hilo, coast: () => file('coast.json'), stations: () => file('stations-ca.json'), beachPoints: async () => (await file('beach-points.json')).points, point: (lat, lon) => getJson(nws.pointUrl(lat, lon)) };
 }

@@ -1,6 +1,7 @@
 // A day at a place, and the boat check: every number behind an answer, with links to the sources.
 
-import { S, esc, store, placeOf, actOf, limitOf, places, boat, trip, link, frame, skeleton, problems, wireRetry, dLong, dShort, span, compass, ICON, G, stageTag, stageText, evalDay, warnList, warnText, factorList, tideSwitch, tidesLink, suggest, directions, milesText, choose, addDays, clock, skyLine, gear, ownNote } from './kit.js';
+import { S, esc, store, placeOf, actOf, limitOf, places, boat, trip, link, frame, skeleton, problems, wireRetry, dLong, dShort, span, compass, ICON, G, stageTag, stageText, evalDay, warnList, warnText, factorList, tideSwitch, tidesLink, suggest, directions, milesText, choose, addDays, clock, skyLine, gear, ownNote, dMd, IC, daysBetween } from './kit.js';
+import { rulesFor, byArea, whereText, covered } from '../rules.js';
 import { fields, say } from '../prefs.js';
 import { assessBoat, boatReasons, dayBounds, WORDS, TZ, worst } from '../verdict.js';
 import { warningsFor } from '../evaluate.js';
@@ -21,12 +22,24 @@ export const wireFolds = (m) => m.querySelectorAll('[data-fold]').forEach((d) =>
 export const dayNav = (date) => `<div class="daynav"><button class="btn" data-go="-1" aria-label="Day before" ${date <= S.today ? 'disabled' : ''}>‹</button><b>${dLong(date)}${date === S.today ? ' (today)' : ''}</b><button class="btn" data-go="1" aria-label="Next day">›</button></div>`;
 export function wireDayNav(m, page, p, date) { m.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { const n = new URLSearchParams(p); n.set('date', addDays(date, +b.dataset.go)); location.replace(`#/${page}?${n}`); }; }); }
 
-export function rulesCard(topics, date) {
-  const R = S.D.rules, list = R.rules.filter((r) => topics.includes(r.topic) && (!r.from || date >= r.from) && (!r.to || date <= r.to));
-  if (!list.length) return '';
-  const age = Math.round((Date.parse(S.today) - Date.parse(R.checked)) / 864e5), old = age > R.staleDays;
-  const icon = { ok: '•', note: '!', closed: '✕' };
-  return `<details class="card ${old ? 'warn' : ''}"><summary>Rules and health</summary>${list.map((r) => `<p>${icon[r.level]} ${esc(r.text)} <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source)}</a></p>`).join('')}<p class="small mute">Checked ${dShort(R.checked)}${old ? `, ${age} days ago. <b>Check the official pages.</b>` : '. Rules can change any day.'}</p></details>`;
+const R_ICON = { ok: '•', note: '!', closed: '✕' };
+const src = (r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source)}</a>`;
+/** One rule as a line. */
+export const ruleLine = (r) => `<p>${R_ICON[r.level]} ${r.from && r.from > S.today ? `<b>From ${dMd(r.from)}:</b> ` : ''}${esc(r.text)} ${src(r)}</p>`;
+/** Rules in groups, each under the area it applies to. */
+export function ruleGroups(list) {
+  const groups = byArea(list), far = groups.filter((g) => g.where && g.where.away), html = (l) => l.map((g) => `<div class="rgroup"><h3 class="rwhere">${IC.pin}<span>${esc(whereText(g.where))}</span></h3>${g.list.map(ruleLine).join('')}</div>`).join('');
+  return html(groups.filter((g) => !far.includes(g))) + (far.length ? `<details class="small"><summary>Other limits far from here: ${esc(far.map((g) => g.where.name).join(', '))}</summary>${html(far)}</details>` : '');
+}
+/** Rules of one place only: not allowed, posted hours, a danger nearby. */
+export const placeRules = (x) => [...Object.entries(x.closed || {}).map(([k, c]) => `<p class="small">✕ <b>${esc(actOf(k).short)} not allowed:</b> ${esc(c.text)} ${src(c)}</p>`),
+  ...(x.hours ? [`<p class="small">${x.hours.firm ? '!' : '•'} ${esc(x.hours.text)} ${src(x.hours)}</p>`] : []), ...(x.caution ? [`<p class="small">! ${esc(x.caution.text)} ${src(x.caution)}</p>`] : [])].join('');
+
+/** The rules that apply at this place on this day, each with the area it covers. */
+export function rulesCard(topics, date, place) {
+  const R = S.D.rules, list = rulesFor(R.rules, { topics: [...topics, 'place'], place, date }), own = placeRules(place);
+  const age = daysBetween(R.checked, S.today), old = age > R.staleDays;
+  return `<details class="card ${old ? 'warn' : ''}" id="rules" ${/[?&]to=rules/.test(location.hash) ? 'open' : ''}><summary>Rules at this place</summary>${covered(R, place) ? '' : `<p>! <b>The app’s rules were checked only for the coast ${esc(R.coversText)}.</b> Look up the rules for this place yourself.</p>`}${own ? `<div class="rgroup"><h3 class="rwhere">${IC.pin}<span>${esc(place.name)}</span></h3>${own}</div>` : ''}${ruleGroups(list)}<p class="small mute">Checked ${dShort(R.checked)}${old ? `, ${age} days ago. <b>Check the official pages.</b>` : '. Rules can change any day.'} <a href="#/rules">All rules</a></p></details>`;
 }
 
 /** The NOAA coastal marine forecast as written. */
@@ -88,7 +101,7 @@ export async function day(p) {
     <div class="two"><a class="btn center" href="${link('eval-when', { act: a.id, place: place.id })}">Calendar</a><button class="btn" id="use">Select this trip</button></div>
     ${waves ? waves.html + forecaster(d) : ''}${tide}<section class="card"><h2>Weather</h2>${wx}${d.updated && !d.stale && hasWx ? `<p class="small mute">National Weather Service, updated ${fmtDuration(S.D.now - d.updated)} ago.</p>` : ''}</section>
     <section class="card"><h2>Light</h2><table class="plain"><thead><tr><th></th><th>Morning</th><th>Evening</th></tr></thead>${[['Sun', [s.rise, s.set]], ['Civil twilight', s.civil], ['Nautical', s.nautical], ['Astronomical', s.astro]].map(([n, [x, y]]) => `<tr><th>${n}</th><td>${clock(x)}</td><td>${clock(y)}</td></tr>`).join('')}</table>${skyLine(place, date)}<p class="small mute">${moonText}</p></section>
-    ${current}${rulesCard(a.rules, date)}<p>${directions(place)} · ${suggest('where', place.name, 'Suggest a change to this place')}</p><p class="small mute">For planning only. Check the <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">official forecast</a> and look at the water before you go.</p>`, { back: true, actions: gear(a) });
+    ${current}${rulesCard(a.topics, date, place)}<p>${directions(place)} · ${suggest('where', place.name, 'Suggest a change to this place')}</p><p class="small mute">For planning only. Check the <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">official forecast</a> and look at the water before you go.</p>`, { back: true, actions: gear(a) });
   wireRetry(m); wireFolds(m); wireDayNav(m, 'day', p, date);
   m.querySelectorAll('[data-tide]').forEach((b) => { b.onclick = () => location.replace(link('day', { ...Object.fromEntries(p), tide: b.dataset.tide })); });
   if (d.hilo) wireChart(m, d);

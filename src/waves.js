@@ -11,8 +11,8 @@ const VARS = ['waveTime', 'waveHs', 'waveTp', 'waveDp'];
 export const beachUrl = (id, set) => `${ROOT}/${id}_${set}.nc.ascii?${VARS.join(',')}`;
 export const nowSizeUrl = (id) => `${ROOT}/${id}_nowcast.nc.dds`;
 export const nowSize = (text) => +(/waveTime = (\d+)/.exec(text) || [])[1] || 0;
-/** The last 30 hours of the "nowcast": the same model, but fed by wave buoys. */
-export const nowUrl = (id, n) => `${ROOT}/${id}_nowcast.nc.ascii?${VARS.map((v) => `${v}%5B${Math.max(0, n - 30)}:1:${n - 1}%5D`).join(',')}`;
+/** The last hours of the "nowcast": the same model, but fed by wave buoys. n = the number of hours it holds. */
+export const nowUrl = (id, n, hours = 30) => `${ROOT}/${id}_nowcast.nc.ascii?${VARS.map((v) => `${v}%5B${Math.max(0, n - hours)}:1:${n - 1}%5D`).join(',')}`;
 
 /** OPeNDAP text -> [[time ms, height m, period s, direction from], ...]; missing values (negative) are left out. */
 export function parseBeach(text) {

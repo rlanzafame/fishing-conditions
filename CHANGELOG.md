@@ -8,6 +8,25 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-19
+
+### Added
+
+- Every rule says where it applies: all of California, fishing zones, a county or one place. The Rules page is grouped that way, and each day page shows only the rules for that place and day.
+- Posted hours. Muir, Stinson and China Beach and Fort Funston are closed to everyone at night, so a night trip there is "Not allowed". At places where perhaps only the parking closes, the app warns.
+- Confirmed limits: 10 pounds of mussels in the shell, 10 horseneck clams. Also rock crab, gear rules, protected areas near each place and health warnings by county.
+- Places you add: a warning inside a protected area, in San Francisco Bay for crab, and outside the coast that the rules were checked for.
+
+### Changed
+
+- The crab trap date names its fishing zones, and says that the mid-January review can change it.
+- Sharp Park Beach warns about the collapsed end of Pacifica Pier and closed streets.
+- Tide predictions come with the app, to the end of 2028, so tides load at once. A source that does not answer can no longer hold a page for more than 25 seconds.
+
+### Fixed
+
+- Drakes Beach is inside the Point Reyes reserve, not on its edge.
+
 ## [1.4.0] - 2026-12-19
 
 ### Added
@@ -91,7 +110,8 @@ First public release, with live data.
 - Seasons and health rules are checked by hand. The app warns when the last check is more than 7 days old.
 - For planning only, not for navigation or safety decisions.
 
-[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.0...v1.2.1
