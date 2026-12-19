@@ -23,6 +23,7 @@ Find good days for shore and small-boat fishing on the Bodega to San Francisco c
 ## Branches and publishing
 - GitHub Pages publishes `main` at the site root and every other branch at `/preview/<branch>/` (slashes in branch names become dashes); `/preview/` lists them with build date and last commit subject. Deleting a branch removes its preview.
 - One branch per round of work (`round1`, `round2`, …), stacked when a round builds on the last one. Commit subjects show up in the preview list, so write them plainly.
+- Pages must be set to `gh-pages`, `/ (root)`. After changing that setting, an older build can finish last and replace the site (previews give 404); the next push publishes it again.
 - Links inside the site must be relative (no leading `/`), or previews will point at the released site.
 - Merge to main (fast-forward) only when the user asks. After pushing main, wait until `gh run list --workflow pages.yml` shows main's run completed, then delete merged branches (the workflow repairs a cancelled main run on its next run, but waiting avoids a stale root in between). Never force-push, `reset --hard` or `branch -D`.
 - Commit or push only when the user asks or the round's plan says so; run the checks first. Every push updates the "Latest build" card in `index.html`.
