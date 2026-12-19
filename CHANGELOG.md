@@ -8,6 +8,11 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- A Kraken on the home page instead of the "Evaluate" circle. It holds What, Where and When, a poke pole and a bottle; drag an item to it to evaluate options. It keeps still if your phone is set to reduce motion.
+- An app icon, also used when you save the app to a phone's home screen.
+
 ### Changed
 
 - The tide picture on the home page shows the 0 ft line (solid white) instead of the year's average. The Tides pages keep the average.

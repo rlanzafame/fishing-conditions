@@ -20,8 +20,6 @@ Next number: 57
 
 - **F31** [design] Best Where: switch between the high tides of a day; same control wherever a "best" has alternatives. *(12-19)*
 - **F33** [tides] Tapping the tide in an open item goes to Tides, with a clear button back. *(12-19)*
-- **F35** [design] Kraken instead of "Evaluate": small, tentacles around the three icons, poke pole and bottle. Text "Drag item to kraken to evaluate options." *(12-19)*
-- **F36** [design] Favicon and iPhone home screen icon from the Kraken. *(12-19)*
 - **F37** [general] Preferences: sliders for limits, ignore switches, profiles, reset, share through a filled-in issue, wizard last. Ignored things: official warnings stay visible but do not count. *(12-19)*
 - **T30** [general] Speed up the first live load (20 s for 18 places), for example with saved data from a scheduled job. *(12-19)*
 - **T9** [rules] Confirm the mussel and gaper clam bag limits in the official text. *(12-18)*
@@ -41,6 +39,8 @@ Next number: 57
 
 ## Done
 
+- **F35** [design] Kraken instead of "Evaluate": small, tentacles around the three icons, poke pole and bottle. Text "Drag item to kraken to evaluate options." *(12-19)*
+- **F36** [design] Favicon and iPhone home screen icon from the Kraken. *(12-19)*
 - **F55** [tides] Home tide picture: a solid white 0 ft line instead of the average; the Tides pages keep the average for now. *(12-19)*
 - **F34** [design] Pop-up with sun and moon times, from every sunrise, sunset and moon. *(12-19)*
 - **F50** [design] Round sun and moon icons, moon-colored moon. *(12-19)*
