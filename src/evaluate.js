@@ -115,13 +115,13 @@ export function evaluate({ place, activity, date, data, boat, limit = activity.t
   if (!data.hilo && !activity.boat) return { ...base, grade: 'unknown', stage: 'tide', label: 'Not known', windows: [], warnings: all(d0, d1), goods: 0, oks: 0 };
   const args = { place, activity, date, data, boat, limit, now };
   const windows = (activity.windows ? tideWindows(args) : activity.boat ? boatWindow(args) : lowWindow(args)).sort(better);
-  if (!windows.length) { const w = all(d0, d1); const shut = w.some((x) => x.type === 'closure'); return { ...base, grade: shut ? 'no' : 'none', stage: 'tide', label: shut ? 'Not allowed' : activity.boat ? 'No time left' : 'No tide', windows, warnings: w, goods: 0, oks: 0 }; }
+  if (!windows.length) { const w = all(d0, d1); const shut = w.some((x) => x.type === 'closure'); return { ...base, grade: shut ? 'no' : 'none', stage: 'tide', label: shut ? 'Not allowed' : activity.boat ? 'No time left' : now > d0 ? 'None left' : 'No tide', windows, warnings: w, goods: 0, oks: 0 }; }
   const best = windows[0], warnings = all(best.start, best.end), wx = best.factors.filter((f) => f.key !== 'tide');
   const reached = wx.some((f) => f.grade !== 'unknown' && f.value !== 'Sheltered'), missing = wx.some((f) => f.grade === 'unknown');
-  const needsSurf = place.kind === 'beach' && !activity.boat;
-  const stage = !reached ? 'tide' : missing || (needsSurf && !(data.fx.surf && officialSurf(data.fx.surf, date, place.beach && place.beach.facing))) ? 'early' : 'official';
+  const needsSurf = place.kind === 'beach' && !activity.boat, soon = !now || d0 - now < 2 * 24 * HOUR;
+  const stage = !reached ? 'tide' : missing || !soon || (needsSurf && !(data.fx.surf && officialSurf(data.fx.surf, date, place.beach && place.beach.facing))) ? 'early' : 'official';
   const closed = warnings.some((w) => w.type === 'closure'), danger = warnings.some((w) => w.type === 'danger' && w.serious), alertsMissing = !data.fx || !data.fx.alerts;
-  const poor = best.factors.some((f) => f.grade === 'poor'), ok = best.factors.some((f) => f.grade === 'ok'), broken = data.stale || (data.errors && data.errors.length && !reached);
+  const poor = best.none || best.factors.some((f) => f.grade === 'poor'), ok = best.factors.some((f) => f.grade === 'ok'), broken = data.stale || (data.errors && data.errors.length && !reached);
   let grade, label;
   if (closed) { grade = 'no'; label = 'Not allowed'; }
   else if (danger) { grade = 'no'; label = 'Danger'; }

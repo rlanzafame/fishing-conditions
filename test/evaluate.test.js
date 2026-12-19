@@ -34,9 +34,13 @@ test('crab limits: waves 3 and 5 ft, wind 8, 12 and 15 kt', () => {
 test('crab windows: 1.5 hours either side of a high tide, daylight first', () => {
   const r = fixed(2, 5);
   for (const w of r.windows) { assert.equal(w.end - w.start, 3 * H); assert.equal(w.at - w.start, 1.5 * H); }
-  assert.ok(r.windows.length >= 1 && !r.windows[0].dark);
-  const dark = r.windows.find((w) => w.dark);
-  if (dark) assert.equal(dark.factors[0].grade, 'ok');
+  let light = 0;
+  for (let i = 1; i < 6; i++) {
+    const { windows } = ev('calm', 'stinson', `2026-12-${18 + i}`);
+    if (windows.some((w) => !w.dark)) { light++; assert.ok(!windows[0].dark, 'daylight comes first'); }
+    for (const w of windows) { const lit = Math.min(w.end, w.sun.set) - Math.max(w.start, w.sun.rise); assert.equal(w.dark, lit < H); if (w.dark) assert.equal(w.factors[0].grade, 'ok'); }
+  }
+  assert.ok(light >= 3, `${light} days with daylight`);
 });
 
 test('a serious warning or a closure beats good conditions', () => {
