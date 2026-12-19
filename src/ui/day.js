@@ -1,6 +1,6 @@
 // A day at a place, and the boat check: every number behind an answer, with links to the sources.
 
-import { S, esc, store, placeOf, actOf, limitOf, places, boat, trip, link, frame, skeleton, problems, wireRetry, dLong, dShort, span, compass, ICON, G, stageTag, stageText, evalDay, warnList, warnText, factorList, factorChips, suggest, directions, milesText, choose, addDays, clock, skyLine } from './kit.js';
+import { S, esc, store, placeOf, actOf, limitOf, places, boat, trip, link, frame, skeleton, problems, wireRetry, dLong, dShort, span, compass, ICON, G, stageTag, stageText, evalDay, warnList, warnText, factorList, tideSwitch, suggest, directions, milesText, choose, addDays, clock, skyLine } from './kit.js';
 import { assessBoat, boatReasons, dayBounds, WORDS, TZ, worst } from '../verdict.js';
 import { warningsFor } from '../evaluate.js';
 import { at } from '../nws.js';
@@ -63,7 +63,7 @@ export async function day(p) {
   frame(place.name, skeleton(3), { back: true });
   const [d, cur] = await Promise.all([S.D.load(place), place.current ? S.D.current(place.current) : null]);
   if (p.turn !== S.turn) return;
-  const r = evalDay(place, a, date, d), w = r.windows[0], s = sunTimes(date, place.lat, place.lon), limit = limitOf(a);
+  const best = evalDay(place, a, date, d), r = (best.options || []).find((o) => o.windows[0].at === +p.get('tide')) || best, w = r.windows[0], s = sunTimes(date, place.lat, place.lon), limit = limitOf(a);
   const [t0, t1] = dayBounds(date), g = d.fx.grid;
   const say = { good: 'This could be a good day.', ok: 'It could work. Look at the reasons.', poor: 'Not worth it, going by the limits.', no: 'Not this day: see the warnings.', tide: 'The tide works. The weather is not known yet.', unknown: 'There is not enough information.', none: date === S.today ? 'No suitable tide is left today.' : 'No suitable tide this day.' }[r.grade];
   const moon = moonPhasesAround(t0 + 12 * 36e5);
@@ -78,17 +78,18 @@ export async function day(p) {
   const current = `<section class="card"><h2>Current</h2>${ev.length ? `<table class="plain">${ev.map((c) => `<tr><td>${clock(c.t)}</td><td>${{ slack: 'Slack (turning)', flood: 'Flood, coming in', ebb: 'Ebb, going out' }[c.type] || esc(c.type)}</td><td>${c.type === 'slack' ? '' : `${c.kt.toFixed(1)} kt`}</td></tr>`).join('')}</table><p class="small mute">Predicted at the ${esc(place.currentName)}. Weaker close to the beach.</p>` : `<p>${dir.map((x) => `${x[2] === 'H' ? 'Going out from' : 'Coming in from'} ${clock(x[0])}`).join('<br>') || 'Not available.'}</p><p class="small mute">NOAA has no current speeds near here. These are the times the tide turns.</p>`}</section>`;
   const others = place.activities.length > 1 ? `<label class="field"><span>Trip</span><select id="act">${place.activities.map((x) => `<option value="${x}" ${x === a.id ? 'selected' : ''}>${esc(actOf(x).name)}</option>`).join('')}</select></label>` : `<p class="mute">${ICON[a.id]} ${esc(a.name)}${milesText(place) ? `, ${milesText(place)} away` : ''}</p>`;
   const tide = `<section class="card"><h2>Tide</h2>${d.hilo ? tideChart({ date, hilo: d.hilo, offset: d.offset, sun: s, limit: a.tideMax != null ? limit : null, win: w || null, now: S.D.now }) : '<p class="mute">Tides could not be loaded.</p>'}<p class="small mute">${esc(place.tideName)}. ${place.notes.map(esc).join(' ')}</p></section>`;
-  const m = frame(place.name, `${others}${dayNav(date)}${problems([d])}
+  const m = frame(place.name, `${others}${dayNav(date)}${problems([d])}${tideSwitch(r, best.options)}
     <section class="verdict g-${r.grade}"><div class="big"><span class="mark g-${r.grade}" aria-hidden="true">${G[r.grade]}</span>${esc(r.label)}</div><p>${say}</p>
       ${w ? `<p class="num"><b>${span(w.start, w.end)}</b>${a.windows ? `, high tide ${clock(w.at)}` : ''}</p>` : ''}${w && a.arrive ? `<p class="small">Try to arrive by <b>${clock(Math.max(w.at - a.arrive * 60e3, s.civil[0]))}</b>.</p>` : ''}
       <p class="small">${w ? `${stageTag(r)} ${esc(stageText(r, d).replace(/^(Early forecast|Only the tide is known)\. /, ''))}` : ''}</p></section>
     ${r.warnings.length ? fold('warnings', `Warnings ${warnText(r.warnings)}`, warnList(r.warnings)) : ''}
-    ${w ? fold('why', 'Why', factorList(w, place) + (r.windows.length > 1 ? `<p class="small"><b>Also possible:</b></p>${r.windows.slice(1).map((x) => `<p class="small num">${span(x.start, x.end)} ${factorChips(x)}</p>`).join('')}` : '') + `<p class="small mute">${esc(a.sheet.numbers)} <a href="${link('sheet', { act: a.id })}">All limits and sources</a></p>`) : ''}
+    ${w ? fold('why', 'Why', factorList(w, place) + `<p class="small mute">${esc(a.sheet.numbers)} <a href="${link('sheet', { act: a.id })}">All limits and sources</a></p>`) : ''}
     <div class="two"><a class="btn center" href="${link('eval-when', { act: a.id, place: place.id })}">Calendar</a><button class="btn" id="use">Select this trip</button></div>
     ${waves ? waves.html + forecaster(d) : ''}${tide}<section class="card"><h2>Weather</h2>${wx}${d.updated && !d.stale && hasWx ? `<p class="small mute">National Weather Service, updated ${fmtDuration(S.D.now - d.updated)} ago.</p>` : ''}</section>
     <section class="card"><h2>Light</h2><table class="plain"><thead><tr><th></th><th>Morning</th><th>Evening</th></tr></thead>${[['Sun', [s.rise, s.set]], ['Civil twilight', s.civil], ['Nautical', s.nautical], ['Astronomical', s.astro]].map(([n, [x, y]]) => `<tr><th>${n}</th><td>${clock(x)}</td><td>${clock(y)}</td></tr>`).join('')}</table>${skyLine(place, date)}<p class="small mute">${moonText}</p></section>
     ${current}${rulesCard(a.rules, date)}<p>${directions(place)} · ${suggest('where', place.name, 'Suggest a change to this place')}</p><p class="small mute">For planning only. Check the <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">official forecast</a> and look at the water before you go.</p>`, { back: true });
   wireRetry(m); wireFolds(m); wireDayNav(m, 'day', p, date);
+  m.querySelectorAll('[data-tide]').forEach((b) => { b.onclick = () => location.replace(link('day', { ...Object.fromEntries(p), tide: b.dataset.tide })); });
   if (d.hilo) wireChart(m, d);
   if (waves) waves.wire(m);
   m.querySelector('#use').onclick = () => choose({ what: a.id, where: place.id, from: date, to: date });

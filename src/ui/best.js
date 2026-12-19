@@ -1,17 +1,34 @@
 // Evaluate mode: which What, Where or When is best, given the other two. Reasons are always shown; there is no score.
 
-import { S, esc, trip, places, placeOf, actOf, frame, skeleton, choose, seg, wireSeg, ICON, IC, gmark, gchip, factorChips, factorList, warnBadges, warnList, stageTag, stageText, reachBar, evalDay, loadPlaces, problems, wireRetry, dialog, dShort, dDow, dNum, dLong, dayName, rangeText, span, span24, skyLine, DARK, t24, addDays, datesOf, milesText, dayLink, fixedBar, you, clock } from './kit.js';
+import { S, esc, trip, places, placeOf, actOf, frame, skeleton, choose, seg, wireSeg, ICON, IC, gmark, gchip, factorChips, factorList, warnBadges, warnList, stageTag, stageText, reachBar, evalDay, loadPlaces, problems, wireRetry, dialog, tideSwitch, dShort, dDow, dNum, dLong, dayName, rangeText, span, span24, skyLine, DARK, t24, addDays, datesOf, milesText, dayLink, fixedBar, you, clock } from './kit.js';
 import { compare } from '../evaluate.js';
 import { lineMap } from './map.js';
 import { months, wireRange } from './cal.js';
 
 export const usable = (r) => ['good', 'ok', 'tide'].includes(r.grade);
 
+// which tide was chosen for a place and day, and the answers on the page, so a tap on a tide can swap them
+const chosen = new Map(), shown = new Map(); let count = 0;
+const tideKey = (r) => `${r.place.id}|${r.activity.id}|${r.date}`;
+const current = (r) => (r.options || []).find((o) => o.windows[0].at === chosen.get(tideKey(r))) || r;
+const forget = () => { chosen.clear(); shown.clear(); };
+
 /** One answer in full, for dialogs and opened rows. `pick` = html of the button that selects it. */
 export function detail(r, data, pick = '') {
-  const w = r.windows[0];
-  return `<div class="row between">${gchip(r)}${stageTag(r)}</div>${w ? `<p class="num one"><b>${dShort(r.date)}</b><span>${span24(w.start, w.end)}</span>${w.at ? `<span aria-label="${r.activity.windows ? 'High' : 'Low'} tide ${t24(w.at)}">${IC.tide}${r.activity.windows ? '▲' : '▼'} ${t24(w.at)}</span>` : ''}${w.dark ? `<span aria-label="in the dark">${DARK}</span>` : ''}</p>${skyLine(r.place, r.date)}${factorList(w, r.place)}` : ''}
-    <p class="small mute">${esc(stageText(r, data))}</p>${warnList(r.warnings)}<div class="two"><a class="btn center" href="${dayLink(r)}" data-close>Full day</a>${pick}</div>`;
+  const id = `d${++count}`; shown.set(id, { r, data });
+  return `<div data-det="${id}">${answer(r, data)}</div><div class="two"><a class="btn center" href="${dayLink(current(r))}" data-full="${id}" data-close>Full day</a>${pick}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-det] [data-tide]'); if (!b) return;
+  const box = b.closest('[data-det]'), id = box.dataset.det, { r, data } = shown.get(id) || {}; if (!r) return;
+  chosen.set(tideKey(r), +b.dataset.tide);
+  box.innerHTML = answer(r, data); box.querySelector('.tsw [aria-pressed=true]').focus({ preventScroll: true });
+  document.querySelectorAll(`[data-full="${id}"]`).forEach((a) => { a.href = dayLink(current(r)); });
+});
+function answer(day, data) {
+  const r = current(day), w = r.windows[0];
+  return `${tideSwitch(r, day.options)}<div class="row between">${gchip(r)}${stageTag(r)}</div>${w ? `<p class="num one"><b>${dShort(r.date)}</b><span>${span24(w.start, w.end)}</span>${w.at ? `<span aria-label="${r.activity.windows ? 'High' : 'Low'} tide ${t24(w.at)}">${IC.tide}${r.activity.windows ? '▲' : '▼'} ${t24(w.at)}</span>` : ''}${w.dark ? `<span aria-label="in the dark">${DARK}</span>` : ''}</p>${skyLine(r.place, r.date)}${factorList(w, r.place)}` : ''}
+    <p class="small mute">${esc(stageText(r, data))}</p>${warnList(r.warnings)}`;
 }
 const KEY = '<p class="small mute key"><span class="mark g-good">✓</span> good <span class="mark g-ok">~</span> OK <span class="mark g-poor">–</span> poor <span class="mark g-no">✕</span> danger or not allowed <span class="mark g-tide">≋</span> only the tide is known <span class="mark g-none">·</span> no tide. A dashed ring is an early forecast.</p>';
 const HOW = '<details class="small"><summary>How they are sorted</summary><p>Good days first, then OK, then days where only the tide is known. Poor, dangerous and not allowed come last. Inside each group daylight comes before dark, then the nearest place: from you, or from the Golden Gate until you set your location.</p></details>';
@@ -19,6 +36,7 @@ const HOW = '<details class="small"><summary>How they are sorted</summary><p>Goo
 // ---- Where ----
 
 export async function evalWhere(p) {
+  forget();
   const t = trip.get(), dates = t.dates.slice(0, 31), list = places().filter((x) => x.activities.includes(t.what.id));
   let view = p.get('view') || 'list', day = dates.includes(p.get('day')) ? p.get('day') : '', open = new Set(), on = null, map = null, got = new Map();
   const rows = new Map(); // place id -> answers for every date
@@ -87,6 +105,7 @@ export async function evalWhere(p) {
 // ---- When ----
 
 export async function evalWhen(p) {
+  forget();
   const t = trip.get(), a = actOf(p.get('act')) || t.what, spots = places().filter((x) => x.activities.includes(a.id));
   const place = placeOf(p.get('place')) || (t.where.activities.includes(a.id) ? t.where : spots[0]);
   if (!place || !place.activities.includes(a.id)) { frame('Best When', `<p class="card">${esc((place || t.where).name)} is not listed for ${esc(a.name.toLowerCase())}. <a href="#/eval-where">Find a place</a></p>`, { back: true, tab: 'home' }); return; }

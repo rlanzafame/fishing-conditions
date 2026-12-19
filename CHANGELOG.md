@@ -8,6 +8,10 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- Days with two usable high tides have a switch between them, in Best Where, Best When and on the day page. Each tide has its own answer, hours, reasons and warnings.
+
 ## [1.2.1] - 2026-12-19
 
 ### Fixed

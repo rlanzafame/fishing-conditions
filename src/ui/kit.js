@@ -125,7 +125,11 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-sk
 /** type: what, where, when, warning or general. Opens the issue form in .github/ISSUE_TEMPLATE, filled in with the page and item. */
 export const suggest = (type, item, text = 'Suggest a change') => `<a class="small" target="_blank" rel="noopener" href="https://github.com/rlanzafame/fishing-conditions/issues/new?${new URLSearchParams({ template: `${type}.yml`, title: `[${type}] ${item}: `, about: item, page: location.hash.replace(/^#\/?/, '') || 'home' })}">${esc(text)}</a>`;
 
-export const dayLink = (r) => link(r.activity.boat ? 'boat' : 'day', { place: r.place.id, act: r.activity.id, date: r.date });
+export const dayLink = (r) => link(r.activity.boat ? 'boat' : 'day', { place: r.place.id, act: r.activity.id, date: r.date, ...(r.alt ? { tide: r.windows[0].at } : {}) });
+
+// ---- more than one usable tide on a day ----
+/** Buttons for the tides of a day, the shown one pressed. Empty when there is only one. */
+export const tideSwitch = (shown, options) => (options && options.length > 1 ? `<div class="tsw" role="group" aria-label="High tides this day">${options.map((o) => { const w = o.windows[0]; return `<button data-tide="${w.at}" aria-pressed="${w.at === shown.windows[0].at}" aria-label="High tide ${t24(w.at)}, ${w.real.toFixed(1)} feet${w.dark ? ', in the dark' : ''}: ${esc(o.label)}${o.alt ? '' : ', best'}">${gmark(o)}<span><b class="num">▲ ${t24(w.at)}</b> <span class="num">${w.real.toFixed(1)} ft</span><small>${o.alt ? 'other' : 'best'}, ${w.dark ? 'dark' : 'daylight'}</small></span></button>`; }).join('')}</div>` : '');
 
 // ---- distance ----
 export const you = () => store.get('you', null);
