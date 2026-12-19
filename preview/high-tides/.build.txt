@@ -1,2 +1,0 @@
-2026-12-19
-Version 1.3.0: switch between high tides, tide chart from an answer, going back keeps your view
