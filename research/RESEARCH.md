@@ -52,7 +52,7 @@ Measured minus predicted water level, in feet:
 - Example: Bodega's predicted low on 22 December is −1.3 ft. With today's offset it would be about −0.5 ft, and higher if the storm surge arrives.
 - Half a foot halves the number of qualifying days (91 → 45 at Bodega).
 - Caution: a limit learned from tide tables ("I need below 0.0") is already a *predicted* number. The app should show both values and not silently swap one for the other.
-- **Adding the recent difference works** (tested on a year of hourly data, September 2025 to November 2026, at both gauges). Method: the last 30 days' average difference, plus the last day's departure from it, fading over about 4 days.
+- **Adding the recent difference works** (tested on 15 months of hourly data, September 2025 to November 2026, at both gauges). Method: the last 30 days' average difference, plus the last day's departure from it, fading over about 4 days.
 
 | Days ahead | Typical error, tide table alone | Typical error, adjusted | 90% of errors within |
 |---|---|---|---|
@@ -60,8 +60,12 @@ Measured minus predicted water level, in feet:
 | 7 | 0.6 ft | 0.3 ft | 0.45 ft |
 | 30 | 0.6 ft | 0.3 ft | 0.55 ft |
 | 60 | 0.65 ft | 0.4 ft | 0.7 ft |
+| 120 | not recorded | 0.4 ft | 0.7 ft |
+| 180 | not recorded | 0.45 ft | 0.75 ft |
+| 240 | not recorded | 0.5 ft | 0.9 ft |
 
-- That year had unusually high water, so the gain may be smaller in a normal year.
+- So months ahead, a low that only just clears the limit can't be called likely. Example: at Lawson's Landing in May 2027 the best predicted low is −1.3 ft, or about −0.4 ft with today's offset, so no day is "likely" below 0.0 and 11 are "possible".
+- That period had unusually high water, so the gain may be smaller in a normal year.
 - There are no water level gauges at Bodega or Tomales Bay. Point Reyes is nearest (38 km and 27 km).
 
 ## 3. Places
@@ -145,3 +149,11 @@ Fishing Points, TidesPro, Nautide, Tides Planner and others show tides, weather 
 | `tides` | NOAA fetching with caching and retries, tide series, Pacific time handling, moon phase, scheduled data copy, all with tests |
 | `current` | NOAA current handling, station lists, landing page habit, browser checks at true phone size |
 | Skills | `new-pages-repo` (branch previews), `marine-data-probe`, `dataviz`, phone checks from `map-dashboard-ui` |
+
+## Added while building: waves at the beach
+
+Tested 18 December 2026 on the saved storm.
+
+- The NWS grid cell at Ocean Beach gave 7 to 8 ft of waves while the official surf forecast said 15 to 20 ft. Cells at the shore are not usable for surf.
+- A deep-water cell (MTR/76,106) with the Komar and Gaughan (1973) breaking-wave formula gave about 17 ft for both days; official: 15 to 20 ft and 12 to 16 ft.
+- This is one storm and two days. The formula ignores beach direction, shelter and sandbars.

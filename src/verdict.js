@@ -11,6 +11,19 @@ const HOUR = 36e5;
 const RANK = { good: 0, caution: 1, unknown: 2, no: 3 };
 export const WORDS = { good: 'Good', caution: 'Caution', no: 'No', unknown: 'Not known yet' };
 
+/**
+ * Breaking wave height (ft) from deep-water height (ft) and period (s): Komar and Gaughan (1973), Hb = 0.39 g^0.2 (T H²)^0.4.
+ * Long swell grows a lot as it breaks: 11 ft at 17 s becomes about 16 ft.
+ */
+export const breakerHeight = (ft, s) => (0.39 * 9.81 ** 0.2 * (s * (ft * 0.3048) ** 2) ** 0.4) / 0.3048;
+
+/** Highest estimated surf between a and b from a deep-water grid cell, or null. */
+export function surfEstimate(grid, a, b) {
+  let m = null;
+  for (let t = a; t <= b; t += HOUR) { const h = at(grid && grid.seas, t), p = at(grid && grid.period, t); if (h != null && p != null) m = Math.max(m ?? 0, breakerHeight(h, p)); }
+  return m;
+}
+
 /** Worst of a list. 'unknown' outranks 'caution' but not 'no': a known danger stands whatever else is missing. */
 export const worst = (list) => list.reduce((a, b) => (RANK[b] > RANK[a] ? b : a), 'good');
 
@@ -32,7 +45,7 @@ const peak = (rows, a, b) => { let m = null; for (const [s, e, v] of rows || [])
  * { start, end (cut to daylight), low: [t, predicted], real, chance, offset, sun, light }.
  * `tableOnly` is true when the tide table says yes but the likely real level says no.
  */
-export function bestLow({ hilo, offset, place, date, limit, daylight }) {
+export function bestLow({ hilo, offset, place, date, limit, daylight, now = 0 }) {
   const [d0, d1] = dayBounds(date);
   const sun = sunTimes(date, place.lat, place.lon);
   const light = daylight ? lightWindow(sun, daylight) : [d0, d1];
@@ -50,6 +63,7 @@ export function bestLow({ hilo, offset, place, date, limit, daylight }) {
     const inTable = !!cut(table);
     if (!use && !inTable) continue;
     const day = (use || cut(table)).start;
+    if ((use || cut(table)).end <= now) continue; // already over
     if (day < d0 || day >= d1) continue;
     const item = { ...(use || cut(table)), low: [r[0], r[1]], real: offset ? r[1] + off : null, chance: use ? c : 'no', inTable, tableOnly: !use && inTable, dark: r[0] < light[0] || r[0] > light[1], sun, light };
     const score = (x) => ({ likely: 2, maybe: 1, no: 0 })[x.chance] * 1e9 + (x.end - x.start) / 1e3;
@@ -70,13 +84,14 @@ export const alertsFor = (alerts, kind, a, b) => (alerts || []).filter((x) => (k
  * A shore trip on a date. `fx` = { grid, alerts, surf } (each may be null).
  * Returns { verdict, factors: [{ key, label, verdict, value, why }], low, span }.
  */
-export function assessShore({ place, activity, date, hilo, offset, fx, limit = activity.tideMax }) {
+export function assessShore({ place, activity, date, hilo, offset, fx, limit = activity.tideMax, now = 0 }) {
   const factors = [];
   const sun = sunTimes(date, place.lat, place.lon);
-  let span = [sun.rise, sun.set];
+  // today: only the hours that are left count (after sunset, the evening)
+  let span = now > sun.set && now < dayBounds(date)[1] ? [now, dayBounds(date)[1]] : [Math.max(sun.rise, Math.min(now, sun.set)), sun.set];
   let low = null;
   if (limit != null) {
-    low = hilo ? bestLow({ hilo, offset, place, date, limit, daylight: activity.daylight }) : null;
+    low = hilo ? bestLow({ hilo, offset, place, date, limit, daylight: activity.daylight, now }) : null;
     if (!hilo) factors.push({ key: 'tide', label: 'Tide', verdict: 'unknown', value: 'No tide data', why: 'NOAA could not be reached.' });
     else if (!low || low.chance === 'no') factors.push({ key: 'tide', label: 'Tide', verdict: 'no', low, limit });
     else { factors.push({ key: 'tide', label: 'Tide', verdict: low.chance === 'likely' ? 'good' : 'caution', low, limit }); span = [low.start, low.end]; }
@@ -88,15 +103,19 @@ export function assessShore({ place, activity, date, hilo, offset, fx, limit = a
       const top = day.surf.reduce((a, b) => (b.hi > a.hi ? b : a));
       factors.push({ key: 'surf', label: 'Surf', verdict: under(top.hi, activity.surf), value: `${top.lo}–${top.hi} ft`, why: top.facing ? `Highest in the forecast, on ${top.facing.toLowerCase()} facing beaches.` : 'Weather Service surf forecast.' });
     } else {
-      const s = peak(grid && grid.seas, ...span);
-      factors.push({ key: 'surf', label: 'Waves offshore', verdict: under(s, activity.surf), value: s == null ? 'No forecast yet' : `${Math.round(s)} ft`, why: s == null ? 'Forecasts reach about 5 to 7 days ahead.' : 'No surf forecast for this day yet, so this uses waves offshore. Surf can be higher.' });
+      // an estimate may warn or forbid, but never says Good
+      const s = surfEstimate(fx && fx.seaGrid, ...span), v = under(s, activity.surf);
+      factors.push({ key: 'surf', label: 'Surf', verdict: v === 'good' ? 'caution' : v, value: s == null ? missing(fx && fx.seaGrid) : `about ${Math.round(s)} ft, estimated`, why: s == null ? why(fx && fx.seaGrid) : `${v === 'good' ? 'Looks calm so far. ' : ''}Worked out from waves offshore. There is no official surf number for this day now.` });
     }
   }
   const wind = peak(grid && grid.wind, ...span);
-  factors.push({ key: 'wind', label: 'Wind', verdict: under(wind, activity.wind), value: wind == null ? 'No forecast yet' : `${Math.round(wind)} kt`, why: wind == null ? 'Forecasts reach about 7 days ahead.' : 'Strongest forecast during the trip.' });
+  factors.push({ key: 'wind', label: 'Wind', verdict: under(wind, activity.wind), value: wind == null ? missing(grid) : `${Math.round(wind)} kt`, why: wind == null ? why(grid) : 'Strongest forecast during the trip.' });
   addAlerts(factors, fx, place.kind, span);
   return { verdict: worst(factors.map((f) => f.verdict)), factors, low, span, sun };
 }
+
+const missing = (grid) => (grid ? 'No forecast yet' : 'No data');
+const why = (grid) => (grid ? 'Forecasts reach about 5 to 7 days ahead.' : 'The forecast could not be loaded, or is too old to use.');
 
 function addAlerts(factors, fx, kind, span) {
   if (!fx || !fx.alerts) factors.push({ key: 'alerts', label: 'Warnings', verdict: 'unknown', value: 'Could not check', why: 'The Weather Service could not be reached.' });
@@ -115,7 +134,8 @@ export function boatHour({ place, boat, t, hilo, fx }) {
     r.chop = under(v.chop, boat.chop);
     r.seas = under(v.seas, boat.seas);
     v.steep = v.seas > 0 && v.period != null ? v.period / v.seas : v.seas === 0 ? 99 : null;
-    r.steep = v.seas != null && v.seas <= 2 ? 'good' : over(v.steep, boat.steep);
+    // steepness matters for moderate seas; above the height limit the height already decides
+    if (!(v.seas > boat.seas.yellow)) r.steep = v.seas != null && v.seas <= 2 ? 'good' : over(v.steep, boat.steep);
   }
   // visibility is only forecast about a day ahead, so a missing value is reported but does not block
   if (v.vis != null) r.vis = over(v.vis, boat.vis);
@@ -136,10 +156,10 @@ export function mouthAt({ boat, t, hilo, seaGrid }) {
  * A boat day: hours between sunrise and sunset, and the best run of at least `need` hours.
  * Returns { verdict, hours, run: [start, end] | null, alerts, mouth }.
  */
-export function assessBoat({ place, boat, date, hilo, fx, need = 3 }) {
+export function assessBoat({ place, boat, date, hilo, fx, need = 3, now = 0 }) {
   const sun = sunTimes(date, place.lat, place.lon);
   const hours = [];
-  for (let t = Math.ceil(sun.rise / HOUR) * HOUR; t < sun.set; t += HOUR) hours.push(boatHour({ place, boat, t, hilo, fx }));
+  for (let t = Math.ceil(sun.rise / HOUR) * HOUR; t < sun.set; t += HOUR) if (t + HOUR > now) hours.push(boatHour({ place, boat, t, hilo, fx }));
   const alerts = fx && fx.alerts ? alertsFor(fx.alerts, 'boat', sun.rise, sun.set) : null;
   for (const h of hours) {
     if (!alerts) h.verdict = worst([h.verdict, 'unknown']);
@@ -151,7 +171,7 @@ export function assessBoat({ place, boat, date, hilo, fx, need = 3 }) {
   else if ((r = run((v) => v === 'good' || v === 'caution'))) verdict = 'caution';
   else if (hours.some((h) => h.verdict === 'unknown') && hours.filter((h) => h.verdict === 'no').length <= hours.length - need) verdict = 'unknown';
   const mouth = place.mouth ? hours.map((h) => ({ t: h.t, ...mouthAt({ boat, t: h.t, hilo, seaGrid: fx && fx.seaGrid }) })) : null;
-  return { verdict, hours, run: r, alerts, mouth, sun };
+  return { verdict, hours, run: r, alerts, mouth, sun, over: hours.length < need };
 }
 
 /** The factors that stop or limit a boat day most often: [{ key, verdict }] worst first. */

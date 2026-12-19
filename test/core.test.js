@@ -5,7 +5,7 @@ import { levelAt, lowWindows, tideDirection, makeOffset, chance } from '../src/t
 import { sunTimes, lightWindow } from '../src/sun.js';
 import { parseHilo, parseSeries } from '../src/noaa.js';
 import { durationMs, parseGrid, parseSurf, at } from '../src/nws.js';
-import { under, over, worst, bestLow, assessShore, assessBoat, mouthAt, dayBounds } from '../src/verdict.js';
+import { breakerHeight, surfEstimate, under, over, worst, bestLow, assessShore, assessBoat, mouthAt, dayBounds } from '../src/verdict.js';
 import { makeSample } from '../src/sample.js';
 
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
@@ -97,6 +97,23 @@ test('surf forecast text: days, directions, headlines, and only the asked zone',
 
 const real = json('data/sample/real.json');
 const ctx = (kind, id) => { const s = makeSample(real, kind), p = place(id); return { place: p, hilo: s.hilo[p.tide], offset: makeOffset(s.level[p.gauge], s.fetched), fx: { grid: s.grid[p.grid], seaGrid: s.grid[p.seaGrid], alerts: p.zones.flatMap((z) => s.alerts[z]), surf: s.surf[p.surfZone] } }; };
+
+test('estimated surf agrees with the official forecast of the saved storm, and is never Good', () => {
+  assert.ok(Math.abs(breakerHeight(11, 17) - 16.5) < 0.5);
+  for (const date of ['2026-12-19', '2026-12-20']) {
+    const [a, b] = dayBounds(date), est = surfEstimate(real.grid['MTR/76,106'], a, b);
+    const top = Math.max(...real.surf.CAZ509.days.find((d) => d.date === date).surf.map((s) => s.hi));
+    assert.ok(est > top * 0.65 && est < top * 1.5, `${date}: estimated ${est.toFixed(1)}, official up to ${top}`);
+  }
+  const r = assessShore({ ...ctx('calm', 'ocean-beach'), activity: act('crab-shore'), date: '2026-12-22' });
+  assert.equal(r.factors.find((f) => f.key === 'surf').verdict, 'caution');
+});
+
+test('hours already past do not count', () => {
+  const c = ctx('calm', 'sea-bodega'), [a] = dayBounds('2026-12-19');
+  assert.equal(assessBoat({ ...c, boat, date: '2026-12-19', now: a + 15.5 * H }).verdict, 'no');
+  assert.equal(bestLow({ ...ctx('calm', 'bodega-inner'), date: '2026-12-22', limit: 0, daylight: 'legal', now: dayBounds('2026-12-22')[1] - H }), null);
+});
 
 test('stormy sample: no crabbing at Ocean Beach and no boat off Bodega', () => {
   assert.equal(assessShore({ ...ctx('real', 'ocean-beach'), activity: act('crab-shore'), date: '2026-12-19' }).verdict, 'no');

@@ -2,7 +2,7 @@
 //   node scripts/fetch-samples.mjs
 // Writes data/sample/real.json. The calm and mixed samples are made from it in src/sample.js and labelled as made up.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { hiloUrl, levelUrl, predHourlyUrl, parseHilo, parseSeries } from '../src/noaa.js';
+import { hiloUrl, levelUrl, predHourlyUrl, currentUrl, parseHilo, parseSeries, parseCurrents } from '../src/noaa.js';
 import { gridUrl, alertsUrl, parseGrid, parseAlerts, latestProduct, parseSurf, parseMarine } from '../src/nws.js';
 
 const root = new URL('../', import.meta.url);
@@ -23,7 +23,7 @@ async function get(url) {
 
 const DAY = 864e5;
 const now = Date.now();
-const out = { fetched: now, hilo: {}, level: {}, grid: {}, alerts: {}, surf: {}, marine: {} };
+const out = { fetched: now, hilo: {}, level: {}, grid: {}, alerts: {}, surf: {}, marine: {}, current: {} };
 const uniq = (f) => [...new Set(places.map(f).filter(Boolean))];
 
 for (const s of uniq((p) => p.tide)) out.hilo[s] = parseHilo(await get(hiloUrl(s, now - 3 * DAY, now + 400 * DAY)));
@@ -34,7 +34,8 @@ for (const g of uniq((p) => p.gauge)) {
   // only what the app needs: hourly observed minus predicted
   out.level[g] = obs.filter(([t]) => m.has(t)).map(([t, v]) => [t, +(v - m.get(t)).toFixed(3)]);
 }
-for (const g of uniq((p) => p.grid)) out.grid[g] = parseGrid(await get(gridUrl(g)));
+for (const c of uniq((p) => p.current)) out.current[c] = parseCurrents(await get(currentUrl(c, now - DAY, now + 29 * DAY)));
+for (const g of new Set([...uniq((p) => p.grid), ...uniq((p) => p.seaGrid)])) out.grid[g] = parseGrid(await get(gridUrl(g)));
 for (const z of new Set(places.flatMap((p) => p.zones))) out.alerts[z] = parseAlerts(await get(alertsUrl(z)));
 const srf = await latestProduct('SRF', get);
 for (const z of uniq((p) => p.surfZone)) out.surf[z] = parseSurf(srf, z);

@@ -1,5 +1,5 @@
 {
-  "_about": "Places the app knows. tide = NOAA tide prediction station; gauge = nearest gauge with measured water levels, for the observed-minus-predicted difference; grid = NWS forecast grid cell (a point on the water, chosen by hand); zones = NWS zones to read alerts for; surfZone = NWS surf zone forecast; marineZone = NWS coastal waters forecast.",
+  "_about": "Places the app knows. tide = NOAA tide prediction station; gauge = nearest gauge with measured water levels, for the observed-minus-predicted difference; grid = NWS forecast grid cell (a point on the water, chosen by hand); seaGrid = a cell in deeper water, for swell: cells right at the shore read far too low; zones = NWS zones to read alerts for; surfZone = NWS surf zone forecast; marineZone = NWS coastal waters forecast.",
   "places": [
     {
       "id": "bodega-inner", "name": "Bodega inner harbor", "area": "Sonoma", "kind": "harbor", "lat": 38.333, "lon": -123.05,
@@ -18,26 +18,28 @@
     {
       "id": "stinson", "name": "Stinson Beach", "area": "Marin", "kind": "beach", "lat": 37.899, "lon": -122.645,
       "tide": "9414275", "tideName": "Ocean Beach, outer coast", "gauge": "9414290", "gaugeName": "San Francisco",
-      "grid": "MTR/78,112", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545",
+      "grid": "MTR/78,112", "seaGrid": "MTR/76,106", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545",
       "activities": ["crab-shore"], "notes": []
     },
     {
       "id": "muir", "name": "Muir Beach", "area": "Marin", "kind": "beach", "lat": 37.859, "lon": -122.577,
       "tide": "9414275", "tideName": "Ocean Beach, outer coast", "gauge": "9414290", "gaugeName": "San Francisco",
-      "grid": "MTR/80,110", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545",
+      "grid": "MTR/80,110", "seaGrid": "MTR/76,106", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545",
       "activities": ["mussels", "crab-shore"],
       "notes": ["Listed for mussels as an example only. Check that taking mussels is allowed here."]
     },
     {
       "id": "rodeo", "name": "Rodeo Beach", "area": "Marin", "kind": "beach", "lat": 37.831, "lon": -122.538,
       "tide": "9414275", "tideName": "Ocean Beach, outer coast", "gauge": "9414290", "gaugeName": "San Francisco",
-      "grid": "MTR/80,108", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545",
+      "grid": "MTR/80,108", "seaGrid": "MTR/76,106", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545",
+      "current": "SFB1201", "currentName": "Golden Gate entrance (outside)",
       "activities": ["crab-shore"], "notes": []
     },
     {
       "id": "ocean-beach", "name": "Ocean Beach", "area": "San Francisco", "kind": "beach", "lat": 37.76, "lon": -122.513,
       "tide": "9414275", "tideName": "Ocean Beach, outer coast", "gauge": "9414290", "gaugeName": "San Francisco",
-      "grid": "MTR/81,105", "zones": ["CAZ006", "PZZ545"], "surfZone": "CAZ509", "marineZone": "PZZ545",
+      "grid": "MTR/81,105", "seaGrid": "MTR/76,106", "zones": ["CAZ006", "PZZ545"], "surfZone": "CAZ509", "marineZone": "PZZ545",
+      "current": "SFB1201", "currentName": "Golden Gate entrance (outside)",
       "activities": ["crab-shore"], "notes": []
     },
     {
@@ -56,6 +58,7 @@
       "id": "sea-sf", "name": "Ocean off SF and Marin", "area": "San Francisco", "kind": "boat", "lat": 37.75, "lon": -122.65,
       "tide": "9414275", "tideName": "Ocean Beach, outer coast", "gauge": "9414290", "gaugeName": "San Francisco",
       "grid": "MTR/76,106", "zones": ["PZZ545"], "surfZone": null, "marineZone": "PZZ545",
+      "current": "SFB1201", "currentName": "Golden Gate entrance (outside)",
       "activities": ["boat"], "notes": ["The San Francisco Bar breaks in large swell, worst on the outgoing tide."]
     }
   ]

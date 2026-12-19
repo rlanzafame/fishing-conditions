@@ -108,4 +108,12 @@ Each includes loading, no data, old data and bad-weather states.
 
 ## Decisions made along the way
 
-None yet.
+Round 1, 18 December 2026. All can be changed.
+
+- **Surf beyond the official forecast is estimated** from deep-water waves and period (Komar and Gaughan formula). It can say Caution or No, never Good. So crab and mussels show at best Caution until about two days before.
+- **Wave steepness** is ignored once the height alone is over the yellow limit.
+- **Today** counts only the hours that are left. A boat trip needs 3 hours of daylight.
+- **Tomales Bay** says "Good inside the bay"; the mouth has its own answer, never better than Caution.
+- **A low tide is "likely"** only if it clears the limit by more than the typical error for that many days ahead. Otherwise "possible".
+- **Muir Beach is an example place for mussels.** Whether taking them there is allowed has not been checked.
+- **Stinson Beach, Muir Beach and Rodeo Beach** are set up for crab from the beach, like Ocean Beach.
