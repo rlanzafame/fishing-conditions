@@ -1,0 +1,19 @@
+{
+  "_about": "Activities and their starting limits. The user can change limits in the app. tideMax in feet above MLLW (the zero of US tide tables). daylight: 'legal' = half an hour before sunrise to half an hour after sunset; 'sun' = sunrise to sunset. surf = breaking wave height in feet for green and yellow (Claude's judgement, to be reviewed).",
+  "activities": [
+    { "id": "horseneck", "name": "Horseneck clams", "short": "Clams", "icon": "clam", "tideMax": 0.0, "daylight": "legal", "surf": null, "wind": { "green": 15, "yellow": 25 }, "arrive": 120, "rules": ["shellfish", "clams"] },
+    { "id": "mussels", "name": "Mussels", "short": "Mussels", "icon": "mussel", "tideMax": 0.5, "tideMaxNote": "Placeholder until you give your own number", "daylight": "sun", "surf": { "green": 4, "yellow": 6 }, "wind": { "green": 15, "yellow": 25 }, "arrive": 90, "rules": ["shellfish", "mussels"] },
+    { "id": "crab-shore", "name": "Crab from the beach", "short": "Crab", "icon": "crab", "tideMax": null, "daylight": null, "surf": { "green": 4, "yellow": 7 }, "wind": { "green": 15, "yellow": 25 }, "rules": ["crab"] },
+    { "id": "boat", "name": "Boat trip", "short": "Boat", "icon": "boat", "tideMax": null, "daylight": "sun", "boat": true, "rules": ["crab"] }
+  ],
+  "boat": {
+    "name": "15 ft open aluminum skiff",
+    "wind": { "green": 10, "yellow": 15 },
+    "gust": { "green": 15, "yellow": 20 },
+    "chop": { "green": 1, "yellow": 2 },
+    "seas": { "green": 4, "yellow": 6 },
+    "steep": { "green": 2.5, "yellow": 1.5 },
+    "vis": { "green": 3, "yellow": 1 },
+    "mouth": { "flood": 4, "ebb": 2 }
+  }
+}
