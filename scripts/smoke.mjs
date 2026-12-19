@@ -57,7 +57,7 @@ await check('home-thumb', S, '#/home', { full: false, test: 'const t=$("nav.tabs
 await check('home-thumb-small', S, '#/home', { w: 375, h: 600, full: false, test: 'const t=$("nav.tabs").getBoundingClientRect().top, b=$("#tip").getBoundingClientRect().bottom; return (b<=t && t-b<24) || [b,t].join()' });
 await check('front-page', 'data=mixed', '', { file: '../index.html', test: 'localStorage.clear(); return /Baker/.test($(".v-where").innerText) || $(".v-where").innerText' });
 await check('prefs', S, '#/prefs', { test: 'return !!$("#gps") || "no location"' });
-await check('docs', S, '#/docs');
+await check('docs', S, '#/docs', { test: 'return /Version \\d+\\.\\d+\\.\\d+/.test(text()) || "no version"' });
 await check('jump', S, '#/eval-where', { full: false, test: 'const b=$("#jump"); if(b.hidden) return "hidden"; b.click(); await nap(1200); const end=innerHeight+scrollY>document.documentElement.scrollHeight-170; return (end && /Top/.test(b.textContent)) || scrollY+" "+b.textContent' });
 // select
 await check('what', S, '#/what', { test: '$("[data-set=horseneck]").click(); await nap(1500); return ($("h1").textContent==="Fishing Conditions" && /Clams/.test($(".v-what").innerText)) || $(".v-what").innerText' });
