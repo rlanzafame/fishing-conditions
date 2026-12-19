@@ -6,13 +6,13 @@ Find good days for shore and small-boat fishing on the Bodega to San Francisco c
 - `index.html`: landing page. Its "Latest build" card is updated on every push; stale cards and links to removed pages are deleted.
 - `.github/workflows/pages.yml`: publishes the site (see below). `.github/workflows/test.yml`: runs `npm test`.
 - `mockups/review.html`: phone frames side by side. `mockups/app.html`: the app; `?data=live|real|mixed|calm&state=loading|offline|old&home=a|b|c`, screens after `#/`.
-- `src/`: calculations without page code (`verdict.js` decides Good/Caution/No/Not known yet; `tide.js` adds the measured water level; `data.js` loads live or sample data). `src/ui/`: screens and charts.
+- `src/`: calculations without page code (`verdict.js` decides Good/Caution/No/Not known yet; `tide.js` adds the measured water level; `waves.js` reads the CDIP beach model and compares it with the NWS; `data.js` loads live or sample data). `src/ui/`: screens and charts.
 - `data/`: places, activities and limits, handwritten rules (with the date checked), saved sample forecasts (`scripts/fetch-samples.mjs` refreshes them).
 - `research/`: RESEARCH.md (sources, tests), PLAN.md (decisions), INBOX.md (open questions; managed by `/go`).
 
 ## Rules the verdicts must keep
 - Missing, old or out-of-range data is never Good. The worst factor decides. A known danger beats missing data.
-- Waves in NWS cells at the shore read far too low: use `seaGrid` (deeper water). An estimated surf height never says Good.
+- Waves in NWS cells at the shore read far too low: use `seaGrid` (deeper water). An estimated surf height never says Good. When the official surf forecast and the beach model differ, the worse one decides.
 
 ## Running things (conda env `fishing-conditions-dev`; use the literal paths, they avoid approval prompts)
 - Node: `C:/code/miniforge/envs/fishing-conditions-dev/node.exe`

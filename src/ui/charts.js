@@ -70,4 +70,37 @@ export function wireChart(root, { hilo, offset }) {
   svg.addEventListener('pointermove', move);
 }
 
+/**
+ * A week of waves. near: [[t, ft]] at the beach, sea: [[t, ft]] offshore, official: [{ date, lo, hi }], sel: the day to mark.
+ */
+export function wavesChart({ dates, near, sea, official = [], sel, names }) {
+  const t0 = dayBounds(dates[0])[0], t1 = dayBounds(dates.at(-1))[1], W = 360, H = 180, L = 26, R = 6, T = 12, B = 20;
+  const inside = (l) => l.filter(([t, v]) => t >= t0 && t <= t1 && v != null), a = inside(near), b = inside(sea);
+  const top = Math.max(8, ...a.map((r) => r[1]), ...b.map((r) => r[1]), ...official.map((o) => o.hi)), step = top > 16 ? 5 : 2, hi = Math.ceil(top / step) * step;
+  const x = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R), y = (v) => T + (1 - v / hi) * (H - T - B);
+  const line = (l) => l.map(([t, v], i) => `${i && t - l[i - 1][0] <= 7 * HOUR ? 'L' : 'M'}${x(t).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  let g = '';
+  for (const d of dates) { const [p, q] = dayBounds(d); g += `${d === sel ? `<rect class="sel" x="${x(p)}" y="${T}" width="${x(q) - x(p)}" height="${H - T - B}"/>` : ''}<text class="ax" x="${(x(p) + x(q)) / 2}" y="${H - 6}" text-anchor="middle" ${d === sel ? 'font-weight="700"' : ''}>${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00Z`))}</text>`; }
+  for (let v = 0; v <= hi; v += step) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 5}" y="${y(v) + 3.5}" text-anchor="end">${v}</text>`;
+  const bars = official.filter((o) => dates.includes(o.date)).map((o) => { const [p, q] = dayBounds(o.date), X = (x(p) + x(q)) / 2; return `<path class="range" d="M${X - 5} ${y(o.hi)}h10M${X - 5} ${y(o.lo)}h10M${X} ${y(o.lo)}V${y(o.hi)}"/>`; }).join('');
+  return `<div class="chart waves" data-t0="${t0}" data-t1="${t1}" data-l="${L}" data-r="${R}" data-w="${W}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wave heights over the week, in feet">${g}<path class="table" d="${line(b)}"/><path class="tide" d="${line(a)}"/>${bars}<line class="cross" y1="${T}" y2="${H - B}" visibility="hidden"/></svg>
+    <p class="legend"><span><i class="k1"></i>${names[0]}</span><span><i class="k2"></i>${names[1]}</span>${bars ? '<span><i class="k4"></i>official surf</span>' : ''}</p><p class="read" aria-live="polite">Feet. Touch the chart to read a time.</p></div>`;
+}
+
+/** Touch or mouse readout for wavesChart. */
+export function wireWaves(root, { near, sea, names }) {
+  const el = root.querySelector('.waves');
+  if (!el) return;
+  const svg = el.querySelector('svg'), line = el.querySelector('.cross'), out = el.querySelector('.read');
+  const { t0, t1, l, r, w } = Object.fromEntries(Object.entries(el.dataset).map(([k, v]) => [k, +v]));
+  const pick = (rows, t) => { let b = null; for (const s of rows) if (s[1] != null && Math.abs(s[0] - t) <= 2 * HOUR && (!b || Math.abs(s[0] - t) < Math.abs(b[0] - t))) b = s; return b ? `${Math.round(b[1])} ft` : 'no forecast'; };
+  const move = (e) => {
+    const b = svg.getBoundingClientRect(), X = Math.max(l, Math.min(w - r, ((e.clientX - b.left) / b.width) * w)), t = Math.round((t0 + ((X - l) / (w - l - r)) * (t1 - t0)) / HOUR) * HOUR;
+    line.setAttribute('x1', X); line.setAttribute('x2', X); line.setAttribute('visibility', 'visible');
+    out.textContent = `${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: TZ }).format(t)} ${clock(t)}: ${names[0]} ${pick(near, t)}, ${names[1]} ${pick(sea, t)}`;
+  };
+  svg.addEventListener('pointerdown', move);
+  svg.addEventListener('pointermove', move);
+}
+
 export { clock };

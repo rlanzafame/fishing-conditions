@@ -5,17 +5,12 @@ import { at } from './nws.js';
 import { levelAt, lowWindows, chance, tideDirection } from './tide.js';
 import { sunTimes, lightWindow } from './sun.js';
 import { zonedToEpoch, addDaysToDateString } from './time.js';
+import { breakerHeight, beachSurf, officialSurf, stepAt } from './waves.js';
 
 export const TZ = 'America/Los_Angeles';
 const HOUR = 36e5;
 const RANK = { good: 0, caution: 1, unknown: 2, no: 3 };
 export const WORDS = { good: 'Good', caution: 'Caution', no: 'No', unknown: 'Not known yet' };
-
-/**
- * Breaking wave height (ft) from deep-water height (ft) and period (s): Komar and Gaughan (1973), Hb = 0.39 g^0.2 (T H²)^0.4.
- * Long swell grows a lot as it breaks: 11 ft at 17 s becomes about 16 ft.
- */
-export const breakerHeight = (ft, s) => (0.39 * 9.81 ** 0.2 * (s * (ft * 0.3048) ** 2) ** 0.4) / 0.3048;
 
 /** Highest estimated surf between a and b from a deep-water grid cell, or null. */
 export function surfEstimate(grid, a, b) {
@@ -81,7 +76,7 @@ const SERIOUS = /warning|high surf|beach hazard|tsunami/i;
 export const alertsFor = (alerts, kind, a, b) => (alerts || []).filter((x) => (kind === 'boat' ? MARINE_ALERTS : kind === 'harbor' ? HARBOR_ALERTS : BEACH_ALERTS).test(x.event) && overlap(x.start, x.end || x.start + 864e5, a, b) > 0);
 
 /**
- * A shore trip on a date. `fx` = { grid, alerts, surf } (each may be null).
+ * A shore trip on a date. `fx` = { grid, seaGrid, alerts, surf, beach } (each may be null).
  * Returns { verdict, factors: [{ key, label, verdict, value, why }], low, span }.
  */
 export function assessShore({ place, activity, date, hilo, offset, fx, limit = activity.tideMax, now = 0 }) {
@@ -98,10 +93,14 @@ export function assessShore({ place, activity, date, hilo, offset, fx, limit = a
   }
   const grid = fx && fx.grid;
   if (activity.surf && place.kind === 'beach') {
-    const day = fx && fx.surf && fx.surf.days.find((d) => d.date === date);
-    if (day) {
-      const top = day.surf.reduce((a, b) => (b.hi > a.hi ? b : a));
-      factors.push({ key: 'surf', label: 'Surf', verdict: under(top.hi, activity.surf), value: `${top.lo}–${top.hi} ft`, why: top.facing ? `Highest in the forecast, on ${top.facing.toLowerCase()} facing beaches.` : 'Weather Service surf forecast.' });
+    const top = officialSurf(fx && fx.surf, date, place.beach && place.beach.facing), near = beachSurf(fx && fx.beach, ...span);
+    if (top) {
+      // two sources: the worse one decides
+      const own = under(top.hi, activity.surf), both = near ? worst([own, under(near.hi, activity.surf)]) : own;
+      factors.push({ key: 'surf', label: 'Surf', verdict: both, value: `${top.lo}–${top.hi} ft`, why: `Official forecast${top.facing ? ` for ${top.facing.toLowerCase()} facing beaches` : ''}.${near ? ` The beach model says ${near.lo}–${near.hi} ft${both !== own ? ', so the app goes with that' : ''}.` : ''}` });
+    } else if (near) {
+      const v = under(near.hi, activity.surf);
+      factors.push({ key: 'surf', label: 'Surf', verdict: v === 'good' ? 'caution' : v, value: `about ${near.lo}–${near.hi} ft`, why: `From the beach model. There is no official surf forecast for this ${now > span[0] - HOUR && now < span[1] ? 'time' : 'day yet'}.${v === 'good' ? ' Looks calm so far.' : ''}` });
     } else {
       // an estimate may warn or forbid, but never says Good
       const s = surfEstimate(fx && fx.seaGrid, ...span), v = under(s, activity.surf);
@@ -145,8 +144,9 @@ export function boatHour({ place, boat, t, hilo, fx }) {
 }
 
 /** Crossing the Tomales mouth at time t: never better than caution. */
-export function mouthAt({ boat, t, hilo, seaGrid }) {
-  const seas = at(seaGrid && seaGrid.seas, t);
+export function mouthAt({ boat, t, hilo, seaGrid, beach }) {
+  const list = [at(seaGrid && seaGrid.seas, t), (stepAt(beach, t) || {}).hs].filter((v) => v != null);
+  const seas = list.length ? Math.max(...list) : null; // the higher of the two forecasts
   const dir = hilo ? tideDirection(hilo, t) : null;
   if (seas == null || !dir) return { verdict: 'unknown', seas, dir };
   return { verdict: seas > (dir === 'falling' ? boat.mouth.ebb : boat.mouth.flood) ? 'no' : 'caution', seas, dir };
@@ -170,7 +170,7 @@ export function assessBoat({ place, boat, date, hilo, fx, need = 3, now = 0 }) {
   if (r) verdict = 'good';
   else if ((r = run((v) => v === 'good' || v === 'caution'))) verdict = 'caution';
   else if (hours.some((h) => h.verdict === 'unknown') && hours.filter((h) => h.verdict === 'no').length <= hours.length - need) verdict = 'unknown';
-  const mouth = place.mouth ? hours.map((h) => ({ t: h.t, ...mouthAt({ boat, t: h.t, hilo, seaGrid: fx && fx.seaGrid }) })) : null;
+  const mouth = place.mouth ? hours.map((h) => ({ t: h.t, ...mouthAt({ boat, t: h.t, hilo, seaGrid: fx && fx.seaGrid, beach: fx && fx.beach }) })) : null;
   return { verdict, hours, run: r, alerts, mouth, sun, over: hours.length < need };
 }
 

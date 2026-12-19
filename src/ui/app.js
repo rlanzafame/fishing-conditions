@@ -7,7 +7,8 @@ import { assessShore, assessBoat, boatReasons, bestLow, dayBounds, WORDS, TZ, wo
 import { at } from '../nws.js';
 import { moonPhasesAround } from '../moon.js';
 import { addDaysToDateString as addDays, localDateString, fmtDuration } from '../time.js';
-import { strip, tideChart, wireChart, clock } from './charts.js';
+import { strip, tideChart, wireChart, wavesChart, wireWaves, clock } from './charts.js';
+import { stepAt, officialSurf, waveInsights } from '../waves.js';
 import { addPlace } from './addplace.js';
 
 const q = new URLSearchParams(location.search);
@@ -235,6 +236,34 @@ function rulesCard(topics, date) {
   return `<section class="card ${old ? 'warn' : ''}"><h2>Rules and health</h2>${list.map((r) => `<p>${icon[r.level]} ${esc(r.text)} <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source)}</a></p>`).join('')}<p class="small mute">Checked ${dShort(R.checked)}${old ? `, ${age} days ago. <b>Check the official pages.</b>` : '. Rules can change any day.'}</p></section>`;
 }
 
+/** The NOAA coastal marine forecast as written. */
+function forecaster(d) {
+  return d.marine ? `<details class="card"><summary>Coastal marine forecast, in the forecaster’s words</summary>${d.marine.headlines.map((h) => `<p><b>${esc(h)}</b></p>`).join('')}${d.marine.periods.map((x) => `<p class="small"><b>${esc(x.name)}</b> ${esc(x.text)}</p>`).join('')}<p class="small mute">National Weather Service coastal marine forecast, issued ${dShort(localDateString(d.marine.issued, TZ))} ${clock(d.marine.issued)}.</p></details>` : '';
+}
+
+/** Waves at the beach and offshore side by side: what they mean together, the week, and the day in numbers. */
+function wavesCard(place, d, date, span) {
+  const boating = place.kind === 'boat', beach = d.fx.beach, sea = place.kind === 'boat' && !place.sheltered ? d.fx.grid : d.fx.seaGrid;
+  const where = place.beach && place.beach.near ? place.beach.near : place.name, [t0] = dayBounds(date);
+  const start = date > addDays(today, 6) ? date : today, dates = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  const names = [boating ? `near ${where}` : 'breaking at the beach', 'offshore'];
+  const near = beach ? beach.steps.map((x) => [x.t, boating ? x.hs : x.surf]) : [];
+  const off = []; if (sea) for (let t = dayBounds(dates[0])[0]; t < dayBounds(dates[6])[1]; t += 36e5) off.push([t, at(sea.seas, t)]);
+  const facing = place.beach && place.beach.facing, official = boating ? [] : dates.map((x) => ({ date: x, ...officialSurf(d.fx.surf, x, facing) })).filter((x) => x.hi), today1 = official.find((x) => x.date === date);
+  const hrs = [6, 9, 12, 15, 18].map((h) => t0 + h * 36e5), num = (v) => (v == null ? '–' : Math.round(v)), row = (name, f) => `<tr><th>${name}</th>${hrs.map((t) => `<td>${f(t)}</td>`).join('')}</tr>`;
+  const has = near.some(([t]) => t >= t0 && t < t0 + 864e5) || off.some(([t, v]) => t >= t0 && t < t0 + 864e5 && v != null);
+  const notes = waveInsights({ beach, seaGrid: sea, official: today1, a: span[0], b: span[1], near: where, breaking: !boating });
+  const html = `<section class="card" id="waves"><h2>${boating ? 'Waves: offshore and near shore' : 'Surf and waves'}</h2>${!has ? `<p class="mute">${d.stale || d.errors.length ? 'Not available.' : 'Wave forecasts reach about a week ahead.'}</p>` : `
+    ${notes.length ? `<ul class="notes">${notes.map((n) => `<li>${esc(n.text)}</li>`).join('')}</ul>` : ''}${wavesChart({ dates, near, sea: off, official, sel: date, names })}
+    <table class="plain"><thead><tr><th></th>${hrs.map((t) => `<th>${clock(t)}</th>`).join('')}</tr></thead>
+    <tr class="group"><th colspan="6">${boating ? `Near ${esc(where)}` : 'At the beach'}</th></tr>${row(boating ? 'Waves, ft' : 'Surf, ft', (t) => { const x = stepAt(beach, t); return num(x && (boating ? x.hs : x.surf)); })}${row('Period, s', (t) => num((stepAt(beach, t) || {}).period))}
+    <tr class="group"><th colspan="6">Offshore</th></tr>${row('Seas, ft', (t) => num(at(sea && sea.seas, t)))}${row('Period, s', (t) => num(at(sea && sea.period, t)))}${row('From', (t) => compass(at(sea && sea.swellDir, t)) || '–')}${row('Chop, ft', (t) => num(at(sea && sea.chop, t)))}</table>
+    ${today1 ? `<p>Official surf forecast${today1.facing ? `, ${esc(today1.facing.toLowerCase())} facing beaches` : ''}: <b>${today1.lo}–${today1.hi} ft</b></p>` : ''}
+    ${beach && beach.now ? `<p class="small">Latest from wave buoys, ${clock(beach.now.t)}: ${boating ? `waves near ${esc(where)}` : 'surf'} about ${Math.round(boating ? beach.now.hs : beach.now.surf)} ft, ${Math.round(beach.now.period)} s.</p>` : ''}
+    <p class="small mute">Period is the time between waves; chop is waves made by local wind.${boating ? ' Waves near shore are heights before they break.' : ' Surf is the height of breaking waves, worked out by the app.'} Near shore: <a href="https://cdip.ucsd.edu/" target="_blank" rel="noopener">CDIP</a>, UC San Diego, which leaves out local wind waves. Offshore: NOAA National Weather Service. ${boating ? '' : '<a href="https://forecast.weather.gov/product.php?site=MTR&issuedby=MTR&product=SRF&format=CI&version=1&glossary=1" target="_blank" rel="noopener">Official surf forecast</a>. Never turn your back on the ocean.'}</p>`}</section>`;
+  return { html, wire: (m) => wireWaves(m, { near, sea: off, names }) };
+}
+
 async function day(p) {
   const place = placeOf(p.get('place')) || placeOf('ocean-beach'), date = p.get('date') || today;
   const a = actOf(p.get('act')) || actOf(place.activities[0]);
@@ -257,9 +286,8 @@ async function day(p) {
   const cell = (f, t, u = '') => { const v = at(g && g[f], t); return v == null ? '–' : `${Math.round(v)}${u}`; };
   const hasWx = g && blocks.some((t) => at(g.wind, t) != null);
   const showSea = place.kind === 'beach';
-  const wx = hasWx ? `<table class="plain"><thead><tr><th></th>${blocks.map((t) => `<th>${clock(t)}</th>`).join('')}</tr></thead><tr><th>Wind, kt</th>${blocks.map((t) => `<td>${cell('wind', t)}</td>`).join('')}</tr><tr><th>Gusts, kt</th>${blocks.map((t) => `<td>${cell('gust', t)}</td>`).join('')}</tr><tr><th>From</th>${blocks.map((t) => `<td>${compass(at(g.windDir, t)) || '–'}</td>`).join('')}</tr><tr><th>Air, °F</th>${blocks.map((t) => `<td>${cell('temp', t)}</td>`).join('')}</tr><tr><th>Rain</th>${blocks.map((t) => `<td>${cell('rain', t, '%')}</td>`).join('')}</tr>${showSea ? `<tr><th>Waves offshore, ft</th>${blocks.map((t) => { const v = at(d.fx.seaGrid && d.fx.seaGrid.seas, t); return `<td>${v == null ? '–' : Math.round(v)}</td>`; }).join('')}</tr>` : ''}</table>` : `<p class="mute">${d.stale ? 'The forecast is too old to show.' : d.errors.length ? 'Could not be loaded.' : 'Forecasts reach about a week ahead. Come back closer to the day.'}</p>`;
-  const surfDay = d.fx.surf && d.fx.surf.days.find((x) => x.date === date);
-  const surf = showSea ? `<section class="card"><h2>Surf</h2>${surfDay ? surfDay.surf.map((x) => `<p>${x.facing ? `${esc(x.facing)} facing beaches` : 'Beaches'}: <b>${x.lo}–${x.hi} ft</b></p>`).join('') + '<p class="small mute">National Weather Service surf forecast. Never turn your back on the ocean.</p>' : '<p class="mute">The surf forecast covers about two days. For later days the app estimates it from waves offshore.</p>'}</section>` : '';
+  const wx = hasWx ? `<table class="plain"><thead><tr><th></th>${blocks.map((t) => `<th>${clock(t)}</th>`).join('')}</tr></thead><tr><th>Wind, kt</th>${blocks.map((t) => `<td>${cell('wind', t)}</td>`).join('')}</tr><tr><th>Gusts, kt</th>${blocks.map((t) => `<td>${cell('gust', t)}</td>`).join('')}</tr><tr><th>From</th>${blocks.map((t) => `<td>${compass(at(g.windDir, t)) || '–'}</td>`).join('')}</tr><tr><th>Air, °F</th>${blocks.map((t) => `<td>${cell('temp', t)}</td>`).join('')}</tr><tr><th>Rain</th>${blocks.map((t) => `<td>${cell('rain', t, '%')}</td>`).join('')}</tr></table>` : `<p class="mute">${d.stale ? 'The forecast is too old to show.' : d.errors.length ? 'Could not be loaded.' : 'Forecasts reach about a week ahead. Come back closer to the day.'}</p>`;
+  const waves = showSea ? wavesCard(place, d, date, r.span) : null;
   const ev = cur && cur.value ? cur.value.filter((c) => c.t >= t0 && c.t < t1) : [];
   const dir = d.hilo ? d.hilo.filter((x) => x[0] >= t0 && x[0] < t1) : [];
   const current = `<section class="card"><h2>Current</h2>${ev.length ? `<table class="plain">${ev.map((c) => `<tr><td>${clock(c.t)}</td><td>${{ slack: 'Slack (turning)', flood: 'Flood, coming in', ebb: 'Ebb, going out' }[c.type] || esc(c.type)}</td><td>${c.type === 'slack' ? '' : `${c.kt.toFixed(1)} kt`}</td></tr>`).join('')}</table><p class="small mute">Predicted at the ${esc(place.currentName)}. Weaker close to the beach.</p>` : `<p>${dir.map((x) => `${x[2] === 'H' ? 'Going out from' : 'Coming in from'} ${clock(x[0])}`).join('<br>') || 'Not available.'}</p><p class="small mute">NOAA has no current speeds near here. These are the times the tide turns.</p>`}</section>`;
@@ -267,11 +295,12 @@ async function day(p) {
   const m = frame(place.name, `${others}${dayNav(date)}${problems([d])}
     <section class="verdict ${r.verdict}"><div class="big">${mark(r.verdict)}${WORDS[r.verdict]}</div><p>${say}</p>${low && low.chance !== 'no' && a.arrive ? `<p class="small">Try to arrive by <b>${clock(Math.max(low.low[0] - a.arrive * 60e3, low.light[0]))}</b>.</p>` : ''}<ul class="factors">${factors}</ul></section>
     <section class="card"><h2>Tide</h2>${d.hilo ? tideChart({ date, hilo: d.hilo, offset: d.offset, sun: s, limit: a.tideMax != null ? limit : null, win: low && low.chance !== 'no' ? low : null, now: D.now }) : '<p class="mute">Tides could not be loaded.</p>'}<p class="small mute">${esc(place.tideName)}. ${place.notes.map(esc).join(' ')}</p></section>
-    ${surf}<section class="card"><h2>Weather</h2>${wx}${d.updated && !d.stale && hasWx ? `<p class="small mute">National Weather Service, updated ${fmtDuration(D.now - d.updated)} ago.</p>` : ''}</section>
+    ${waves ? waves.html + forecaster(d) : ''}<section class="card"><h2>Weather</h2>${wx}${d.updated && !d.stale && hasWx ? `<p class="small mute">National Weather Service, updated ${fmtDuration(D.now - d.updated)} ago.</p>` : ''}</section>
     <section class="card"><h2>Light</h2><table class="plain"><thead><tr><th></th><th>Morning</th><th>Evening</th></tr></thead>${[['Sun', [s.rise, s.set]], ['Civil twilight', s.civil], ['Nautical', s.nautical], ['Astronomical', s.astro]].map(([n, [x, y]]) => `<tr><th>${n}</th><td>${clock(x)}</td><td>${clock(y)}</td></tr>`).join('')}</table><p class="small mute">${moonText}</p></section>
     ${current}${rulesCard(a.rules, date)}<p class="small mute">For planning only. Check the <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">official forecast</a> and look at the water before you go.</p>`, { back: true });
   wireRetry(m); wireDayNav(m, 'day', p, date);
   if (d.hilo) wireChart(m, d);
+  if (waves) waves.wire(m);
   const sel = m.querySelector('#act'); if (sel) sel.onchange = () => location.replace(link('day', { place: place.id, act: sel.value, date }));
 }
 
@@ -300,14 +329,15 @@ async function boatPage(p) {
   const mv = r.mouth && r.mouth.map((x) => x.verdict), mouth = r.mouth ? `<section class="card"><h2>Crossing the mouth</h2><p>${chip(mv.every((v) => v === 'unknown') ? 'unknown' : worst(mv), mv.every((v) => v === 'no') ? 'No, all day' : mv.every((v) => v === 'unknown') ? undefined : mv.some((v) => v === 'no') ? 'No for part of the day' : 'Always with care')}</p>
     ${any && !mv.every((v) => v === 'unknown') ? `<div class="scroll" tabindex="0"><table class="hours"><thead><tr><th></th>${r.mouth.map((h) => `<th>${clock(h.t)}</th>`).join('')}</tr></thead><tr><th>Mouth</th>${r.mouth.map((h) => `<td class="${h.verdict}">${GLYPH[h.verdict]}</td>`).join('')}</tr><tr><th>Seas, ft</th>${r.mouth.map((h) => `<td>${h.seas == null ? '–' : Math.round(h.seas)}</td>`).join('')}</tr><tr><th>Tide</th>${r.mouth.map((h) => `<td>${h.dir === 'falling' ? '↓' : h.dir ? '↑' : '–'}</td>`).join('')}</tr></table></div>` : ''}
     <p class="small">The bar here has killed many boaters. Swell breaks on it without warning, most when the tide is going out. The app never shows this as good.</p></section>` : '';
-  const words5 = d.marine ? `<details class="card"><summary>The forecaster’s own words</summary>${d.marine.headlines.map((h) => `<p><b>${esc(h)}</b></p>`).join('')}${d.marine.periods.map((x) => `<p class="small"><b>${esc(x.name)}</b> ${esc(x.text)}</p>`).join('')}<p class="small mute">National Weather Service coastal waters forecast, issued ${dShort(localDateString(d.marine.issued, TZ))} ${clock(d.marine.issued)}.</p></details>` : '';
+  const waves = place.beach ? wavesCard(place, d, date, [r.sun.rise, r.sun.set]) : null;
   const L = [['wind', 'Wind, kt', 'up to'], ['gust', 'Gusts, kt', 'up to'], ['chop', 'Chop, ft', 'up to'], ['seas', 'Seas, ft', 'up to'], ['vis', 'Visibility, nm', 'at least']];
   const limits = `<details class="card" id="limits"><summary>Limits for the ${esc(b.name)}</summary><table class="plain"><thead><tr><th></th><th>Good</th><th>Caution</th></tr></thead>${L.map(([k, n, w]) => `<tr><th>${n}<br><span class="small mute">${w}</span></th>${['green', 'yellow'].map((c) => `<td><input type="number" inputmode="decimal" step="0.5" min="0" data-k="${k}" data-c="${c}" value="${b[k][c]}" aria-label="${n} ${c === 'green' ? 'good' : 'caution'}"></td>`).join('')}</tr>`).join('')}</table>
     <p class="small mute">Beyond caution means stay in. The 15 kt wind and 2 ft chop limits come from <a href="https://content-calpoly-edu.s3.amazonaws.com/marine/1/images/Marine_Ops/Pier_Guidelines/CCMS_boating_manual.pdf" target="_blank" rel="noopener">Cal Poly’s boating rules</a> for trained crews. The others are starting guesses: set them to what you are comfortable with.</p><div class="two"><button class="btn" id="reset">Reset</button><button class="btn" id="save">Use these</button></div></details>`;
   const m = frame('Can we take the boat?', `<label class="field"><span>Where</span><select id="place">${list.map((x) => `<option value="${x.id}" ${x === place ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>${dayNav(date)}${problems([d])}
     <section class="verdict ${r.verdict}"><div class="big">${mark(r.verdict)}${WORDS[r.verdict]}${place.mouth ? ' inside the bay' : ''}</div><p>${say}</p>${place.mouth ? '<p class="small">This does not cover the mouth of the bay: see below.</p>' : ''}</section>${al}${mouth}<section class="card"><h2>${place.mouth ? 'Inside the bay, hour by hour' : 'Hour by hour'}</h2>${tbl}${d.updated && !d.stale ? `<p class="small mute">National Weather Service, updated ${fmtDuration(D.now - d.updated)} ago.</p>` : ''}</section>
-    ${words5}${limits}<section class="card"><h2>Good to know</h2>${place.notes.map((n) => `<p>${esc(n)}</p>`).join('')}<p class="small mute">For planning only, not for navigation. Conditions can be worse than forecast. If it looks bad, stay in.</p></section>${rulesCard(['crab'], date)}`, { tab: 'boat' });
+    ${waves ? waves.html : ''}${forecaster(d)}${limits}<section class="card"><h2>Good to know</h2>${place.notes.map((n) => `<p>${esc(n)}</p>`).join('')}<p class="small mute">For planning only, not for navigation. Conditions can be worse than forecast. If it looks bad, stay in.</p></section>${rulesCard(['crab'], date)}`, { tab: 'boat' });
   wireRetry(m); wireDayNav(m, 'boat', new URLSearchParams({ place: place.id }), date);
+  if (waves) waves.wire(m);
   m.querySelector('#place').onchange = (e) => location.replace(link('boat', { place: e.target.value, date }));
   m.querySelector('#reset').onclick = () => { store.set('boat', {}); route(); };
   m.querySelector('#save').onclick = () => { const o = {}; m.querySelectorAll('[data-k]').forEach((i) => { if (i.value !== '' && +i.value >= 0) (o[i.dataset.k] ||= {})[i.dataset.c] = +i.value; }); store.set('boat', o); route(); };
@@ -337,7 +367,7 @@ async function route() {
   const y = name === route.last ? scrollY : 0; route.last = name;
   const p = Object.assign(new URLSearchParams(query), { turn: me });
   try { await (PAGES[name] || PAGES[`home-${q.get('home') || 'a'}`] || homeA)(p); } catch (e) { console.error(e); app.innerHTML = `<main><div class="card warn"><h3>Something went wrong</h3><p class="small">${esc(e.message)}</p><p><a href="#/home-a">Go to the home screen</a></p></div></main>`; }
-  if (me === turn) { scrollTo(0, y); window.__ready = true; }
+  if (me === turn) { const to = p.get('to') && document.getElementById(p.get('to')); if (to) scrollTo(0, to.getBoundingClientRect().top + scrollY - 95); else scrollTo(0, y); window.__ready = true; }
 }
 
 if (self !== top) document.documentElement.style.scrollbarWidth = 'none'; // in the review frames, look like a phone
