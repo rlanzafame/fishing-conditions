@@ -4,8 +4,8 @@ Every point from our chats, numbered, so nothing is lost. Managed by `/go` (see 
 Letters: F feedback · I idea · T task · Q question for you. The section an item is in is its status.
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
-Last capture: 2026-12-19T15:15:41Z
-Next number: 46
+Last capture: 2026-12-19T15:44:47Z
+Next number: 50
 
 ## Needs you
 
@@ -19,7 +19,6 @@ Next number: 46
 ## Claude can do
 
 - **F31** [design] Best Where: switch between the high tides of a day; same control wherever a "best" has alternatives. *(12-19)*
-- **F32** [design] Best Where, open item: sunrise, sunset and moon phase as icons. *(12-19)*
 - **F33** [tides] Tapping the tide in an open item goes to Tides, with a clear button back. *(12-19)*
 - **F34** [design] Small pop-up with sun and moon times wherever they are tapped. *(12-19)*
 - **F35** [design] Kraken instead of "Evaluate": small, tentacles around the three icons, poke pole and bottle. Text "Drag item to kraken to evaluate options." *(12-19)*
@@ -41,6 +40,11 @@ Next number: 46
 
 ## Done
 
+- **F32** [design] Best Where, open item: sunrise, sunset and moon phase as icons. *(12-19)*
+- **F46** [design] Home circle a little higher, with Where and When level with Evaluate. *(12-19)*
+- **F47** [design] Home: the best day as a picture with tide, sun and moon. *(12-19)*
+- **F48** [design] Best Where: day, time and tide on one line, in 24-hour time with icons. *(12-19)*
+- **T49** [general] Versions, changelog and automatic releases, starting at 1.0.0. *(12-19)*
 - **T29** [general] Issue forms that set the labels by themselves; works only after a merge to main. *(12-19)*
 - **T25** [general] The five `user-` labels. *(12-19)*
 - **Q26** [design] Ranking: good, OK, poor; inside each, nearest first from you or the Golden Gate. *(12-19)*

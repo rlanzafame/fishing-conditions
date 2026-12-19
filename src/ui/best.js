@@ -1,6 +1,6 @@
 // Evaluate mode: which What, Where or When is best, given the other two. Reasons are always shown; there is no score.
 
-import { S, esc, trip, places, placeOf, actOf, frame, skeleton, choose, seg, wireSeg, ICON, IC, gmark, gchip, factorChips, factorList, warnBadges, warnList, stageTag, stageText, reachBar, evalDay, loadPlaces, problems, wireRetry, dialog, dShort, dDow, dNum, dLong, dayName, rangeText, span, addDays, datesOf, milesText, dayLink, fixedBar, you, clock } from './kit.js';
+import { S, esc, trip, places, placeOf, actOf, frame, skeleton, choose, seg, wireSeg, ICON, IC, gmark, gchip, factorChips, factorList, warnBadges, warnList, stageTag, stageText, reachBar, evalDay, loadPlaces, problems, wireRetry, dialog, dShort, dDow, dNum, dLong, dayName, rangeText, span, span24, skyLine, t24, addDays, datesOf, milesText, dayLink, fixedBar, you, clock } from './kit.js';
 import { compare } from '../evaluate.js';
 import { lineMap } from './map.js';
 import { months, wireRange } from './cal.js';
@@ -12,7 +12,7 @@ export const usable = (r) => ['good', 'ok', 'tide'].includes(r.grade);
 /** One answer in full, for dialogs and opened rows. `pick` = html of the button that selects it. */
 export function detail(r, data, pick = '') {
   const w = r.windows[0];
-  return `<div class="row between">${gchip(r)}${stageTag(r)}</div>${w ? `<p class="num"><b>${dShort(r.date)}</b> ${span(w.start, w.end)}${r.activity.windows ? `, high tide ${clock(w.at)}` : ''}${w.dark ? ' 🌙 in the dark' : ''}</p>${factorList(w, r.place)}` : ''}
+  return `<div class="row between">${gchip(r)}${stageTag(r)}</div>${w ? `<p class="num one"><b>${dShort(r.date)}</b><span>${span24(w.start, w.end)}</span>${w.at ? `<span aria-label="${r.activity.windows ? 'High' : 'Low'} tide ${t24(w.at)}">${IC.tide}${r.activity.windows ? '▲' : '▼'} ${t24(w.at)}</span>` : ''}${w.dark ? '<span aria-label="in the dark">🌙</span>' : ''}</p>${skyLine(r.place, r.date)}${factorList(w, r.place)}` : ''}
     <p class="small mute">${esc(stageText(r, data))}</p>${warnList(r.warnings)}<div class="two"><a class="btn center" href="${dayLink(r)}" data-close>Full day</a>${pick}</div>`;
 }
 const KEY = '<p class="small mute key"><span class="mark g-good">✓</span> good <span class="mark g-ok">~</span> OK <span class="mark g-poor">–</span> poor <span class="mark g-no">✕</span> danger or not allowed <span class="mark g-tide">≋</span> only the tide is known <span class="mark g-none">·</span> no tide. A dashed ring is an early forecast.</p>';
@@ -35,7 +35,7 @@ export async function evalWhere(p) {
   const row = (r, n) => {
     const l = rows.get(r.place.id), w = r.windows[0], good = l.filter(usable).length;
     return `<details class="card rank" data-id="${esc(r.place.id)}" ${open.has(r.place.id) ? 'open' : ''}><summary><span class="no">${n || ''}</span><span class="grow"><span class="row between"><h3>${esc(r.place.name)}</h3>${gchip(r)}</span>
-      <span class="small num">${usable(r) || day || dates.length === 1 ? `<b>${dayName(r.date)}</b>${w ? `, ${span(w.start, w.end)}` : ''}` : r.warnings.some((x) => x.type === 'closure') ? esc(r.warnings.find((x) => x.type === 'closure').text) : `No good day${dates.length > 1 ? `. Least bad: ${dayName(r.date)}` : ''}`}</span>${w ? factorChips(w) : ''}
+      <span class="small num">${usable(r) || day || dates.length === 1 ? `<b>${dayName(r.date)}</b>${w ? ` ${span24(w.start, w.end)}` : ''}` : r.warnings.some((x) => x.type === 'closure') ? esc(r.warnings.find((x) => x.type === 'closure').text) : `No good day${dates.length > 1 ? `. Least bad: ${dayName(r.date)}` : ''}`}</span>${w ? factorChips(w) : ''}
       <span class="row between small mute"><span>${esc(r.place.county || 'Your place')}${milesText(r.place) ? `, ${milesText(r.place)}` : ''}${dates.length > 1 && !day ? ` · ${good} of ${dates.length} days` : ''}</span>${warnBadges(r.warnings)}</span></span></summary>
       <div class="inside">${dates.length > 1 ? `<div class="dots wrap">${l.map((x) => `<button data-cell="${esc(x.place.id)}|${x.date}" aria-label="${dShort(x.date)}: ${esc(x.label)}">${dDow(x.date)} ${dNum(x.date)}${gmark(x)}</button>`).join('')}</div><p class="small mute sect">${day ? 'This day' : usable(r) ? 'Best day' : 'Least bad day'}</p>` : ''}${detail(r, got.get(r.place.id), pickBtn(r))}</div></details>`;
   };
