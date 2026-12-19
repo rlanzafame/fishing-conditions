@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review the mockups at iPhone size</title>
+<style>
+  :root { color-scheme: light dark; --bg: #eceff2; --card: #fff; --ink: #191919; --mute: #5a636d; --line: #d3d8de; --accent: #1b64be; --tint: #e8f1fc; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0d0f12; --card: #1b1e23; --ink: #efefef; --mute: #a3abb5; --line: #30353d; --accent: #84b9f3; --tint: #1d2b3d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 20px; }
+  h1 { font-size: 18px; margin: 0 0 8px; } a { color: var(--accent); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: end; }
+  label { font-size: 13px; color: var(--mute); display: grid; gap: 2px; } select, button { font: inherit; font-size: 15px; color: var(--ink); min-height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 4px 10px; }
+  .q { padding: 14px 20px 0; max-width: 70rem; margin: 0; }
+  .phones { display: flex; flex-wrap: wrap; gap: 26px; padding: 14px 20px 40px; align-items: flex-start; }
+  figure { margin: 0; } figcaption { margin-bottom: 8px; } figcaption b { display: block; } figcaption span { font-size: 13px; color: var(--mute); display: block; }
+  .phone { border: 10px solid #16181b; border-radius: 42px; overflow: hidden; background: #000; position: relative; }
+  .phone iframe { border: 0; display: block; transform-origin: 0 0; background: var(--bg); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Review the mockups at iPhone size</h1>
+  <div class="bar">
+    <label>Screens<select id="set"></select></label>
+    <label>Conditions<select id="data"><option value="mixed">Made up: storm, then clearing</option><option value="real">Real forecast saved Dec 18 (storm)</option><option value="calm">Made up: calm week</option><option value="live">Live now</option></select></label>
+    <label>Phone<select id="size"><option value="393x759">iPhone 15 / 16</option><option value="375x647">iPhone SE (small)</option><option value="440x860">iPhone Pro Max (large)</option></select></label>
+    <label>Size on screen<select id="zoom"><option value="1">Full size</option><option value="0.8">80%</option><option value="0.65">65%</option></select></label>
+    <button id="reload">Start over</button>
+    <a href="../">Project page</a>
+  </div>
+</header>
+<p class="q" id="q"></p>
+<div class="phones" id="phones"></div>
+<script type="module">
+const SETS = {
+  homes: ['Three home screens', 'Which way in feels most natural? Try to answer “When can we dig clams?” and “Is Saturday any good?” in each.', [
+    ['A: what do you want to do?', 'Starts with the trip', '#/home-a', { home: 'a' }], ['B: where are you going?', 'Starts with the place, a week at a glance', '#/home-b', { home: 'b' }], ['C: when are you free?', 'Starts with a calendar', '#/home-c', { home: 'c' }]]],
+  tides: ['Low tide finder', 'Do the drawings make a good day obvious? Drag the slider and look ahead a few months.', [
+    ['Clams, as days', 'Bodega inner harbor', '#/tides?act=horseneck&place=bodega-inner'], ['Clams, as a calendar', 'Lawson’s Landing, May 2027', '#/tides?act=horseneck&place=lawsons&view=cal&month=2027-05'], ['Mussels', 'Muir Beach, as an example only', '#/tides?act=mussels&place=muir']]],
+  day: ['A day at a place', 'Can you find what you need in a few seconds? Is anything missing, or in the wrong order?', [
+    ['Crab, Ocean Beach', 'The first question in your idea', '#/day?act=crab-shore&place=ocean-beach&date=2026-12-21'], ['Clams, Bodega', 'A very low tide', '#/day?act=horseneck&place=bodega-inner&date=2026-12-22'], ['Months ahead', 'Only the tide is known', '#/day?act=horseneck&place=lawsons&date=2027-05-21']]],
+  boat: ['Boat check', 'Do you believe the answer? Would you set the limits differently for your skiff?', [
+    ['Ocean off Bodega', '', '#/boat?place=sea-bodega&date=2026-12-22'], ['Tomales Bay', 'With the mouth shown separately', '#/boat?place=tomales-bay&date=2026-12-22'], ['Ocean off SF and Marin', '', '#/boat?place=sea-sf&date=2026-12-20']]],
+  places: ['Places', 'Is adding a place simple enough? Needs an internet connection for the map.', [['Places', '', '#/places'], ['Add a place', 'Tap the map', '#/add']]],
+  trouble: ['When something is wrong', 'Is it clear what is missing, and does it stay cautious?', [
+    ['Loading', '', '#/home-a', { state: 'loading' }], ['No connection', '', '#/day?act=horseneck&place=bodega-inner', { state: 'offline' }], ['Old forecast', 'Two days old', '#/boat?place=sea-bodega', { state: 'old' }]]],
+};
+const $ = (id) => document.getElementById(id), url = new URL(location.href);
+$('set').innerHTML = Object.entries(SETS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+for (const k of ['set', 'data', 'size', 'zoom']) { const v = url.searchParams.get(k); if (v && [...$(k).options].some((o) => o.value === v)) $(k).value = v; $(k).onchange = draw; }
+$('reload').onclick = draw;
+function draw() {
+  for (const k of ['set', 'data', 'size', 'zoom']) url.searchParams.set(k, $(k).value);
+  history.replaceState(null, '', url);
+  const [w, h] = $('size').value.split('x').map(Number), z = +$('zoom').value, [, ask, list] = SETS[$('set').value];
+  $('q').textContent = ask;
+  $('phones').innerHTML = list.map(([name, note, hash, extra = {}]) => {
+    const src = `app.html?${new URLSearchParams({ data: $('data').value, ...extra })}${hash}`.replace(/&/g, '&amp;');
+    return `<figure><figcaption><b>${name}</b><span>${note || '&nbsp;'}</span><a href="${src}" target="_blank">Open alone</a></figcaption><div class="phone" style="width:${w * z + 20}px;height:${h * z + 20}px"><iframe title="${name}" src="${src}" width="${w}" height="${h}" style="transform:scale(${z})" allow="geolocation"></iframe></div></figure>`;
+  }).join('');
+}
+draw();
+</script>
+</body>
+</html>
