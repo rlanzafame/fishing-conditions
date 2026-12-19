@@ -16,11 +16,8 @@ Next number: 61
 - **Q7** [boat] Are the skiff limits right? Gusts, seas, steepness, visibility and the Tomales mouth are Claude's judgement. *(12-18)*
 - **Q8** [surf] Are the surf limits for shore trips right? *(12-18)*
 
-- **Q60** [tides] If a warning covers the better high tide but ends before the other one: should the day count as dangerous (as now), or take the answer of the other tide? *(12-19)*
-
 ## Claude can do
 
-- **F33** [tides] Tapping the tide in an open item goes to Tides, with a clear button back. *(12-19)*
 - **F37** [general] Preferences: sliders for limits, ignore switches, profiles, reset, share through a filled-in issue, wizard last. Ignored things: official warnings stay visible but do not count. *(12-19)*
 - **T30** [general] Speed up the first live load (20 s for 18 places), for example with saved data from a scheduled job. *(12-19)*
 - **T9** [rules] Confirm the mussel and gaper clam bag limits in the official text. *(12-18)*
@@ -40,6 +37,8 @@ Next number: 61
 
 ## Done
 
+- **F33** [tides] Tapping the tide in an answer goes to Tides, with a clear button back to the same view. *(12-19)*
+- **Q60** [tides] Decided: a warning on the better high tide makes the whole day count as dangerous, also when the other tide is clear. *(12-19)*
 - **F31** [design] Switch between the high tides of a day, in Best Where, Best When and on the day page. *(12-19)*
 - **F57** [design] Kraken tricks: poke pole catches a monkeyface eel, bottle gets drunk and smashed, struggling face when pulled far; pole with wire, line and hook. *(12-19)*
 - **F58** [design] Thinner 0 ft line on the home page. *(12-19)*

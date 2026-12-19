@@ -9,7 +9,7 @@ import { DARK, skyLine, skyDetail } from './sky.js';
 
 export const q = new URLSearchParams(location.search);
 export const app = document.getElementById('app');
-export const S = { D: null, today: '', turn: 0 };
+export const S = { D: null, today: '', turn: 0, from: '', save: null };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // with ?trip= (the review page) nothing is remembered, so frames side by side do not disturb each other
 const fixedTrip = q.get('trip'), memory = new Map();
@@ -97,8 +97,8 @@ export function warnBadges(list) {
 /** The same signs without a button, for headings. */
 export const warnText = (list) => [...new Map(list.map((w) => [w.type + w.serious, w])).values()].map((w) => `<i class="w-${w.type} ${w.serious ? 'serious' : ''}" aria-hidden="true">${W_GLYPH[w.type]}</i>`).join('');
 const SOURCE = { tide: (p) => [`https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${p.tide}`, 'NOAA tides'], waves: () => ['https://cdip.ucsd.edu/', 'CDIP, UC San Diego'], wind: (p) => [`https://forecast.weather.gov/MapClick.php?lat=${p.lat}&lon=${p.lon}`, 'National Weather Service'] };
-/** The factors of a window in full, each with its source. */
-export const factorList = (w, place) => `<ul class="factors">${w.factors.map((f) => { const [u, n] = (f.key === 'waves' && (place.kind === 'boat' || !/beach/.test(f.why)) ? SOURCE.wind : SOURCE[f.key] || SOURCE.wind)(place); return `<li><span class="mark g-${f.grade}" role="img" aria-label="${GRADE[f.grade] || ''}">${G[f.grade]}</span><div><b>${esc(f.label)}: ${esc(f.value)}</b><div class="small">${esc(f.why)} <a href="${esc(u)}" target="_blank" rel="noopener">${n}</a></div></div></li>`; }).join('')}</ul>`;
+/** The factors of a window in full, each with its source. tides: where a tap on the tide goes. */
+export const factorList = (w, place, tides = '') => `<ul class="factors">${w.factors.map((f) => { const [u, n] = (f.key === 'waves' && (place.kind === 'boat' || !/beach/.test(f.why)) ? SOURCE.wind : SOURCE[f.key] || SOURCE.wind)(place); return `<li><span class="mark g-${f.grade}" role="img" aria-label="${GRADE[f.grade] || ''}">${G[f.grade]}</span><div>${f.key === 'tide' && tides ? `<a class="totides" href="${esc(tides)}"><b>${esc(f.label)}: ${esc(f.value)}</b><span>Tide chart ›</span></a>` : `<b>${esc(f.label)}: ${esc(f.value)}</b>`}<div class="small">${esc(f.why)} <a href="${esc(u)}" target="_blank" rel="noopener">${n}</a></div></div></li>`; }).join('')}</ul>`;
 /** How far the forecasts reach, as three blocks with dates. */
 export function reachBar(data, place) {
   const r = reach(data, place), beach = place.kind === 'beach', two = addDays(S.today, 1), known = [r.weather, beach ? r.waves : r.weather].filter(Boolean).sort()[0];
@@ -127,6 +127,14 @@ export const suggest = (type, item, text = 'Suggest a change') => `<a class="sma
 
 export const dayLink = (r) => link(r.activity.boat ? 'boat' : 'day', { place: r.place.id, act: r.activity.id, date: r.date, ...(r.alt ? { tide: r.windows[0].at } : {}) });
 
+// ---- to the Tides page and back ----
+const PAGE_NAMES = { home: 'Home', 'eval-where': 'Best Where', 'eval-when': 'Best When', day: 'the full day' };
+/** The Tides page for a place and day, with a button back to this page. w: the hours to show in the chart. */
+export const tidesLink = (place, date, w = null) => link('tides', { place: place.id, date, ...(w ? { a: w.start, b: w.end } : {}), from: location.hash.replace(/^#\/?/, '').split('?')[0] || 'home' });
+/** The button back, for under the title. Empty when the page was not opened from another one. */
+export const backBar = (from) => (PAGE_NAMES[from] ? `<button class="backbar" data-backto="${from}"><span aria-hidden="true">‹</span> Back to ${PAGE_NAMES[from]}</button>` : '');
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-backto]'); if (!b) return; if (S.from === b.dataset.backto) history.back(); else location.hash = `#/${b.dataset.backto}`; });
+
 // ---- more than one usable tide on a day ----
 /** Buttons for the tides of a day, the shown one pressed. Empty when there is only one. */
 export const tideSwitch = (shown, options) => (options && options.length > 1 ? `<div class="tsw" role="group" aria-label="High tides this day">${options.map((o) => { const w = o.windows[0]; return `<button data-tide="${w.at}" aria-pressed="${w.at === shown.windows[0].at}" aria-label="High tide ${t24(w.at)}, ${w.real.toFixed(1)} feet${w.dark ? ', in the dark' : ''}: ${esc(o.label)}${o.alt ? '' : ', best'}">${gmark(o)}<span><b class="num">▲ ${t24(w.at)}</b> <span class="num">${w.real.toFixed(1)} ft</span><small>${o.alt ? 'other' : 'best'}, ${w.dark ? 'dark' : 'daylight'}</small></span></button>`; }).join('')}</div>` : '');
@@ -152,9 +160,9 @@ export async function loadPlaces(list, each = () => {}) {
 
 // ---- page frame ----
 const TABS = [['home', 'home', IC.home, 'Home'], ['highlights', 'highlights', IC.star, 'Highlights'], ['tides', 'tides', IC.tide, 'Tides'], ['sea', 'sea', IC.sea, 'Sea'], ['rules', 'rules', IC.rules, 'Rules']];
-export function frame(title, body, { tab = '', back = false, sub = '', actions = '' } = {}) {
+export function frame(title, body, { tab = '', back = false, sub = '', actions = '', under = '' } = {}) {
   app.classList.toggle('sampled', S.D.sample);
-  app.innerHTML = `<header class="top">${S.D.sample ? `<p class="sample" style="margin:0">Sample: ${esc(SAMPLES[S.D.mode])}</p>` : ''}<div>${back ? '<button class="back" aria-label="Back">‹</button>' : ''}<h1>${esc(title)}${sub ? `<small>${sub}</small>` : ''}</h1>${actions}</div></header>
+  app.innerHTML = `<header class="top">${S.D.sample ? `<p class="sample" style="margin:0">Sample: ${esc(SAMPLES[S.D.mode])}</p>` : ''}<div>${back ? '<button class="back" aria-label="Back">‹</button>' : ''}<h1>${esc(title)}${sub ? `<small>${sub}</small>` : ''}</h1>${actions}</div>${under}</header>
     <main>${body}</main>
     <nav class="tabs">${TABS.map(([k, r, i, t]) => `<a href="#/${r}" ${tab === k ? 'aria-current="page"' : ''}>${i}${t}</a>`).join('')}</nav>`;
   const b = app.querySelector('.back');

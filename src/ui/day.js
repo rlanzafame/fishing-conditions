@@ -1,6 +1,6 @@
 // A day at a place, and the boat check: every number behind an answer, with links to the sources.
 
-import { S, esc, store, placeOf, actOf, limitOf, places, boat, trip, link, frame, skeleton, problems, wireRetry, dLong, dShort, span, compass, ICON, G, stageTag, stageText, evalDay, warnList, warnText, factorList, tideSwitch, suggest, directions, milesText, choose, addDays, clock, skyLine } from './kit.js';
+import { S, esc, store, placeOf, actOf, limitOf, places, boat, trip, link, frame, skeleton, problems, wireRetry, dLong, dShort, span, compass, ICON, G, stageTag, stageText, evalDay, warnList, warnText, factorList, tideSwitch, tidesLink, suggest, directions, milesText, choose, addDays, clock, skyLine } from './kit.js';
 import { assessBoat, boatReasons, dayBounds, WORDS, TZ, worst } from '../verdict.js';
 import { warningsFor } from '../evaluate.js';
 import { at } from '../nws.js';
@@ -83,7 +83,7 @@ export async function day(p) {
       ${w ? `<p class="num"><b>${span(w.start, w.end)}</b>${a.windows ? `, high tide ${clock(w.at)}` : ''}</p>` : ''}${w && a.arrive ? `<p class="small">Try to arrive by <b>${clock(Math.max(w.at - a.arrive * 60e3, s.civil[0]))}</b>.</p>` : ''}
       <p class="small">${w ? `${stageTag(r)} ${esc(stageText(r, d).replace(/^(Early forecast|Only the tide is known)\. /, ''))}` : ''}</p></section>
     ${r.warnings.length ? fold('warnings', `Warnings ${warnText(r.warnings)}`, warnList(r.warnings)) : ''}
-    ${w ? fold('why', 'Why', factorList(w, place) + `<p class="small mute">${esc(a.sheet.numbers)} <a href="${link('sheet', { act: a.id })}">All limits and sources</a></p>`) : ''}
+    ${w ? fold('why', 'Why', factorList(w, place, tidesLink(place, date, w)) + `<p class="small mute">${esc(a.sheet.numbers)} <a href="${link('sheet', { act: a.id })}">All limits and sources</a></p>`) : ''}
     <div class="two"><a class="btn center" href="${link('eval-when', { act: a.id, place: place.id })}">Calendar</a><button class="btn" id="use">Select this trip</button></div>
     ${waves ? waves.html + forecaster(d) : ''}${tide}<section class="card"><h2>Weather</h2>${wx}${d.updated && !d.stale && hasWx ? `<p class="small mute">National Weather Service, updated ${fmtDuration(S.D.now - d.updated)} ago.</p>` : ''}</section>
     <section class="card"><h2>Light</h2><table class="plain"><thead><tr><th></th><th>Morning</th><th>Evening</th></tr></thead>${[['Sun', [s.rise, s.set]], ['Civil twilight', s.civil], ['Nautical', s.nautical], ['Astronomical', s.astro]].map(([n, [x, y]]) => `<tr><th>${n}</th><td>${clock(x)}</td><td>${clock(y)}</td></tr>`).join('')}</table>${skyLine(place, date)}<p class="small mute">${moonText}</p></section>

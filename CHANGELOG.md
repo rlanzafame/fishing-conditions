@@ -11,6 +11,11 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 ### Added
 
 - Days with two usable high tides have a switch between them, in Best Where, Best When and on the day page. Each tide has its own answer, hours, reasons and warnings.
+- Tap the tide in an answer to see it in the tide chart, with your hours marked, and a button back.
+
+### Changed
+
+- Going back shows a page as you left it: the same scroll position, and in Best Where and Best When the same view, day, open places and chosen tides.
 
 ## [1.2.1] - 2026-12-19
 
