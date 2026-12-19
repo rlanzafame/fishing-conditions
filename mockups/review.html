@@ -35,20 +35,22 @@
 <p class="q" id="q"></p>
 <div class="phones" id="phones"></div>
 <script type="module">
+const CRAB = 'crab-shore,ocean-beach,2026-12-19,2026-12-25', CLAMS = 'horseneck,bodega-inner,2026-12-19,2026-12-25';
 const SETS = {
-  homes: ['Three home screens', 'Which way in feels most natural? Try to answer “When can we dig clams?” and “Is Saturday any good?” in each.', [
-    ['A: what do you want to do?', 'Starts with the trip', '#/home-a', { home: 'a' }], ['B: where are you going?', 'Starts with the place, a week at a glance', '#/home-b', { home: 'b' }], ['C: when are you free?', 'Starts with a calendar', '#/home-c', { home: 'c' }]]],
-  tides: ['Low tide finder', 'Do the drawings make a good day obvious? Drag the slider and look ahead a few months.', [
-    ['Clams, as days', 'Bodega inner harbor', '#/tides?act=horseneck&place=bodega-inner'], ['Clams, as a calendar', 'Lawson’s Landing, May 2027', '#/tides?act=horseneck&place=lawsons&view=cal&month=2027-05'], ['Mussels', 'Muir Beach, as an example only', '#/tides?act=mussels&place=muir']]],
-  day: ['A day at a place', 'Can you find what you need in a few seconds? Is anything missing, or in the wrong order?', [
-    ['Crab, Ocean Beach', 'The first question in your idea', '#/day?act=crab-shore&place=ocean-beach&date=2026-12-21'], ['Clams, Bodega', 'A very low tide', '#/day?act=horseneck&place=bodega-inner&date=2026-12-22'], ['Months ahead', 'Only the tide is known', '#/day?act=horseneck&place=lawsons&date=2027-05-21']]],
-  waves: ['Surf and waves', 'New. Scroll to “Surf and waves”. Do the notes help? Is it clear which numbers are at the beach and which are offshore?', [
-    ['Open beach', 'Ocean Beach', '#/day?act=crab-shore&place=ocean-beach&date=2026-12-19&to=waves'], ['Partly sheltered', 'Muir Beach, same day', '#/day?act=crab-shore&place=muir&date=2026-12-19&to=waves'], ['By boat', 'Offshore and at Bodega Harbor', '#/boat?place=sea-bodega&date=2026-12-19&to=waves']]],
-  boat: ['Boat check', 'Do you believe the answer? Would you set the limits differently for your skiff?', [
-    ['Ocean off Bodega', '', '#/boat?place=sea-bodega&date=2026-12-22'], ['Tomales Bay', 'With the mouth shown separately', '#/boat?place=tomales-bay&date=2026-12-22'], ['Ocean off SF and Marin', '', '#/boat?place=sea-sf&date=2026-12-20']]],
-  places: ['Places', 'Is adding a place simple enough? Needs an internet connection for the map.', [['Places', '', '#/places'], ['Add a place', 'Tap the map', '#/add']]],
+  home: ['Home: What, Where, When', 'Tap an icon to choose. Drag it to the center to find its best options; tapping the center works too. Is that clear without reading the hint?', [
+    ['Crab at Ocean Beach', 'Drag Where to the center', '#/home'], ['Clams at Bodega', '', '#/home', { trip: CLAMS }], ['Boat', 'Tomales Bay', '#/home', { trip: 'boat,tomales-bay,2026-12-19,2026-12-25' }]]],
+  crab: ['Crab from shore: compare all places', 'The example you asked for. Do you agree with the order? Open a place for the reasons.', [
+    ['Ranked', 'Best first', '#/eval-where'], ['By day', 'Places against days', '#/eval-where?view=grid'], ['Map', 'Tap a dot', '#/eval-where?view=map']]],
+  when: ['Which day is best?', 'Is it obvious where the forecast ends? Hold a day and swipe to select several.', [
+    ['Month', '', '#/eval-when'], ['Week', '', '#/eval-when?view=week'], ['List', 'Only days that could work', '#/eval-when?view=list']]],
+  select: ['Choosing What, Where and When', 'Is anything slow or missing?', [
+    ['What', '', '#/what'], ['Where', 'Map or list', '#/where'], ['When', '', '#/when']]],
+  tabs: ['The other tabs', 'Is each of these worth a tab? What would you expect to find there?', [
+    ['Highlights', '', '#/highlights'], ['Tides', '', '#/tides'], ['Sea', '', '#/sea'], ['Rules', '', '#/rules']]],
+  detail: ['The details', 'Can you find the reason behind an answer, and its source?', [
+    ['A day', 'Crab, Ocean Beach', '#/day?date=2026-12-22'], ['Data sheet', 'Crab', '#/sheet?act=crab-shore'], ['Boat check', 'Ocean off Bodega', '#/boat?place=sea-bodega&date=2026-12-22'], ['Low tide finder', 'Clams', '#/lowtide', { trip: CLAMS }]]],
   trouble: ['When something is wrong', 'Is it clear what is missing, and does it stay cautious?', [
-    ['Loading', '', '#/home-a', { state: 'loading' }], ['No connection', '', '#/day?act=horseneck&place=bodega-inner', { state: 'offline' }], ['Old forecast', 'Two days old', '#/boat?place=sea-bodega', { state: 'old' }]]],
+    ['Storm', 'A serious warning', '#/day?date=2026-12-19'], ['No connection', '', '#/eval-where', { state: 'offline' }], ['Old forecast', 'Two days old', '#/eval-where', { state: 'old' }]]],
 };
 const $ = (id) => document.getElementById(id), url = new URL(location.href);
 $('set').innerHTML = Object.entries(SETS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
@@ -60,7 +62,8 @@ function draw() {
   const [w, h] = $('size').value.split('x').map(Number), z = +$('zoom').value, [, ask, list] = SETS[$('set').value];
   $('q').textContent = ask;
   $('phones').innerHTML = list.map(([name, note, hash, extra = {}]) => {
-    const src = `app.html?${new URLSearchParams({ data: $('data').value, ...extra })}${hash}`.replace(/&/g, '&amp;');
+    const tripFor = extra.trip || CRAB, live = $('data').value === 'live'; // live data starts today
+    const src = `app.html?${new URLSearchParams({ data: $('data').value, ...extra, trip: live ? tripFor.split(',').slice(0, 2).join(',') : tripFor })}${hash}`.replace(/&/g, '&amp;');
     return `<figure><figcaption><b>${name}</b><span>${note || '&nbsp;'}</span><a href="${src}" target="_blank">Open alone</a></figcaption><div class="phone" style="width:${w * z + 20}px;height:${h * z + 20}px"><iframe title="${name}" src="${src}" width="${w}" height="${h}" style="transform:scale(${z})" allow="geolocation"></iframe></div></figure>`;
   }).join('');
 }

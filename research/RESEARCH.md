@@ -188,3 +188,27 @@ Limits of this test:
 - It tests the buoy-fed version. How good the model is several days ahead was not tested.
 - The app uses neighbouring points for Rodeo, Muir and Stinson (MA048, MA078, MA123), closer to the beach. The points at Bodega Harbor (SN032) and the Tomales mouth (MA537) were not tested.
 - The model leaves out local wind waves, and nothing on its page covers the currents at the Golden Gate or the bars.
+
+## Round 2: crab from shore (18 December 2026)
+
+**Read in official pages**
+
+- CDFW, [San Francisco region](https://wildlife.ca.gov/Fishing/Ocean/Regulations/Fishing-Map/san-francisco) (updated December 18, 2026): Dungeness crab open November 7, 2026 to June 30, 2027. Limit 10, at least 5¾ inches. No crab traps until 8:01 am on January 2, 2027; hoop nets and snares allowed.
+- CDFW, San Francisco Bay page: Dungeness crab may not be taken in San Francisco Bay, east of the Golden Gate Bridge. So Fort Baker, Torpedo Wharf and Fort Point are left out.
+- Protected areas ([14 CCR 632](https://www.law.cornell.edu/regulations/california/14-CCR-632), unofficial copy): nothing may be taken in state marine reserves. Drakes Beach touches the Point Reyes reserve and is shown as not allowed. Limantour and Montara are about 0.3 km from a reserve.
+
+**Not confirmed:** Pacifica Pier closure (crabbingzone.com and Wikipedia, not the city), the Pillar Point protected area rules, access, parking and fees at every place.
+
+**Which wave height?** The limits (under 3 ft good, 3 to 5 OK, over 5 no) are heights before breaking, in 10 to 15 m of water. Share of days from November to June, by the calmest daytime hour:
+
+| Beach | under 3 ft | 3–5 ft | over 5 ft |
+|---|---|---|---|
+| Ocean Beach | 12% | 47% | 41% |
+| Rodeo | 30% | 49% | 21% |
+| Muir | 68% | 25% | 7% |
+| Stinson | 68% | 26% | 6% |
+| Bodega, south side | 54% | 37% | 9% |
+
+As breaking height, Ocean Beach would never be under 3 ft in the season and over 5 ft on 87% of days.
+
+**Line map:** US Census 2023 county outlines and CDFW protected areas (ds582), simplified to 34 KB. Not for navigation.

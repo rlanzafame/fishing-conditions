@@ -104,6 +104,17 @@ The phone's location or a tap on the line map, kept only on the phone. Straight-
 
 Links open a new GitHub issue, already filled in with the page and item. People need a GitHub account. Labels are added automatically only once issue forms are on `main`, so that part waits for a merge.
 
+## Decisions made along the way
+
+- Daylight counts when at least one hour of the 3-hour crab window is light.
+- "Official" means within two days and, on a beach, covered by the official surf forecast. Later days are "early".
+- Comparing places looks at up to 31 days, Highlights at 14.
+- Crab from a harbor pier: waves are shown as "Sheltered" and not judged.
+- Several serious warnings (high surf, beach hazard, gale, any "Warning") turn a day into "Danger". Others are shown but do not.
+- Tomales Bay always carries a warning that the mouth is not included.
+- The round 1 home screens are gone from this branch; they are still in the `round1` preview.
+- Cold start with live data: comparing the 18 crab places took 20 s once and 4 s with data already loaded. Rows appear as they arrive.
+
 ## Left for later
 
 - A full data standard for species and methods.

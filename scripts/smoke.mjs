@@ -51,7 +51,7 @@ await check('home', S, '#/home', { test: 'return ($$(".var").length===3 && /Warn
 await check('home-drag', S, '#/home', { full: false, test: PEN + 'const v=$(".v-where"),a=mid(v),h=mid($("#hub")); pen("pointerdown",v,...a); pen("pointermove",v,a[0]+20,a[1]); pen("pointermove",v,...h); if(!$("#hub").classList.contains("hot")) return "center not hot"; pen("pointerup",v,...h); await nap(1500); return location.hash==="#/eval-where" || location.hash' });
 await check('home-center', S, '#/home', { full: false, test: '$("#hub").click(); await nap(200); return ($("#dlg").open && $$("#dlg a.card").length===3) || "no choice"' });
 await check('home-storm', 'data=real&trip=crab-shore,ocean-beach,2026-12-19,2026-12-20', '#/home', { test: 'return (!$(".answer .g-good.chip") && $$(".warn-item").length>0) || "storm looks good"' });
-await check('home-boat', 'data=mixed&trip=boat,tomales-bay,2026-12-19,2026-12-25', '#/home');
+await check('home-boat', 'data=mixed&trip=boat,tomales-bay,2026-12-19,2026-12-25', '#/home', { test: 'return /Bay mouth/.test($(".answer").innerText) || "no mouth warning"' });
 await check('home-unfit', 'data=mixed&trip=horseneck,ocean-beach,2026-12-19,2026-12-25', '#/home', { test: 'return /not listed/.test(text()) || "no note"' });
 // select
 await check('what', S, '#/what', { test: '$("[data-set=horseneck]").click(); await nap(1500); return ($("h1").textContent==="Fishing Conditions" && /Clams/.test($(".v-what").innerText)) || $(".v-what").innerText' });
@@ -105,5 +105,5 @@ if (process.env.LIVE !== '0') {
   await check('add', 'data=live', '#/add', { ready: '!!window.__pick', test: 'await window.__pick(38.31,-123.03); $("#name").value="Test spot"; $("#name").oninput(); $("#acts input").click(); $("#acts").onchange(); if($("#save").disabled) return "save stays off"; $("#save").click(); await nap(1500); const r=$("#pcard h2").textContent; localStorage.clear(); return r==="Test spot" || r' });
 }
 errors = []; await size(1440, 900); await send('Page.navigate', { url: `${base}review.html` }); await sleep(4000);
-say(await js('document.querySelectorAll("iframe").length===3 && document.documentElement.scrollWidth<=innerWidth') && !errors.length, 'review page', errors.join('; ')); await shot('review');
+say(await js('document.querySelectorAll("iframe").length>=3 && document.documentElement.scrollWidth<=innerWidth') && !errors.length, 'review page', errors.join('; ')); await shot('review');
 console.log(failed ? `${failed} failed` : 'All browser checks passed'); quit();

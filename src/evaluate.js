@@ -45,6 +45,7 @@ export function warningsFor({ place, activity, date, a, b, data, rules = [], now
   }
   const step = place.kind === 'beach' && stepAt(fx.beach, (a + b) / 2);
   if (step && step.period >= 16 && step.hs >= 2) out.push({ type: 'hazard', name: 'Long swell', text: `${Math.round(step.period)} seconds between waves. Long calm gaps can end in a sudden big set. Never turn your back on the ocean.`, url: CDIP, source: 'Worked out from the CDIP model', serious: false });
+  if (activity && activity.boat && place.mouth) out.push({ type: 'hazard', name: 'Bay mouth not included', text: 'The answer is for inside the bay only. Swell breaks on the bar at the mouth without warning, most when the tide is going out. It has killed many boaters.', url: ALERTS_PAGE, source: 'National Weather Service, marine forecasts', serious: false });
   if (data.stale) out.push({ type: 'gap', name: 'Old forecast', text: 'The forecast is more than a day old, so it is not used.', url: ALERTS_PAGE, source: 'National Weather Service', serious: false });
   if (data.errors && data.errors.length) out.push({ type: 'gap', name: 'Information missing', text: `Could not be loaded: ${data.errors.map((e) => e[0].toLowerCase()).join(', ')}.`, url: ALERTS_PAGE, source: 'Check the official forecast', serious: false });
   const rank = { danger: 0, closure: 0, hazard: 1, gap: 2, note: 3 };
