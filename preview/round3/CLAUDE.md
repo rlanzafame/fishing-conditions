@@ -1,0 +1,37 @@
+# Fishing Conditions: notes for Claude
+
+Find good days for shore and small-boat fishing on the Bodega to San Francisco coast, from tides, daylight, weather, waves and closures. Mockups for discussion; not for navigation. Public repo `rlanzafame/fishing-conditions`, site at https://rlanzafame.github.io/fishing-conditions/.
+
+## Where things are
+- `index.html`: the app, the front page of the live site (same as `mockups/app.html`, which the review page uses). `about.html`: project page. Its "Latest build" card is updated on every push; stale cards and links to removed pages are deleted.
+- `.github/ISSUE_TEMPLATE/`: forms behind the "Suggest a change" links; they only work from `main`. Field ids `about` and `page` are filled in by `suggest()` in `kit.js`.
+- `.github/workflows/pages.yml`: publishes the site (see below). `.github/workflows/test.yml`: runs `npm test`.
+- `mockups/review.html`: phone frames side by side. `mockups/app.html`: the app; `?data=live|real|mixed|calm&state=loading|offline|old&trip=what,where,from,to` (a fixed trip that is not remembered; for the review page), screens after `#/`.
+- `src/`: calculations without page code (`verdict.js` decides Good/Caution/No/Not known yet; `tide.js` adds the measured water level; `waves.js` reads the CDIP beach model and compares it with the NWS; `data.js` loads live or sample data; `evaluate.js` gives one answer per place, activity and day, in one shape, and sorts them). `src/ui/`: `kit.js` shared parts (trip, warnings, labels, frame), `home.js`, `pick.js` (select), `best.js` (evaluate), `day.js` (day, boat), `tabs.js`, `map.js` (line map from `data/coast.json`), `cal.js`.
+- `data/`: places, activities and limits, handwritten rules (with the date checked), saved sample forecasts (`scripts/fetch-samples.mjs` refreshes them).
+- `research/`: RESEARCH.md (sources, tests), PLAN.md, ROUND2.md and ROUND3.md (decisions), INBOX.md (open questions; managed by `/go`).
+
+## Rules the verdicts must keep
+- Missing, old or out-of-range data is never Good. The worst factor decides. A known danger beats missing data.
+- Waves in NWS cells at the shore read far too low: use `seaGrid` (deeper water). An estimated surf height never says plain Good ("Good so far" for an early forecast). Crab wave limits are heights BEFORE breaking; mussels and the official surf forecast use breaking height. When the official surf forecast and the beach model differ, the worse one decides.
+
+- Suitability (good, OK, poor), safety (warnings) and certainty (official, early, tide only) stay separate. No scores: sort by plain rules and show the reasons.
+
+## Running things (conda env `fishing-conditions-dev`; use the literal paths, they avoid approval prompts)
+- Node: `C:/code/miniforge/envs/fishing-conditions-dev/node.exe`
+- Manual viewing: `C:/code/miniforge/envs/fishing-conditions-dev/node.exe scripts/serve.mjs`, then http://localhost:8765/
+- Unit tests: `C:/code/miniforge/envs/fishing-conditions-dev/node.exe --test`
+- Browser checks: `C:/code/miniforge/envs/fishing-conditions-dev/node.exe scripts/smoke.mjs <screenshot folder in the scratchpad>` (a few minutes; look at the screenshots too; `ONLY=regex` and `LIVE=0` limit it)
+
+## Branches and publishing
+- GitHub Pages publishes `main` at the site root and every other branch at `/preview/<branch>/` (slashes in branch names become dashes); `/preview/` lists them with build date and last commit subject. Deleting a branch removes its preview.
+- One branch per round of work (`round1`, `round2`, …), stacked when a round builds on the last one. Commit subjects show up in the preview list, so write them plainly.
+- Pages must be set to `gh-pages`, `/ (root)`. After changing that setting, an older build can finish last and replace the site (previews give 404); the next push publishes it again.
+- Links inside the site must be relative (no leading `/`), or previews will point at the released site.
+- Merge to main (fast-forward) only when the user asks. After pushing main, wait until `gh run list --workflow pages.yml` shows main's run completed, then delete merged branches (the workflow repairs a cancelled main run on its next run, but waiting avoids a stale root in between). Never force-push, `reset --hard` or `branch -D`.
+- Commit or push only when the user asks or the round's plan says so; run the checks first. Every push updates the "Latest build" card in `about.html`.
+
+## Working with the user
+- Answers are often dictated: interpret homophones.
+- Plain, short UI text; explain specialist terms the first time they appear.
+- Personal files never go in the repo: everything in it is published.
