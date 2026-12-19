@@ -6,9 +6,10 @@ import { makeOffset } from '../src/tide.js';
 import { makeBeach } from '../src/waves.js';
 import { makeSample } from '../src/sample.js';
 import { dayBounds } from '../src/verdict.js';
+import { prepare } from '../src/rules.js';
 
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
-const { places } = json('data/places.json'), { activities, boat } = json('data/activities.json'), { rules } = json('data/rules.json'), real = json('data/sample/real.json');
+const { places } = json('data/places.json'), { activities, boat } = json('data/activities.json'), { rules } = prepare(json('data/rules.json'), places), real = json('data/sample/real.json');
 const place = (id) => places.find((p) => p.id === id), act = (id) => activities.find((a) => a.id === id), H = 36e5;
 const crab = act('crab-shore');
 const load = (kind, id) => { const s = makeSample(real, kind), p = place(id); return { hilo: s.hilo[p.tide], offset: makeOffset(s.level[p.gauge], s.fetched), errors: [], stale: false, fx: { grid: s.grid[p.grid], seaGrid: s.grid[p.seaGrid] || null, alerts: p.zones.flatMap((z) => s.alerts[z]), surf: s.surf[p.surfZone] || null, beach: p.beach ? makeBeach(s.beach[p.beach.id], p.beach.depth, s.fetched) : null } }; };

@@ -5,6 +5,7 @@ import * as noaa from './noaa.js';
 import * as nws from './nws.js';
 import { makeOffset } from './tide.js';
 import { makeSample } from './sample.js';
+import { prepare } from './rules.js';
 import { beachUrl, nowSizeUrl, nowSize, nowUrl, parseBeach, makeBeach } from './waves.js';
 
 const DAY = 864e5, MIN = 60e3;
@@ -110,5 +111,5 @@ export async function openData({ mode = 'live', state = '', base = '../data/' })
     return { hilo: h.value, offset: o.value, fx: stale ? { grid: null, seaGrid: null, alerts: list, surf: null, beach: null } : { grid: g.value, seaGrid: sg.value, alerts: list, surf: su.value, beach: be.value }, marine: ma.value, updated, stale, errors };
   }
 
-  return { mode, state, now, sample: !!sample, builtIn: P.places, activities: A.activities, boat: A.boat, rules, load, current, hilo, coast: () => file('coast.json'), stations: () => file('stations-ca.json'), beachPoints: async () => (await file('beach-points.json')).points, point: (lat, lon) => getJson(nws.pointUrl(lat, lon)) };
+  return { mode, state, now, sample: !!sample, builtIn: P.places, activities: A.activities, boat: A.boat, rules: prepare(rules, P.places), load, current, hilo, coast: () => file('coast.json'), stations: () => file('stations-ca.json'), beachPoints: async () => (await file('beach-points.json')).points, point: (lat, lon) => getJson(nws.pointUrl(lat, lon)) };
 }

@@ -12,6 +12,7 @@ import { assessShore, assessBoat, boatReasons, alertsFor, dayBounds, TZ } from '
 import { stepAt, officialSurf } from './waves.js';
 import { localDateString } from './time.js';
 import { ignores, WORD } from './prefs.js';
+import { applies, openTime, shutAt } from './rules.js';
 
 const HOUR = 36e5, MIN = 6e4;
 const SERIOUS = /warning|high surf|beach hazard|tsunami|small craft|gale|storm|hazardous seas/i;
@@ -27,9 +28,11 @@ const small = (v, good, ok) => (v == null ? 'unknown' : v <= good ? 'good' : v <
 const peak = (rows, a, b) => { let m = null; for (const [s, e, v] of rows || []) if (s < b && e > a && (m === null || v > m)) m = v; return m; };
 const overlap = (a, b, c, d) => Math.max(0, Math.min(b, d) - Math.max(a, c));
 
-/** Season status on a date from the sheet's months and the dated rules: 'open' | 'closed'. */
-export function seasonOn(activity, date, rules = []) {
-  const closed = rules.find((r) => r.level === 'closed' && (activity.topics || []).includes(r.topic) && (!r.from || date >= r.from) && (!r.to || date <= r.to));
+const hhmm = (t) => new Date(t).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+
+/** Season status on a date from the sheet's months and the dated rules: 'open' | 'closed'. Without a place: only rules that hold everywhere in the app. */
+export function seasonOn(activity, date, rules = [], place = null) {
+  const closed = rules.find((r) => r.level === 'closed' && (activity.topics || []).includes(r.topic) && applies(r, place) && (!r.from || date >= r.from) && (!r.to || date <= r.to));
   return { open: !closed && activity.season[+date.slice(5, 7) - 1] === '1', rule: closed || null };
 }
 
@@ -41,10 +44,15 @@ export function warningsFor({ place, activity, date, a, b, data, rules = [], now
   const out = [], kind = activity && activity.boat ? 'boat' : place.kind, fx = data.fx || {};
   for (const x of alertsFor(fx.alerts, kind, a, b)) { const off = !!activity && ignores(x.event, activity.skip); out.push({ type: 'danger', name: x.event, text: `${off ? 'Not counted, because you ignore this in your preferences. ' : ''}${x.headline}`, from: x.start, to: x.end, url: ALERTS_PAGE, source: 'National Weather Service', serious: !off && SERIOUS.test(x.event) }); }
   if (activity) {
-    const s = seasonOn(activity, date, rules), shut = place.closed && place.closed[activity.id];
+    const s = seasonOn(activity, date, rules, place), shut = place.closed && place.closed[activity.id];
     if (shut) out.push({ type: 'closure', name: 'Not allowed here', text: shut.text, url: shut.url, source: shut.source, serious: true });
-    if (!s.open) out.push({ type: 'closure', name: 'Season closed', text: s.rule ? s.rule.text : `${activity.name}: closed at this time of year.`, url: s.rule ? s.rule.url : 'https://wildlife.ca.gov/Fishing/Ocean/Regulations/Inseason', source: s.rule ? s.rule.source : 'CDFW', serious: true });
+    if (!s.open) out.push({ type: 'closure', name: (s.rule && s.rule.name) || 'Season closed', text: s.rule ? s.rule.text : `${activity.name}: closed at this time of year.`, url: s.rule ? s.rule.url : 'https://wildlife.ca.gov/Fishing/Ocean/Regulations/Inseason', source: s.rule ? s.rule.source : 'CDFW', serious: true });
+    // posted hours matter for a trip of some hours, not for a whole day
+    const h = place.hours, o = h && b - a < 12 * HOUR ? openTime(place, date, a, b) : null;
+    if (o && shutAt(place, date, a, b)) out.push({ type: 'closure', name: 'Closed at night', text: h.text, url: h.url, source: h.source, serious: true });
+    else if (o && o.open < b - a) out.push({ type: 'hazard', name: 'Posted hours', text: `Part or all of this time is outside the posted hours. ${h.text} Closing time this day:${hhmm(o.closes)}.`, url: h.url, source: h.source, serious: false });
   }
+  if (place.caution) out.push({ type: 'hazard', serious: false, ...place.caution });
   const step = place.kind === 'beach' && stepAt(fx.beach, (a + b) / 2);
   if (step && step.period >= 16 && step.hs >= 2) out.push({ type: 'hazard', name: 'Long swell', text: `${Math.round(step.period)} seconds between waves. Long calm gaps can end in a sudden big set. Never turn your back on the ocean.`, url: CDIP, source: 'Worked out from the CDIP model', serious: false });
   if (activity && activity.boat && place.mouth) out.push({ type: 'hazard', name: 'Bay mouth not included', text: 'The answer is for inside the bay only. Swell breaks on the bar at the mouth without warning, most when the tide is going out. It has killed many boaters.', url: ALERTS_PAGE, source: 'National Weather Service, marine forecasts', serious: false });
@@ -76,7 +84,7 @@ function tideWindows({ place, activity, date, data, now }) {
     let grade = small(wind == null ? null : Math.round(wind), activity.windKt.good, activity.windKt.ok), why = wind == null ? 'Wind forecasts reach about a week ahead.' : Math.round(wind) > activity.windKt.stop && !skip.includes('wind') ? `Over ${activity.windKt.stop} knots is not worth it.` : 'Strongest during this time.';
     if (grade === 'good' && waves === 'ok' && activity.wavesLowerWind && !skip.includes('waves')) { grade = 'ok'; why = 'Light, but counted as OK because of the waves.'; }
     factors.push({ key: 'wind', label: 'Wind', grade, value: wind == null ? 'No forecast' : `${Math.round(wind)} kt`, why });
-    return { start, end, at: r[0], real, dark, darkOk, higher, factors, sun };
+    return { start, end, at: r[0], real, dark, darkOk, higher, factors, sun, shut: shutAt(place, date, start, end) };
   }).filter(Boolean);
 }
 
@@ -106,8 +114,8 @@ function boatWindow({ place, boat, date, data, now }) {
 const count = (w, g) => w.factors.filter((f) => f.grade === g).length;
 /** Does the dark count against it? */
 const dim = (w) => +(w.dark && !w.darkOk);
-/** Better window first: nothing poor, daylight, most good, most ok, the higher tide, longer. */
-const better = (x, y) => count(x, 'poor') - count(y, 'poor') || dim(x) - dim(y) || count(y, 'good') - count(x, 'good') || count(y, 'ok') - count(x, 'ok') || (y.higher === true) - (x.higher === true) || (y.end - y.start) - (x.end - x.start);
+/** Better window first: the place is open, nothing poor, daylight, most good, most ok, the higher tide, longer. */
+const better = (x, y) => +!!x.shut - +!!y.shut || count(x, 'poor') - count(y, 'poor') || dim(x) - dim(y) || count(y, 'good') - count(x, 'good') || count(y, 'ok') - count(x, 'ok') || (y.higher === true) - (x.higher === true) || (y.end - y.start) - (x.end - x.start);
 
 /**
  * The answer for one day:
