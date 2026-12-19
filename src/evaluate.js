@@ -107,8 +107,9 @@ const better = (x, y) => count(x, 'poor') - count(y, 'poor') || x.dark - y.dark 
 
 /**
  * The answer for one day:
- * { grade: good|ok|poor|no|none|unknown, stage: official|early|tide, label, windows (best first), warnings, goods, oks, date, place }
+ * { grade: good|ok|poor|no|none|unknown, stage: official|early|tide, label, windows (best first), warnings, goods, oks, date, place, options }
  * 'none' = no usable tide that day. 'no' = dangerous or not allowed.
+ * options: with more than one usable tide, a full answer for each, in order of time. `alt` marks those that are not the best.
  */
 export function evaluate({ place, activity, date, data, boat, limit = activity.tideMax, rules = [], now = 0 }) {
   const [d0, d1] = dayBounds(date), base = { place, date, activity };
@@ -117,7 +118,13 @@ export function evaluate({ place, activity, date, data, boat, limit = activity.t
   const args = { place, activity, date, data, boat, limit, now };
   const windows = (activity.windows ? tideWindows(args) : activity.boat ? boatWindow(args) : lowWindow(args)).sort(better);
   if (!windows.length) { const w = all(d0, d1); const shut = w.some((x) => x.type === 'closure'); return { ...base, grade: shut ? 'no' : 'none', stage: 'tide', label: shut ? 'Not allowed' : activity.boat ? 'No time left' : now > d0 ? 'None left' : 'No tide', windows, warnings: w, goods: 0, oks: 0 }; }
-  const best = windows[0], warnings = all(best.start, best.end), wx = best.factors.filter((f) => f.key !== 'tide');
+  const list = windows.map((w, i) => ({ ...judge(w, { ...args, base, all }), alt: i > 0, windows: [w, ...windows.filter((x) => x !== w)] }));
+  return { ...list[0], options: list.length > 1 ? list.sort((x, y) => x.windows[0].start - y.windows[0].start) : [] };
+}
+
+/** The answer for one window of a day. */
+function judge(best, { place, activity, date, data, now, base, all }) {
+  const [d0] = dayBounds(date), warnings = all(best.start, best.end), wx = best.factors.filter((f) => f.key !== 'tide');
   const reached = wx.some((f) => f.grade !== 'unknown' && f.value !== 'Sheltered'), missing = wx.some((f) => f.grade === 'unknown');
   const needsSurf = place.kind === 'beach' && !activity.boat, soon = !now || d0 - now < 2 * 24 * HOUR;
   const stage = !reached ? 'tide' : missing || !soon || (needsSurf && !(data.fx.surf && officialSurf(data.fx.surf, date, place.beach && place.beach.facing))) ? 'early' : 'official';
@@ -131,7 +138,7 @@ export function evaluate({ place, activity, date, data, boat, limit = activity.t
   else if (stage === 'tide') { const t = best.factors.find((f) => f.key === 'tide'); grade = t ? 'tide' : 'unknown'; label = !t ? 'No forecast yet' : t.grade === 'good' ? 'Good tide' : activity.windows ? 'Tide in the dark' : 'Possible tide'; }
   else if (missing) { grade = 'unknown'; label = 'Partly known'; }
   else { grade = ok ? 'ok' : 'good'; label = stage === 'early' ? `${GRADE[grade]} so far` : GRADE[grade]; }
-  return { ...base, grade, stage, label, windows, warnings, goods: count(best, 'good'), oks: count(best, 'ok') };
+  return { ...base, grade, stage, label, warnings, goods: count(best, 'good'), oks: count(best, 'ok') };
 }
 
 const ORDER = { good: 0, ok: 1, tide: 1.5, unknown: 2, poor: 3, none: 4, no: 5 };

@@ -8,6 +8,17 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-19
+
+### Added
+
+- Days with two usable high tides have a switch between them, in Best Where, Best When and on the day page. Each tide has its own answer, hours, reasons and warnings.
+- Tap the tide in an answer to see it in the tide chart, with your hours marked, and a button back.
+
+### Changed
+
+- Going back shows a page as you left it: the same scroll position, and in Best Where and Best When the same view, day, open places and chosen tides.
+
 ## [1.2.1] - 2026-12-19
 
 ### Fixed
@@ -62,7 +73,8 @@ First public release, with live data.
 - Seasons and health rules are checked by hand. The app warns when the last check is more than 7 days old.
 - For planning only, not for navigation or safety decisions.
 
-[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.0.0...v1.1.0

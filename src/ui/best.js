@@ -1,17 +1,36 @@
 // Evaluate mode: which What, Where or When is best, given the other two. Reasons are always shown; there is no score.
 
-import { S, esc, trip, places, placeOf, actOf, frame, skeleton, choose, seg, wireSeg, ICON, IC, gmark, gchip, factorChips, factorList, warnBadges, warnList, stageTag, stageText, reachBar, evalDay, loadPlaces, problems, wireRetry, dialog, dShort, dDow, dNum, dLong, dayName, rangeText, span, span24, skyLine, DARK, t24, addDays, datesOf, milesText, dayLink, fixedBar, you, clock } from './kit.js';
+import { S, esc, trip, places, placeOf, actOf, frame, skeleton, choose, seg, wireSeg, ICON, IC, gmark, gchip, factorChips, factorList, warnBadges, warnList, stageTag, stageText, reachBar, evalDay, loadPlaces, problems, wireRetry, dialog, tideSwitch, tidesLink, dShort, dDow, dNum, dLong, dayName, rangeText, span, span24, skyLine, DARK, t24, addDays, datesOf, milesText, dayLink, fixedBar, you, clock } from './kit.js';
 import { compare } from '../evaluate.js';
 import { lineMap } from './map.js';
 import { months, wireRange } from './cal.js';
 
 export const usable = (r) => ['good', 'ok', 'tide'].includes(r.grade);
 
+// which tide was chosen for a place and day, and the answers on the page, so a tap on a tide can swap them
+const chosen = new Map(), shown = new Map(); let count = 0;
+const tideKey = (r) => `${r.place.id}|${r.activity.id}|${r.date}`;
+const current = (r) => (r.options || []).find((o) => o.windows[0].at === chosen.get(tideKey(r))) || r;
+/** A new visit starts with the best tides; coming back keeps the chosen ones. */
+const fresh = (kept) => { chosen.clear(); shown.clear(); for (const [k, v] of (kept && kept.tides) || []) chosen.set(k, v); };
+const dialogOpen = () => !!document.querySelector('#dlg[open]');
+
 /** One answer in full, for dialogs and opened rows. `pick` = html of the button that selects it. */
 export function detail(r, data, pick = '') {
-  const w = r.windows[0];
-  return `<div class="row between">${gchip(r)}${stageTag(r)}</div>${w ? `<p class="num one"><b>${dShort(r.date)}</b><span>${span24(w.start, w.end)}</span>${w.at ? `<span aria-label="${r.activity.windows ? 'High' : 'Low'} tide ${t24(w.at)}">${IC.tide}${r.activity.windows ? '▲' : '▼'} ${t24(w.at)}</span>` : ''}${w.dark ? `<span aria-label="in the dark">${DARK}</span>` : ''}</p>${skyLine(r.place, r.date)}${factorList(w, r.place)}` : ''}
-    <p class="small mute">${esc(stageText(r, data))}</p>${warnList(r.warnings)}<div class="two"><a class="btn center" href="${dayLink(r)}" data-close>Full day</a>${pick}</div>`;
+  const id = `d${++count}`; shown.set(id, { r, data });
+  return `<div data-det="${id}">${answer(r, data)}</div><div class="two"><a class="btn center" href="${dayLink(current(r))}" data-full="${id}" data-close>Full day</a>${pick}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-det] [data-tide]'); if (!b) return;
+  const box = b.closest('[data-det]'), id = box.dataset.det, { r, data } = shown.get(id) || {}; if (!r) return;
+  chosen.set(tideKey(r), +b.dataset.tide);
+  box.innerHTML = answer(r, data); box.querySelector('.tsw [aria-pressed=true]').focus({ preventScroll: true });
+  document.querySelectorAll(`[data-full="${id}"]`).forEach((a) => { a.href = dayLink(current(r)); });
+});
+function answer(day, data) {
+  const r = current(day), w = r.windows[0];
+  return `${tideSwitch(r, day.options)}<div class="row between">${gchip(r)}${stageTag(r)}</div>${w ? `<p class="num one"><b>${dShort(r.date)}</b><span>${span24(w.start, w.end)}</span>${w.at ? `<a class="plainlink" href="${tidesLink(r.place, r.date, w)}" aria-label="${r.activity.windows ? 'High' : 'Low'} tide ${t24(w.at)}, open the tide chart">${IC.tide}${r.activity.windows ? '▲' : '▼'} ${t24(w.at)}</a>` : ''}${w.dark ? `<span aria-label="in the dark">${DARK}</span>` : ''}</p>${skyLine(r.place, r.date)}${factorList(w, r.place, tidesLink(r.place, r.date, w))}` : ''}
+    <p class="small mute">${esc(stageText(r, data))}</p>${warnList(r.warnings)}`;
 }
 const KEY = '<p class="small mute key"><span class="mark g-good">✓</span> good <span class="mark g-ok">~</span> OK <span class="mark g-poor">–</span> poor <span class="mark g-no">✕</span> danger or not allowed <span class="mark g-tide">≋</span> only the tide is known <span class="mark g-none">·</span> no tide. A dashed ring is an early forecast.</p>';
 const HOW = '<details class="small"><summary>How they are sorted</summary><p>Good days first, then OK, then days where only the tide is known. Poor, dangerous and not allowed come last. Inside each group daylight comes before dark, then the nearest place: from you, or from the Golden Gate until you set your location.</p></details>';
@@ -19,8 +38,10 @@ const HOW = '<details class="small"><summary>How they are sorted</summary><p>Goo
 // ---- Where ----
 
 export async function evalWhere(p) {
-  const t = trip.get(), dates = t.dates.slice(0, 31), list = places().filter((x) => x.activities.includes(t.what.id));
-  let view = p.get('view') || 'list', day = dates.includes(p.get('day')) ? p.get('day') : '', open = new Set(), on = null, map = null, got = new Map();
+  const k = p.kept || {}; fresh(p.kept);
+  const t = trip.get(), dates = t.dates.slice(0, 31), list = places().filter((x) => x.activities.includes(t.what.id)), day0 = k.day ?? p.get('day');
+  let view = k.view || p.get('view') || 'list', day = dates.includes(day0) ? day0 : '', open = new Set(k.open), on = k.on || null, map = null, got = new Map(), pop = null;
+  S.save = () => ({ view, day, open: [...open], on, pop: dialogOpen() ? pop : null, tides: [...chosen] });
   const rows = new Map(); // place id -> answers for every date
   const m = frame('Best Where', `${fixedBar('where')}${seg('View', [['list', 'Ranked'], ['grid', 'By day'], ['map', 'Map']], view)}<div id="days"></div><div id="prob"></div><p class="small mute" id="prog" role="status">Getting forecasts…</p><div id="out">${'<div class="skeleton"></div>'.repeat(3)}</div><div id="foot"></div><button class="btn jump" id="jump" hidden></button>`, { back: true, tab: 'home' });
   const $ = (s) => m.querySelector(s), out = $('#out');
@@ -39,7 +60,7 @@ export async function evalWhere(p) {
   };
   const pickBtn = (r) => `<button class="btn main" data-sel="${esc(r.place.id)}|${r.date}">Select</button>`;
   const ranked = () => [...rows.keys()].map(bestOf).sort(compare);
-  const show = (id, date) => { const r = rows.get(id).find((x) => x.date === date), d = dialog(`${r.place.name}, ${dShort(date)}`, detail(r, got.get(id), pickBtn(r))); wire(d); };
+  const show = (id, date) => { pop = [id, date]; const r = rows.get(id).find((x) => x.date === date), d = dialog(`${r.place.name}, ${dShort(date)}`, detail(r, got.get(id), pickBtn(r))); wire(d); };
   const wire = (el) => {
     // Select sets the place; the dates stay as they were
     el.querySelectorAll('[data-sel]').forEach((b) => { b.onclick = () => { const dlg = document.getElementById('dlg'); if (dlg && dlg.open) dlg.close(); choose({ where: b.dataset.sel.split('|')[0] }); }; });
@@ -81,16 +102,18 @@ export async function evalWhere(p) {
   $('#prog').textContent = `${list.length} places, ${rangeText(t.from, t.to)}.${t.dates.length > 31 ? ' Only the first 31 days are compared.' : ''}${milesText(list[0] || {}) ? '' : ' Nearest to the Golden Gate first; set your location on the home page to change that.'}`;
   $('#prob').innerHTML = problems([...got.values()]); wireRetry(m);
   $('#foot').innerHTML = `${list.length ? reachBar(got.get(list[0].id), list[0]) : ''}${KEY}`;
-  if (list.length) await draw(); else out.innerHTML = '<p class="card">No place is set up for this yet. <a href="#/add">Add a place</a></p>';
+  if (list.length) { await draw(); if (k.pop && rows.has(k.pop[0]) && dates.includes(k.pop[1])) show(...k.pop); } else out.innerHTML = '<p class="card">No place is set up for this yet. <a href="#/add">Add a place</a></p>';
 }
 
 // ---- When ----
 
 export async function evalWhen(p) {
+  const k = p.kept || {}; fresh(p.kept);
   const t = trip.get(), a = actOf(p.get('act')) || t.what, spots = places().filter((x) => x.activities.includes(a.id));
   const place = placeOf(p.get('place')) || (t.where.activities.includes(a.id) ? t.where : spots[0]);
   if (!place || !place.activities.includes(a.id)) { frame('Best When', `<p class="card">${esc((place || t.where).name)} is not listed for ${esc(a.name.toLowerCase())}. <a href="#/eval-where">Find a place</a></p>`, { back: true, tab: 'home' }); return; }
-  let view = p.get('view') || 'month', date = p.get('date') || t.from, picking = false, sel = null, far = 60;
+  let view = k.view || p.get('view') || 'month', date = k.date || p.get('date') || t.from, picking = false, sel = null, far = k.far || 60, pop = null;
+  S.save = () => ({ view, date, far, pop: dialogOpen() ? pop : null, months: document.querySelector('.months')?.scrollTop, tides: [...chosen] });
   frame('Best When', skeleton(2), { back: true, tab: 'home' });
   const data = await S.D.load(place);
   if (p.turn !== S.turn) return;
@@ -104,7 +127,7 @@ export async function evalWhen(p) {
     on('#no', () => { sel = null; picking = false; paint(); drawBar(); }); on('#yes', () => use(...sel)); on('#pick', () => { picking = !picking; drawBar(); });
   };
   const paint = () => { if (cal) cal.mark(...(sel || [])); out.querySelectorAll('.week [data-date]').forEach((b) => b.classList.toggle('insel', !!sel && b.dataset.date >= sel[0] && b.dataset.date <= sel[1])); };
-  const more = (d) => { const r = ev(d), box = dialog(dLong(d), detail(r, data, '<button class="btn main" id="one">Select</button>')); box.querySelector('#one').onclick = () => { box.close(); use(d, d); }; };
+  const more = (d) => { pop = d; const r = ev(d), box = dialog(dLong(d), detail(r, data, '<button class="btn main" id="one">Select</button>')); box.querySelector('#one').onclick = () => { box.close(); use(d, d); }; };
   const range = {
     onTap: (d) => { if (!picking) { more(d); return; } sel = sel && sel[0] === sel[1] ? (d < sel[0] ? [d, sel[0]] : [sel[0], d]) : [d, d]; paint(); drawBar(); },
     onSwipe: (x, y) => { sel = [x, y]; paint(); }, onRange: (x, y) => { sel = [x, y]; picking = true; paint(); drawBar(); },
@@ -132,6 +155,8 @@ export async function evalWhen(p) {
   };
   wireSeg(m, (v) => { view = v; sel = null; picking = false; draw(); }); wireRetry(m);
   draw();
+  if (k.months != null && view === 'month') m.querySelector('.months').scrollTop = k.months;
+  if (k.pop) more(k.pop);
 }
 
 // ---- What ----

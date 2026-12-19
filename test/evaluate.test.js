@@ -43,6 +43,26 @@ test('crab windows: 1.5 hours either side of a high tide, daylight first', () =>
   assert.ok(light >= 3, `${light} days with daylight`);
 });
 
+test('a day with two high tides has a full answer for each; the day itself keeps the best', () => {
+  let two = 0;
+  for (const kind of ['calm', 'mixed', 'real']) for (let i = 1; i < 12; i++) {
+    const r = ev(kind, 'stinson', `2026-12-${18 + i}`);
+    if (r.windows.length < 2) { assert.deepEqual(r.options, []); continue; }
+    two++;
+    assert.equal(r.options.length, r.windows.length);
+    assert.ok(r.options[0].windows[0].at < r.options[1].windows[0].at, 'in order of time');
+    const best = r.options.filter((o) => !o.alt); assert.equal(best.length, 1);
+    assert.equal(best[0].windows[0].at, r.windows[0].at); assert.equal(best[0].grade, r.grade);
+    for (const o of r.options) if (o.windows[0].factors.some((f) => f.grade === 'poor')) assert.ok(['poor', 'no'].includes(o.grade));
+  }
+  assert.ok(two > 10, `${two} days`);
+  // a warning counts for the tide it covers
+  const d = load('calm', 'ocean-beach'), first = ev('calm', 'ocean-beach', '2026-12-21').options[0].windows[0];
+  d.fx.alerts = [{ event: 'High Surf Warning', headline: 'x', start: first.start, end: first.end }];
+  const o = evaluate({ place: place('ocean-beach'), activity: crab, date: '2026-12-21', data: d, boat, rules, now: real.fetched }).options;
+  assert.equal(o[0].grade, 'no'); assert.notEqual(o[1].grade, 'no');
+});
+
 test('a serious warning or a closure beats good conditions', () => {
   const d = load('calm', 'ocean-beach'), [a, b] = dayBounds('2026-12-20');
   d.fx.alerts = [{ event: 'High Surf Advisory', headline: 'x', start: a, end: b }];
