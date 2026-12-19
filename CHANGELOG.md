@@ -8,6 +8,24 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-19
+
+### Added
+
+- Preferences: your own limits for tide, waves, surf, wind and the boat, with sliders. Every answer in the app uses them at once, and they stay on the phone. Changed values are marked, with the app's value beside them.
+- Ignore the surf, the wind or the dark, for one activity or all shore trips. The answer says so ("Good, surf ignored"). What is ignored, and official warnings about it, stay visible but do not count. Other warnings, closures and seasons always count.
+- Ready-made limits: Careful and Less careful.
+- Share my limits: opens a filled-in, public GitHub issue.
+- A button to the limits on every page that uses them.
+
+### Changed
+
+- The boat limits moved from the boat page to Preferences. Limits that were saved before are kept.
+
+### Fixed
+
+- Trips in the dark showed a piece of code instead of the moon icon.
+
 ## [1.3.0] - 2026-12-19
 
 ### Added
@@ -73,7 +91,8 @@ First public release, with live data.
 - Seasons and health rules are checked by hand. The app warns when the last check is more than 7 days old.
 - For planning only, not for navigation or safety decisions.
 
-[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.1.0...v1.2.0

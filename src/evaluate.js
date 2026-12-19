@@ -3,6 +3,7 @@
 //   safety       warnings; a serious one, or a closure, overrides a good day
 //   certainty    how far the forecasts reach: 'official', 'early' (no official surf forecast yet), 'tide' (tide only)
 // There is no score. Days and places are sorted by plain rules in `compare`.
+// What the user ignores (activity.skip, see prefs.js) keeps its value but gets the grade 'skip', and the label says so.
 
 import { at } from './nws.js';
 import { levelAt } from './tide.js';
@@ -10,6 +11,7 @@ import { sunTimes } from './sun.js';
 import { assessShore, assessBoat, boatReasons, alertsFor, dayBounds, TZ } from './verdict.js';
 import { stepAt, officialSurf } from './waves.js';
 import { localDateString } from './time.js';
+import { ignores, WORD } from './prefs.js';
 
 const HOUR = 36e5, MIN = 6e4;
 const SERIOUS = /warning|high surf|beach hazard|tsunami|small craft|gale|storm|hazardous seas/i;
@@ -18,7 +20,7 @@ const SERIOUS = /warning|high surf|beach hazard|tsunami|small craft|gale|storm|h
 export const alertUrl = (zone) => `https://forecast.weather.gov/wwamap/wwatxtget.php?cwa=mtr&wwa=all${zone ? `&zone=${zone}` : ''}`;
 const ALERTS_PAGE = 'https://www.weather.gov/mtr/', CDIP = 'https://cdip.ucsd.edu/';
 
-export const GRADE = { good: 'Good', ok: 'OK', poor: 'Poor', no: 'No', unknown: 'Not known' };
+export const GRADE = { good: 'Good', ok: 'OK', poor: 'Poor', no: 'No', unknown: 'Not known', skip: 'Ignored' };
 
 /** Grade where small is better: [good up to, ok up to]. */
 const small = (v, good, ok) => (v == null ? 'unknown' : v <= good ? 'good' : v <= ok ? 'ok' : 'poor');
@@ -37,7 +39,7 @@ export function seasonOn(activity, date, rules = []) {
  */
 export function warningsFor({ place, activity, date, a, b, data, rules = [], now = 0 }) {
   const out = [], kind = activity && activity.boat ? 'boat' : place.kind, fx = data.fx || {};
-  for (const x of alertsFor(fx.alerts, kind, a, b)) out.push({ type: 'danger', name: x.event, text: x.headline, from: x.start, to: x.end, url: ALERTS_PAGE, source: 'National Weather Service', serious: SERIOUS.test(x.event) });
+  for (const x of alertsFor(fx.alerts, kind, a, b)) { const off = !!activity && ignores(x.event, activity.skip); out.push({ type: 'danger', name: x.event, text: `${off ? 'Not counted, because you ignore this in your preferences. ' : ''}${x.headline}`, from: x.start, to: x.end, url: ALERTS_PAGE, source: 'National Weather Service', serious: !off && SERIOUS.test(x.event) }); }
   if (activity) {
     const s = seasonOn(activity, date, rules), shut = place.closed && place.closed[activity.id];
     if (shut) out.push({ type: 'closure', name: 'Not allowed here', text: shut.text, url: shut.url, source: shut.source, serious: true });
@@ -54,7 +56,7 @@ export function warningsFor({ place, activity, date, a, b, data, rules = [], now
 
 /** Activities with a window around high tide, such as crab from shore: one entry per high tide of the day. */
 function tideWindows({ place, activity, date, data, now }) {
-  const [d0, d1] = dayBounds(date), sun = sunTimes(date, place.lat, place.lon), w = activity.windows, { hilo, offset, fx } = data;
+  const [d0, d1] = dayBounds(date), sun = sunTimes(date, place.lat, place.lon), w = activity.windows, skip = activity.skip || [], darkOk = skip.includes('dark'), { hilo, offset, fx } = data;
   const tides = hilo.filter((r) => r[0] >= d0 && r[0] < d1 && r[2] === (w.around === 'high' ? 'H' : 'L'));
   const top = Math.max(...tides.map((r) => r[1]));
   return tides.map((r) => {
@@ -62,7 +64,7 @@ function tideWindows({ place, activity, date, data, now }) {
     if (end <= now) return null;
     const light = overlap(start, end, sun.rise, sun.set) / (end - start), dark = light * (end - start) < HOUR /* daylight if at least an hour of it is light */, real = offset ? r[1] + offset.at(r[0]) : r[1];
     const higher = tides.length > 1 && r[1] === top;
-    const factors = [{ key: 'tide', label: 'Tide', grade: dark ? 'ok' : 'good', value: `High ${real.toFixed(1)} ft`, at: r[0], why: `${higher ? 'The higher high tide of the day. ' : ''}${dark ? 'Mostly in the dark.' : light < 0.99 ? 'Partly in the dark.' : 'In daylight.'}` }];
+    const factors = [{ key: 'tide', label: 'Tide', grade: dark && !darkOk ? 'ok' : 'good', value: `High ${real.toFixed(1)} ft`, at: r[0], why: `${higher ? 'The higher high tide of the day. ' : ''}${dark ? 'Mostly in the dark.' : light < 0.99 ? 'Partly in the dark.' : 'In daylight.'}` }];
     if (place.kind === 'harbor') factors.push({ key: 'waves', label: 'Waves', grade: 'good', value: 'Sheltered', why: 'Protected water, so waves are not judged.' });
     else {
       const l = ((fx.beach && fx.beach.steps) || []).filter((s) => s.t >= start - 1.5 * HOUR && s.t <= end + 1.5 * HOUR);
@@ -71,10 +73,10 @@ function tideWindows({ place, activity, date, data, now }) {
       factors.push({ key: 'waves', label: 'Waves', grade, value: v == null ? 'No forecast' : `${v.toFixed(v < 10 ? 1 : 0)} ft`, why: v == null ? 'Wave forecasts reach about a week ahead.' : hs != null ? `Near the beach, before breaking. Breaking surf about ${Math.round(surf)} ft${off != null ? `; offshore ${Math.round(off)} ft` : ''}.` : 'Offshore height: the beach model is not available.' });
     }
     const wind = peak(fx.grid && fx.grid.wind, start, end), waves = factors[1].grade;
-    let grade = small(wind == null ? null : Math.round(wind), activity.windKt.good, activity.windKt.ok), why = wind == null ? 'Wind forecasts reach about a week ahead.' : Math.round(wind) > activity.windKt.stop ? `Over ${activity.windKt.stop} knots is not worth it.` : 'Strongest during this time.';
-    if (grade === 'good' && waves === 'ok' && activity.wavesLowerWind) { grade = 'ok'; why = 'Light, but counted as OK because of the waves.'; }
+    let grade = small(wind == null ? null : Math.round(wind), activity.windKt.good, activity.windKt.ok), why = wind == null ? 'Wind forecasts reach about a week ahead.' : Math.round(wind) > activity.windKt.stop && !skip.includes('wind') ? `Over ${activity.windKt.stop} knots is not worth it.` : 'Strongest during this time.';
+    if (grade === 'good' && waves === 'ok' && activity.wavesLowerWind && !skip.includes('waves')) { grade = 'ok'; why = 'Light, but counted as OK because of the waves.'; }
     factors.push({ key: 'wind', label: 'Wind', grade, value: wind == null ? 'No forecast' : `${Math.round(wind)} kt`, why });
-    return { start, end, at: r[0], real, dark, higher, factors, sun };
+    return { start, end, at: r[0], real, dark, darkOk, higher, factors, sun };
   }).filter(Boolean);
 }
 
@@ -102,12 +104,14 @@ function boatWindow({ place, boat, date, data, now }) {
 }
 
 const count = (w, g) => w.factors.filter((f) => f.grade === g).length;
+/** Does the dark count against it? */
+const dim = (w) => +(w.dark && !w.darkOk);
 /** Better window first: nothing poor, daylight, most good, most ok, the higher tide, longer. */
-const better = (x, y) => count(x, 'poor') - count(y, 'poor') || x.dark - y.dark || count(y, 'good') - count(x, 'good') || count(y, 'ok') - count(x, 'ok') || (y.higher === true) - (x.higher === true) || (y.end - y.start) - (x.end - x.start);
+const better = (x, y) => count(x, 'poor') - count(y, 'poor') || dim(x) - dim(y) || count(y, 'good') - count(x, 'good') || count(y, 'ok') - count(x, 'ok') || (y.higher === true) - (x.higher === true) || (y.end - y.start) - (x.end - x.start);
 
 /**
  * The answer for one day:
- * { grade: good|ok|poor|no|none|unknown, stage: official|early|tide, label, windows (best first), warnings, goods, oks, date, place, options }
+ * { grade: good|ok|poor|no|none|unknown, stage: official|early|tide, label, windows (best first), warnings, goods, oks, date, place, options, skipped }
  * 'none' = no usable tide that day. 'no' = dangerous or not allowed.
  * options: with more than one usable tide, a full answer for each, in order of time. `alt` marks those that are not the best.
  */
@@ -116,7 +120,9 @@ export function evaluate({ place, activity, date, data, boat, limit = activity.t
   const all = (a, b) => warningsFor({ place, activity, date, a, b, data, rules, now });
   if (!data.hilo && !activity.boat) return { ...base, grade: 'unknown', stage: 'tide', label: 'Not known', windows: [], warnings: all(d0, d1), goods: 0, oks: 0 };
   const args = { place, activity, date, data, boat, limit, now };
-  const windows = (activity.windows ? tideWindows(args) : activity.boat ? boatWindow(args) : lowWindow(args)).sort(better);
+  const windows = (activity.windows ? tideWindows(args) : activity.boat ? boatWindow(args) : lowWindow(args));
+  if (!activity.boat) for (const f of windows.flatMap((w) => w.factors)) if ((activity.skip || []).includes(f.key) && f.value !== 'Sheltered') { f.known = f.grade !== 'unknown'; f.grade = 'skip'; }
+  windows.sort(better);
   if (!windows.length) { const w = all(d0, d1); const shut = w.some((x) => x.type === 'closure'); return { ...base, grade: shut ? 'no' : 'none', stage: 'tide', label: shut ? 'Not allowed' : activity.boat ? 'No time left' : now > d0 ? 'None left' : 'No tide', windows, warnings: w, goods: 0, oks: 0 }; }
   const list = windows.map((w, i) => ({ ...judge(w, { ...args, base, all }), alt: i > 0, windows: [w, ...windows.filter((x) => x !== w)] }));
   return { ...list[0], options: list.length > 1 ? list.sort((x, y) => x.windows[0].start - y.windows[0].start) : [] };
@@ -124,9 +130,10 @@ export function evaluate({ place, activity, date, data, boat, limit = activity.t
 
 /** The answer for one window of a day. */
 function judge(best, { place, activity, date, data, now, base, all }) {
-  const [d0] = dayBounds(date), warnings = all(best.start, best.end), wx = best.factors.filter((f) => f.key !== 'tide');
-  const reached = wx.some((f) => f.grade !== 'unknown' && f.value !== 'Sheltered'), missing = wx.some((f) => f.grade === 'unknown');
-  const needsSurf = place.kind === 'beach' && !activity.boat, soon = !now || d0 - now < 2 * 24 * HOUR;
+  const [d0] = dayBounds(date), warnings = all(best.start, best.end), off = best.factors.filter((f) => f.grade === 'skip'), wx = best.factors.filter((f) => f.key !== 'tide' && f.grade !== 'skip' && f.value !== 'Sheltered');
+  // with everything ignored, the forecasts still tell how far ahead the day is: a day months away is never Good
+  const reached = wx.length ? wx.some((f) => f.grade !== 'unknown') : off.some((f) => f.known), missing = wx.some((f) => f.grade === 'unknown');
+  const needsSurf = place.kind === 'beach' && !activity.boat && !off.some((f) => f.key === 'waves'), soon = !now || d0 - now < 2 * 24 * HOUR;
   const stage = !reached ? 'tide' : missing || !soon || (needsSurf && !(data.fx.surf && officialSurf(data.fx.surf, date, place.beach && place.beach.facing))) ? 'early' : 'official';
   const closed = warnings.some((w) => w.type === 'closure'), danger = warnings.some((w) => w.type === 'danger' && w.serious), alertsMissing = !data.fx || !data.fx.alerts;
   const poor = best.none || best.factors.some((f) => f.grade === 'poor'), ok = best.factors.some((f) => f.grade === 'ok'), broken = data.stale || (data.errors && data.errors.length && !reached);
@@ -137,8 +144,8 @@ function judge(best, { place, activity, date, data, now, base, all }) {
   else if (broken || alertsMissing) { grade = 'unknown'; label = 'Not known'; }
   else if (stage === 'tide') { const t = best.factors.find((f) => f.key === 'tide'); grade = t ? 'tide' : 'unknown'; label = !t ? 'No forecast yet' : t.grade === 'good' ? 'Good tide' : activity.windows ? 'Tide in the dark' : 'Possible tide'; }
   else if (missing) { grade = 'unknown'; label = 'Partly known'; }
-  else { grade = ok ? 'ok' : 'good'; label = stage === 'early' ? `${GRADE[grade]} so far` : GRADE[grade]; }
-  return { ...base, grade, stage, label, warnings, goods: count(best, 'good'), oks: count(best, 'ok') };
+  else { grade = ok ? 'ok' : 'good'; label = `${GRADE[grade]}${stage === 'early' ? ' so far' : ''}${off.length ? `, ${off.map((f) => WORD[f.key]).join(' and ')} ignored` : ''}${best.dark && best.darkOk ? ', in the dark' : ''}`; }
+  return { ...base, grade, stage, label, warnings, skipped: off.map((f) => f.key), goods: count(best, 'good'), oks: count(best, 'ok') };
 }
 
 const ORDER = { good: 0, ok: 1, tide: 1.5, unknown: 2, poor: 3, none: 4, no: 5 };
@@ -148,7 +155,7 @@ const ORDER = { good: 0, ok: 1, tide: 1.5, unknown: 2, poor: 3, none: 4, no: 5 }
  */
 export function compare(a, b) {
   const x = a.windows[0], y = b.windows[0];
-  return ORDER[a.grade] - ORDER[b.grade] || (x && y ? x.dark - y.dark : 0) || (a.miles ?? 0) - (b.miles ?? 0) || b.goods - a.goods || b.oks - a.oks
+  return ORDER[a.grade] - ORDER[b.grade] || (x && y ? dim(x) - dim(y) : 0) || (a.miles ?? 0) - (b.miles ?? 0) || b.goods - a.goods || b.oks - a.oks
     || (x && y ? Math.round((y.end - y.start - (x.end - x.start)) / (30 * MIN)) : 0) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 }
 

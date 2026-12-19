@@ -6,6 +6,7 @@ import { TZ } from '../verdict.js';
 import { addDaysToDateString as addDays, localDateString } from '../time.js';
 import { clock, t24 } from './charts.js';
 import { DARK, skyLine, skyDetail } from './sky.js';
+import { clean, fromOld, tune, tuneBoat, WORD } from '../prefs.js';
 
 export const q = new URLSearchParams(location.search);
 export const app = document.getElementById('app');
@@ -36,9 +37,27 @@ let own = [], ownKey = '[]';
 export const places = () => { const l = store.get('places', []), k = JSON.stringify(l); if (k !== ownKey) { own = l; ownKey = k; } return S.D.builtIn.concat(own); };
 export const placeOf = (id) => places().find((p) => p.id === id);
 export const actOf = (id) => S.D.activities.find((a) => a.id === id);
-export const limitOf = (a) => store.get('limits', {})[a.id] ?? a.tideMax;
-export const boat = () => { const o = store.get('boat', {}); const b = structuredClone(S.D.boat); for (const [k, v] of Object.entries(o)) b[k] = { ...b[k], ...v }; return b; };
 export const link = (page, p = {}) => `#/${page}${Object.keys(p).length ? `?${new URLSearchParams(p)}` : ''}`;
+
+// ---- your own limits (see prefs.js) ----
+export const prefs = {
+  // until something is saved here, limits from before version 1.4 are used
+  get() { return clean(store.get('prefs', null) || fromOld(store.get('limits', {}), store.get('boat', {})), S.D.activities, S.D.boat); },
+  set(p) { store.set('prefs', clean(p, S.D.activities, S.D.boat)); },
+};
+/** The activity with your limits in it. */
+export const tuned = (a) => tune(a, prefs.get()[a.id]);
+export const limitOf = (a) => tuned(a).tideMax;
+export const boat = () => tuneBoat(S.D.boat, prefs.get().boat);
+const prefsLink = (a) => link('prefs', a ? { act: a.id, to: `p-${a.id}` } : {});
+/** The button to the limits of an activity, for the top of a page. */
+export const gear = (a) => `<a class="hbtn" href="${prefsLink(a)}" aria-label="${a ? `Your limits for ${esc(a.name.toLowerCase())}` : 'Preferences'}">${IC.gear}</a>`;
+/** A note that answers use your own limits. Empty when they are the app's. Without an activity: for any of them. */
+export function ownNote(a) {
+  const p = prefs.get(), mine = a ? p[a.id] : Object.keys(p).length ? {} : null; if (!mine) return '';
+  const off = (mine.skip || []).map((k) => WORD[k]), changed = !a || Object.keys(mine).some((k) => k !== 'skip');
+  return `<p class="own"><a href="${prefsLink(a)}">${IC.gear} ${changed ? 'Your limits' : 'Your preferences'}${off.length ? `: ${off.join(', ')} ignored` : ''}</a></p>`;
+}
 
 // ---- the trip ----
 export const trip = {
@@ -67,12 +86,12 @@ export const IC = {
 export const ICON = { horseneck: '🐚', mussels: '🦪', 'crab-shore': '🦀', boat: SKIFF };
 
 // ---- grades ----
-export const G = { good: '✓', ok: '~', poor: '–', no: '✕', none: '·', unknown: '?', tide: '≋' };
+export const G = { good: '✓', ok: '~', poor: '–', no: '✕', none: '·', unknown: '?', tide: '≋', skip: '○' };
 export const gmark = (r) => `<span class="mark g-${r.grade} ${r.stage === 'early' && r.grade !== 'no' ? 'early' : ''}" role="img" aria-label="${esc(r.label)}">${G[r.grade]}</span>`;
 export const gchip = (r, word = r.label) => `<span class="chip g-${r.grade} ${r.stage === 'early' && r.grade !== 'no' ? 'early' : ''}"><i aria-hidden="true">${G[r.grade]}</i>${esc(word)}</span>`;
 const F_ICON = { tide: '≋', waves: '🌊', wind: '💨', gust: '💨', chop: '〰️', steep: '〰️', vis: '🌫️' };
 /** The factors of a window as small colored labels. */
-export const factorChips = (w) => `<span class="fchips">${w.factors.map((f) => `<span class="fc g-${f.grade}" title="${esc(`${f.label}: ${f.value}`)}"><b aria-hidden="true">${F_ICON[f.key] || ''}</b>${esc(f.value.replace(/^(High|Low) /, ''))}</span>`).join('')}${w.dark ? '<span class="fc" title="Mostly in the dark"><b aria-hidden="true">${DARK}</b>dark</span>' : ''}</span>`;
+export const factorChips = (w) => `<span class="fchips">${w.factors.map((f) => `<span class="fc g-${f.grade}" title="${esc(`${f.label}: ${f.value}${f.grade === 'skip' ? ', ignored' : ''}`)}"><b aria-hidden="true">${F_ICON[f.key] || ''}</b>${esc(f.value.replace(/^(High|Low) /, ''))}</span>`).join('')}${w.dark ? `<span class="fc" title="Mostly in the dark"><b aria-hidden="true">${DARK}</b>dark</span>` : ''}</span>`;
 
 const STAGE = { official: ['Official forecast', 'The official forecasts cover this day.'], early: ['Early forecast', 'No official surf forecast yet. This can still change.'], tide: ['Tide only', 'Weather and wave forecasts do not reach this day yet.'] };
 export const stageTag = (r) => `<span class="stage s-${r.stage}">${STAGE[r.stage][0]}</span>`;
@@ -80,7 +99,7 @@ export const stageTag = (r) => `<span class="stage s-${r.stage}">${STAGE[r.stage
 export function stageText(r, data) {
   if (r.grade === 'none' || r.grade === 'unknown') return '';
   if (r.stage === 'tide') { const last = reach(data, r.place).weather, start = addDays(r.date, -Math.max(5, last ? daysBetween(S.today, last) : 6)); return `Only the tide is known. ${start > S.today ? `The weather and wave forecast for this day starts about ${dShort(start)}.` : 'The weather and wave forecast starts soon.'}`; }
-  if (r.stage === 'early') return `Early forecast. ${r.place.kind === 'beach' && !r.activity.boat ? `The official surf forecast for this day comes about ${dShort(addDays(r.date, -1) < S.today ? S.today : addDays(r.date, -1))}.` : 'It can still change.'}`;
+  if (r.stage === 'early') return `Early forecast. ${r.place.kind === 'beach' && !r.activity.boat && !(r.skipped || []).includes('waves') ? `The official surf forecast for this day comes about ${dShort(addDays(r.date, -1) < S.today ? S.today : addDays(r.date, -1))}.` : 'It can still change.'}`;
   return STAGE.official[1];
 }
 
@@ -98,7 +117,7 @@ export function warnBadges(list) {
 export const warnText = (list) => [...new Map(list.map((w) => [w.type + w.serious, w])).values()].map((w) => `<i class="w-${w.type} ${w.serious ? 'serious' : ''}" aria-hidden="true">${W_GLYPH[w.type]}</i>`).join('');
 const SOURCE = { tide: (p) => [`https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${p.tide}`, 'NOAA tides'], waves: () => ['https://cdip.ucsd.edu/', 'CDIP, UC San Diego'], wind: (p) => [`https://forecast.weather.gov/MapClick.php?lat=${p.lat}&lon=${p.lon}`, 'National Weather Service'] };
 /** The factors of a window in full, each with its source. tides: where a tap on the tide goes. */
-export const factorList = (w, place, tides = '') => `<ul class="factors">${w.factors.map((f) => { const [u, n] = (f.key === 'waves' && (place.kind === 'boat' || !/beach/.test(f.why)) ? SOURCE.wind : SOURCE[f.key] || SOURCE.wind)(place); return `<li><span class="mark g-${f.grade}" role="img" aria-label="${GRADE[f.grade] || ''}">${G[f.grade]}</span><div>${f.key === 'tide' && tides ? `<a class="totides" href="${esc(tides)}"><b>${esc(f.label)}: ${esc(f.value)}</b><span>Tide chart ›</span></a>` : `<b>${esc(f.label)}: ${esc(f.value)}</b>`}<div class="small">${esc(f.why)} <a href="${esc(u)}" target="_blank" rel="noopener">${n}</a></div></div></li>`; }).join('')}</ul>`;
+export const factorList = (w, place, tides = '') => `<ul class="factors">${w.factors.map((f) => { const [u, n] = (f.key === 'waves' && (place.kind === 'boat' || !/beach/.test(f.why)) ? SOURCE.wind : SOURCE[f.key] || SOURCE.wind)(place); return `<li><span class="mark g-${f.grade}" role="img" aria-label="${GRADE[f.grade] || ''}">${G[f.grade]}</span><div>${f.key === 'tide' && tides ? `<a class="totides" href="${esc(tides)}"><b>${esc(f.label)}: ${esc(f.value)}</b><span>Tide chart ›</span></a>` : `<b>${esc(f.label)}: ${esc(f.value)}${f.grade === 'skip' ? ', ignored' : ''}</b>`}<div class="small">${esc(f.why)} <a href="${esc(u)}" target="_blank" rel="noopener">${n}</a></div></div></li>`; }).join('')}</ul>`;
 /** How far the forecasts reach, as three blocks with dates. */
 export function reachBar(data, place) {
   const r = reach(data, place), beach = place.kind === 'beach', two = addDays(S.today, 1), known = [r.weather, beach ? r.waves : r.weather].filter(Boolean).sort()[0];
@@ -148,7 +167,7 @@ export const milesText = (p) => { const m = milesTo(p); return m == null ? '' : 
 export const directions = (p) => `<a target="_blank" rel="noopener" href="${/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${p.lat},${p.lon}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`}">Directions</a>`;
 
 // ---- evaluation ----
-export const evalDay = (place, activity, date, data) => Object.assign(evaluate({ place, activity, date, data, boat: boat(), limit: limitOf(activity), rules: S.D.rules.rules, now: S.D.now }), { miles: miles(you() || GOLDEN_GATE, place) });
+export const evalDay = (place, activity, date, data) => Object.assign(evaluate({ place, activity: tuned(activity), date, data, boat: boat(), rules: S.D.rules.rules, now: S.D.now }), { miles: miles(you() || GOLDEN_GATE, place) });
 export { alertUrl };
 
 /** Load places a few at a time, calling `each` as they arrive, so long lists fill in instead of blocking. */

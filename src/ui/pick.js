@@ -1,6 +1,7 @@
 // Select mode: choose What, Where or When. Also the data sheet of an activity.
 
-import { S, esc, store, trip, places, placeOf, actOf, link, frame, choose, seg, wireSeg, ICON, dShort, dLong, rangeText, daysBetween, addDays, milesText, directions, suggest, you, reachBar } from './kit.js';
+import { S, esc, store, trip, places, placeOf, actOf, link, frame, choose, seg, wireSeg, ICON, dShort, dLong, rangeText, daysBetween, addDays, milesText, directions, suggest, you, reachBar, gear, prefs } from './kit.js';
+import { describe } from '../prefs.js';
 import { seasonOn, reach } from '../evaluate.js';
 import { lineMap } from './map.js';
 import { months, wireRange } from './cal.js';
@@ -23,14 +24,15 @@ export function what(p) {
 export function sheet(p) {
   const t = trip.get(), a = actOf(p.get('act')) || t.what, list = places().filter((x) => x.activities.includes(a.id));
   const rules = S.D.rules.rules.filter((r) => (a.topics || []).includes(r.topic) && (!r.to || t.from <= r.to));
+  const own = prefs.get()[a.id], mine = own && describe({ [a.id]: own }, [a], S.D.boat).split('\n').slice(1).map((x) => x.replace(/^- /, ''));
   const ul = (l) => `<ul class="notes">${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const m = frame(a.name, `<p>${esc(a.sheet.summary)}</p><div class="two"><a class="btn center" href="${link('eval-when', { act: a.id })}">Calendar</a><button class="btn main" id="set">Select</button></div>
-    <section class="card"><h2>When it is good</h2>${ul(a.sheet.best)}<p class="small mute">${esc(a.sheet.numbers)}</p></section>
+    <section class="card"><h2>When it is good</h2>${ul(a.sheet.best)}<p class="small mute">${esc(a.sheet.numbers)}</p>${mine ? `<h3>Your changes</h3>${ul(mine)}` : ''}<p><a href="${link('prefs', { act: a.id, to: `p-${a.id}` })}">Change these limits</a></p></section>
     ${a.boat ? '' : `<section class="card"><h2>Season</h2><div class="row between">${seasonBar(a, t.from)}${openChip(a, t.from)}</div>${rules.map((r) => `<p class="small">${r.from && r.from > S.today ? `<b>From ${dShort(r.from)}:</b> ` : ''}${esc(r.text)} <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source)}</a></p>`).join('')}</section>`}
     ${a.sheet.rules.length ? `<section class="card"><h2>Rules</h2>${ul(a.sheet.rules)}<p class="small mute">Checked ${dShort(S.D.rules.checked)}. Check again before you go.</p></section>` : ''}
     <section class="card"><h2>Places</h2><p>${list.map((x) => `<a href="${link('where', { place: x.id })}">${esc(x.name)}</a>`).join(', ')}</p></section>
     <details class="card"><summary>Where these numbers come from</summary><table class="plain">${a.sheet.sources.map(([x, who, u]) => `<tr><th>${esc(x)}</th><td>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(who)}</a>` : esc(who)}</td></tr>`).join('')}</table></details>
-    <p>${suggest('what', a.name)}</p>`, { back: true, tab: 'home' });
+    <p>${suggest('what', a.name)}</p>`, { back: true, tab: 'home', actions: gear(a) });
   m.querySelector('#set').onclick = () => choose({ what: a.id }, p);
 }
 
