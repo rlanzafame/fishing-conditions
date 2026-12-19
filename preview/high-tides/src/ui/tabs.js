@@ -1,6 +1,6 @@
 // The tabs beside Home: Highlights, Tides, Sea and Rules. They start from the chosen trip and look around it.
 
-import { S, esc, trip, places, placeOf, link, frame, skeleton, loadPlaces, evalDay, problems, wireRetry, warnList, ICON, SKIFF, IC, gchip, dShort, dDow, dNum, dMd, dayName, rangeText, span, addDays, datesOf, daysBetween, dayLink, suggest, seg, wireSeg, clock, skyLine } from './kit.js';
+import { S, esc, trip, places, placeOf, link, frame, skeleton, loadPlaces, evalDay, problems, wireRetry, warnList, ICON, SKIFF, IC, gchip, dShort, dDow, dNum, dMd, dayName, rangeText, span, addDays, datesOf, daysBetween, dayLink, suggest, seg, wireSeg, clock, skyLine, backBar } from './kit.js';
 import { compare, warningsFor } from '../evaluate.js';
 import { dayBounds, TZ } from '../verdict.js';
 import { at } from '../nws.js';
@@ -55,23 +55,26 @@ export async function highlights(p) {
 
 export async function tides(p) {
   const t = trip.get(), place = placeOf(p.get('place')) || t.where, date = p.get('date') || t.from;
-  frame('Tides', skeleton(3), { tab: 'tides' });
+  // opened from an answer: keep the way back, also after changing the day or place here, and show the hours it was about
+  const from = p.get('from') || '', under = backBar(from), keep = from ? { from, a: p.get('a') || '', b: p.get('b') || '' } : {}, [a0, b0] = dayBounds(date), win = +p.get('a') >= a0 && +p.get('a') < b0 && +p.get('b') > 0 ? { start: +p.get('a'), end: +p.get('b') } : null;
+  frame('Tides', skeleton(3), { tab: 'tides', under });
   const others = [...new Map(S.D.builtIn.map((x) => [x.tide, x])).values()].filter((x) => x.tide !== place.tide);
   const [d, ...more] = await Promise.all([S.D.load(place), ...others.map((x) => S.D.hilo(x.tide))]);
   if (p.turn !== S.turn) return;
   const s = sunTimes(date, place.lat, place.lon), first = addDays(t.from, -3) < S.today ? S.today : addDays(t.from, -3), last = addDays(t.to > addDays(t.from, 20) ? addDays(t.from, 20) : t.to, 4);
   const turns = (hilo, x, off) => { const [a, b] = dayBounds(x); return hilo.filter((r) => r[0] >= a && r[0] < b).map((r) => ({ t: r[0], v: r[1] + (off ? off.at(r[0]) : 0), hi: r[2] === 'H' })); };
   const cell = (r, sun) => `<td class="${r.t < sun.rise || r.t > sun.set ? 'darkcell' : ''}"><span aria-label="${r.hi ? 'high' : 'low'}">${r.hi ? '▲' : '▽'}</span> ${clock(r.t)}<br><span class="${r.hi ? '' : 'b'}">${r.v.toFixed(1)}</span></td>`;
-  const table = !d.hilo ? '' : `<div class="scroll" tabindex="0"><table class="plain tt">${datesOf(first, last).map((x) => { const sun = sunTimes(x, place.lat, place.lon); return `<tr class="${x >= t.from && x <= t.to ? 'mine' : ''}"><th><a href="${link('tides', { place: place.id, date: x })}">${dDow(x)} ${dNum(x)}</a></th>${turns(d.hilo, x, d.offset).map((r) => cell(r, sun)).join('')}</tr>`; }).join('')}</table></div>`;
+  const table = !d.hilo ? '' : `<div class="scroll" tabindex="0"><table class="plain tt">${datesOf(first, last).map((x) => { const sun = sunTimes(x, place.lat, place.lon); return `<tr class="${x >= t.from && x <= t.to ? 'mine' : ''}"><th><a data-stay href="${link('tides', { place: place.id, date: x, ...keep })}">${dDow(x)} ${dNum(x)}</a></th>${turns(d.hilo, x, d.offset).map((r) => cell(r, sun)).join('')}</tr>`; }).join('')}</table></div>`;
   const cmp = [[place, d.hilo], ...others.map((x, i) => [x, more[i].value])].filter((x) => x[1]).sort((a, b) => b[0].lat - a[0].lat);
   const m = frame('Tides', `${tripLine(t)}<label class="field"><span>Place</span><select id="place">${places().map((x) => `<option value="${esc(x.id)}" ${x === place ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>${dayNav(date)}${problems([d])}
-    <section class="card">${d.hilo ? tideChart({ date, hilo: d.hilo, offset: d.offset, sun: s, limit: null, win: null, now: S.D.now }) : '<p class="mute">Tides could not be loaded.</p>'}<p class="small mute">${esc(place.tideName)}. </p>${skyLine(place, date)}</section>
+    <section class="card">${d.hilo ? tideChart({ date, hilo: d.hilo, offset: d.offset, sun: s, limit: null, win, now: S.D.now }) : '<p class="mute">Tides could not be loaded.</p>'}${win ? `<p class="small">Blue: your hours, ${span(win.start, win.end)}.</p>` : ''}<p class="small mute">${esc(place.tideName)}. </p>${skyLine(place, date)}</section>
     <a class="card hl" href="${link('lowtide', { act: t.what.tideMax != null ? t.what.id : 'horseneck' })}"><span class="icon" aria-hidden="true">🐚</span><span class="grow"><b>Find a low tide</b><span class="small">For clams and mussels, months ahead</span></span></a>
     ${table ? `<h2>Around your dates</h2><section class="card">${table}<p class="small mute">Your dates are marked. ▲ high, ▽ low, in feet${d.offset ? ', with the measured sea level added' : ''}. Gray: in the dark.</p></section>` : ''}
-    <h2>Other places, ${dShort(date)}</h2><section class="card"><div class="scroll" tabindex="0"><table class="plain tt">${cmp.map(([x, h]) => `<tr class="${x === place ? 'mine' : ''}"><th>${esc(x.tideName)}</th>${turns(h, date).map((r) => cell(r, s)).join('')}</tr>`).join('')}</table></div><p class="small mute">From the tide table, north at the top.</p></section>`, { tab: 'tides' });
-  wireRetry(m); wireDayNav(m, 'tides', new URLSearchParams({ place: place.id }), date);
+    <h2>Other places, ${dShort(date)}</h2><section class="card"><div class="scroll" tabindex="0"><table class="plain tt">${cmp.map(([x, h]) => `<tr class="${x === place ? 'mine' : ''}"><th>${esc(x.tideName)}</th>${turns(h, date).map((r) => cell(r, s)).join('')}</tr>`).join('')}</table></div><p class="small mute">From the tide table, north at the top.</p></section>`, { tab: 'tides', under });
+  wireRetry(m); wireDayNav(m, 'tides', new URLSearchParams({ place: place.id, ...keep }), date);
+  m.querySelectorAll('[data-stay]').forEach((x) => { x.onclick = (e) => { e.preventDefault(); location.replace(x.getAttribute('href')); }; });
   if (d.hilo) wireChart(m, d);
-  m.querySelector('#place').onchange = (e) => location.replace(link('tides', { place: e.target.value, date }));
+  m.querySelector('#place').onchange = (e) => location.replace(link('tides', { place: e.target.value, date, ...keep }));
 }
 
 // ---- Sea ----

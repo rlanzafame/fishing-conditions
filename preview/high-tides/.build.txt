@@ -1,2 +1,2 @@
 2026-12-19
-Switch between the high tides of a day
+Tide chart from an answer, and back to exactly the same view
