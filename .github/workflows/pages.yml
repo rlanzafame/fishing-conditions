@@ -73,7 +73,8 @@ jobs:
           publish() {  # $1 checkout folder, $2 target folder in the site
             if [ -n "$BUILD" ]; then (cd "$1" && bash -c "$BUILD"); fi
             mkdir -p "$2"
-            rsync -a --delete --exclude '.git' --exclude '.github' --exclude 'preview/' "$1/$OUT/" "$2/"
+            # compare contents: a changed file can have the same size and the same checkout second
+            rsync -a --checksum --delete --exclude '.git' --exclude '.github' --exclude 'preview/' "$1/$OUT/" "$2/"
             # what this build is, for the preview list: date, then the last commit's subject
             git -C "$1" log -1 --format='%cs%n%s' > "$2/.build.txt"
           }
