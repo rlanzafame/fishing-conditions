@@ -1,0 +1,2 @@
+2026-12-18
+Project setup: landing page, Pages publishing with branch previews, research and plan
