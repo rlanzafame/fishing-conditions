@@ -16,7 +16,7 @@ export function detail(r, data, pick = '') {
     <p class="small mute">${esc(stageText(r, data))}</p>${warnList(r.warnings)}<div class="two"><a class="btn center" href="${dayLink(r)}" data-close>Full day</a>${pick}</div>`;
 }
 const KEY = '<p class="small mute key"><span class="mark g-good">✓</span> good <span class="mark g-ok">~</span> OK <span class="mark g-poor">–</span> poor <span class="mark g-no">✕</span> danger or not allowed <span class="mark g-tide">≋</span> only the tide is known <span class="mark g-none">·</span> no tide. A dashed ring is an early forecast.</p>';
-const HOW = '<details class="small"><summary>How they are sorted</summary><p>Not allowed and dangerous last. Then most good things (tide, waves, wind), then most OK things, daylight before dark, more hours, and nearer to you. There is no score.</p></details>';
+const HOW = '<details class="small"><summary>How they are sorted</summary><p>Not allowed and dangerous last. Then daylight before dark, most good things (tide, waves, wind), most OK things, more hours, and nearer to you. There is no score.</p></details>';
 
 // ---- Where ----
 

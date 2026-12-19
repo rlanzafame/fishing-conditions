@@ -53,9 +53,10 @@ Dragging is hard to discover and impossible for some people, so tapping the cent
 Places and days are sorted by plain rules, in this order, and the reasons are always shown:
 
 1. Not allowed or dangerous: at the bottom, with the reason.
-2. How many things are good, then how many are OK (tide, surf, wind).
-3. How many usable hours.
-4. Distance, if known.
+2. Daylight before dark.
+3. How many things are good, then how many are OK (tide, surf, wind).
+4. How many usable hours.
+5. Distance, if known.
 
 There is no score to explain, and nothing is hidden behind a number.
 

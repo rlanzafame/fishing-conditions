@@ -81,7 +81,9 @@ test('the saved storm: no good crab day anywhere on the open coast on Saturday',
 test('sorting: most good things first; poor, then not allowed, at the bottom', () => {
   const list = ['drakes', 'ocean-beach', 'stinson', 'pillar-point-pier', 'salmon-creek'].map((id) => ev('mixed', id, '2026-12-22')).sort(compare);
   assert.equal(list.at(-1).place.id, 'drakes');
-  for (let i = 1; i < list.length; i++) if (list[i - 1].grade === list[i].grade && list[i].grade !== 'no') assert.ok(list[i - 1].goods >= list[i].goods);
+  for (let i = 1; i < list.length; i++) if (list[i - 1].grade === list[i].grade && list[i].grade !== 'no' && list[i - 1].windows[0].dark === list[i].windows[0].dark) assert.ok(list[i - 1].goods >= list[i].goods);
+  const trip = (dark, goods) => ({ grade: 'ok', goods, oks: 0, date: '2026-12-22', windows: [{ dark, start: 0, end: 3 * H }] });
+  assert.ok(compare(trip(false, 1), trip(true, 2)) < 0, 'daylight before dark');
 });
 
 test('warnings share one form and always have a source link', () => {
