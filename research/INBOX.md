@@ -9,7 +9,6 @@ Next number: 13
 
 ## Needs you
 
-- **T1** [general] Turn on GitHub Pages: Settings, Pages, Deploy from a branch, `gh-pages`, `/ (root)`. Claude's token may not. *(12-18)*
 - **Q2** [design] Which home screen: A (trip), B (place) or C (calendar)? *(12-18)*
 - **Q3** [tides] Mussel tide limit? Placeholder +0.5 ft. *(12-18)*
 - **Q4** [tides] Which mussel places? Muir Beach is only an example. *(12-18)*
@@ -31,3 +30,5 @@ Next number: 13
 - **I12** [general] Suggest the best activity; how each beach faces the surf. *(12-18)*
 
 ## Done
+
+- **T1** [general] GitHub Pages turned on: `gh-pages`, `/ (root)`. *(12-18)*
