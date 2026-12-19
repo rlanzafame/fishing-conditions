@@ -1,2 +1,0 @@
-2026-12-19
-Publishing: never skip a changed file that has the same size

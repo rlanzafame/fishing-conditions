@@ -1,2 +1,0 @@
-2026-12-19
-Version 1.2.1: tapping the bottle no longer freezes the Kraken
