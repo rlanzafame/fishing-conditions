@@ -1,2 +1,2 @@
 2026-12-19
-Daylight trips always rank before trips in the dark
+Publishing: never skip a changed file that has the same size

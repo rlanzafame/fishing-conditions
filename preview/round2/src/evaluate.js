@@ -102,8 +102,8 @@ function boatWindow({ place, boat, date, data, now }) {
 }
 
 const count = (w, g) => w.factors.filter((f) => f.grade === g).length;
-/** Better window first: allowed ones, most good, most ok, daylight, the higher tide, longer. */
-const better = (x, y) => count(x, 'poor') - count(y, 'poor') || count(y, 'good') - count(x, 'good') || count(y, 'ok') - count(x, 'ok') || x.dark - y.dark || (y.higher === true) - (x.higher === true) || (y.end - y.start) - (x.end - x.start);
+/** Better window first: nothing poor, daylight, most good, most ok, the higher tide, longer. */
+const better = (x, y) => count(x, 'poor') - count(y, 'poor') || x.dark - y.dark || count(y, 'good') - count(x, 'good') || count(y, 'ok') - count(x, 'ok') || (y.higher === true) - (x.higher === true) || (y.end - y.start) - (x.end - x.start);
 
 /**
  * The answer for one day:
@@ -136,12 +136,12 @@ export function evaluate({ place, activity, date, data, boat, limit = activity.t
 
 const ORDER = { good: 0, ok: 0, tide: 1, unknown: 2, poor: 3, none: 4, no: 5 };
 /**
- * Sort answers, best first: usable ones before unknown, poor, and not allowed or dangerous; then most good things,
- * most OK things, daylight, longer, nearer (miles may be missing), and earlier.
+ * Sort answers, best first: usable ones before unknown, poor, and not allowed or dangerous; then daylight, most good things,
+ * most OK things, longer, nearer (miles may be missing), and earlier.
  */
 export function compare(a, b) {
   const x = a.windows[0], y = b.windows[0];
-  return ORDER[a.grade] - ORDER[b.grade] || b.goods - a.goods || b.oks - a.oks || (x && y ? x.dark - y.dark : 0)
+  return ORDER[a.grade] - ORDER[b.grade] || (x && y ? x.dark - y.dark : 0) || b.goods - a.goods || b.oks - a.oks
     || (x && y ? Math.round((y.end - y.start - (x.end - x.start)) / (30 * MIN)) : 0) || (a.miles ?? 0) - (b.miles ?? 0) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 }
 
