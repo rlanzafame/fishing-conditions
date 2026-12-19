@@ -8,6 +8,12 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-19
+
+### Fixed
+
+- Tapping the Kraken's bottle could freeze the Kraken.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added
@@ -56,7 +62,8 @@ First public release, with live data.
 - Seasons and health rules are checked by hand. The app warns when the last check is more than 7 days old.
 - For planning only, not for navigation or safety decisions.
 
-[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/rlanzafame/fishing-conditions/releases/tag/v1.0.0
