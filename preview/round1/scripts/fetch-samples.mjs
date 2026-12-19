@@ -5,15 +5,17 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { hiloUrl, levelUrl, predHourlyUrl, currentUrl, parseHilo, parseSeries, parseCurrents } from '../src/noaa.js';
 import { gridUrl, alertsUrl, parseGrid, parseAlerts, latestProduct, parseSurf, parseMarine } from '../src/nws.js';
 
+import { beachUrl, nowSizeUrl, nowSize, nowUrl, parseBeach } from '../src/waves.js';
+
 const root = new URL('../', import.meta.url);
 const { places } = JSON.parse(await readFile(new URL('data/places.json', root), 'utf8'));
 
-async function get(url) {
+async function get(url, as = 'json') {
   for (let i = 0; ; i++) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'fishing-conditions sample script' }, signal: AbortSignal.timeout(40000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return await r.json();
+      return await r[as]();
     } catch (e) {
       if (i === 3) throw new Error(`${url}: ${e.message}`);
       await new Promise((s) => setTimeout(s, 1500));
@@ -23,7 +25,7 @@ async function get(url) {
 
 const DAY = 864e5;
 const now = Date.now();
-const out = { fetched: now, hilo: {}, level: {}, grid: {}, alerts: {}, surf: {}, marine: {}, current: {} };
+const out = { fetched: now, hilo: {}, level: {}, grid: {}, alerts: {}, surf: {}, marine: {}, current: {}, beach: {} };
 const uniq = (f) => [...new Set(places.map(f).filter(Boolean))];
 
 for (const s of uniq((p) => p.tide)) out.hilo[s] = parseHilo(await get(hiloUrl(s, now - 3 * DAY, now + 400 * DAY)));
@@ -41,6 +43,10 @@ const srf = await latestProduct('SRF', get);
 for (const z of uniq((p) => p.surfZone)) out.surf[z] = parseSurf(srf, z);
 const cwf = await latestProduct('CWF', get);
 for (const z of uniq((p) => p.marineZone)) out.marine[z] = parseMarine(cwf, z);
+for (const b of uniq((p) => p.beach && p.beach.id)) {
+  const read = async (url) => parseBeach(await get(url, 'text'));
+  out.beach[b] = { main: await read(beachUrl(b, 'ecmwf_fc')), other: await read(beachUrl(b, 'forecast')), recent: await read(nowUrl(b, nowSize(await get(nowSizeUrl(b), 'text')))) };
+}
 
 await mkdir(new URL('data/sample/', root), { recursive: true });
 await writeFile(new URL('data/sample/real.json', root), JSON.stringify(out));

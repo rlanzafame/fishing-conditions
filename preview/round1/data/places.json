@@ -1,5 +1,5 @@
 {
-  "_about": "Places the app knows. tide = NOAA tide prediction station; gauge = nearest gauge with measured water levels, for the observed-minus-predicted difference; grid = NWS forecast grid cell (a point on the water, chosen by hand); seaGrid = a cell in deeper water, for swell: cells right at the shore read far too low; zones = NWS zones to read alerts for; surfZone = NWS surf zone forecast; marineZone = NWS coastal waters forecast.",
+  "_about": "Places the app knows. tide = NOAA tide prediction station; gauge = nearest gauge with measured water levels, for the observed-minus-predicted difference; grid = NWS forecast grid cell (a point on the water, chosen by hand); seaGrid = a cell in deeper water, for swell: cells right at the shore read far too low; zones = NWS zones to read alerts for; surfZone = NWS surf zone forecast; marineZone = NWS coastal waters forecast; beach = CDIP wave model point (beach-points.json), its water depth in metres, and which official surf number fits: W (open) or SW (partly sheltered).",
   "places": [
     {
       "id": "bodega-inner", "name": "Bodega inner harbor", "area": "Sonoma", "kind": "harbor", "lat": 38.333, "lon": -123.05,
@@ -18,40 +18,40 @@
     {
       "id": "stinson", "name": "Stinson Beach", "area": "Marin", "kind": "beach", "lat": 37.899, "lon": -122.645,
       "tide": "9414275", "tideName": "Ocean Beach, outer coast", "gauge": "9414290", "gaugeName": "San Francisco",
-      "grid": "MTR/78,112", "seaGrid": "MTR/76,106", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545",
+      "grid": "MTR/78,112", "seaGrid": "MTR/76,106", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545", "beach": { "id": "MA123", "depth": 15, "facing": "SW" },
       "activities": ["crab-shore"], "notes": []
     },
     {
       "id": "muir", "name": "Muir Beach", "area": "Marin", "kind": "beach", "lat": 37.859, "lon": -122.577,
       "tide": "9414275", "tideName": "Ocean Beach, outer coast", "gauge": "9414290", "gaugeName": "San Francisco",
-      "grid": "MTR/80,110", "seaGrid": "MTR/76,106", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545",
+      "grid": "MTR/80,110", "seaGrid": "MTR/76,106", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545", "beach": { "id": "MA078", "depth": 15, "facing": "SW" },
       "activities": ["mussels", "crab-shore"],
       "notes": ["Listed for mussels as an example only. Check that taking mussels is allowed here."]
     },
     {
       "id": "rodeo", "name": "Rodeo Beach", "area": "Marin", "kind": "beach", "lat": 37.831, "lon": -122.538,
       "tide": "9414275", "tideName": "Ocean Beach, outer coast", "gauge": "9414290", "gaugeName": "San Francisco",
-      "grid": "MTR/80,108", "seaGrid": "MTR/76,106", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545",
+      "grid": "MTR/80,108", "seaGrid": "MTR/76,106", "zones": ["CAZ505", "PZZ545"], "surfZone": "CAZ505", "marineZone": "PZZ545", "beach": { "id": "MA048", "depth": 15, "facing": "W" },
       "current": "SFB1201", "currentName": "Golden Gate entrance (outside)",
       "activities": ["crab-shore"], "notes": []
     },
     {
       "id": "ocean-beach", "name": "Ocean Beach", "area": "San Francisco", "kind": "beach", "lat": 37.76, "lon": -122.513,
       "tide": "9414275", "tideName": "Ocean Beach, outer coast", "gauge": "9414290", "gaugeName": "San Francisco",
-      "grid": "MTR/81,105", "seaGrid": "MTR/76,106", "zones": ["CAZ006", "PZZ545"], "surfZone": "CAZ509", "marineZone": "PZZ545",
+      "grid": "MTR/81,105", "seaGrid": "MTR/76,106", "zones": ["CAZ006", "PZZ545"], "surfZone": "CAZ509", "marineZone": "PZZ545", "beach": { "id": "SF029", "depth": 10, "facing": "W" },
       "current": "SFB1201", "currentName": "Golden Gate entrance (outside)",
       "activities": ["crab-shore"], "notes": []
     },
     {
       "id": "sea-bodega", "name": "Ocean off Bodega", "area": "Sonoma", "kind": "boat", "lat": 38.25, "lon": -123.1,
       "tide": "9415625", "tideName": "Bodega Harbor entrance", "gauge": "9415020", "gaugeName": "Point Reyes",
-      "grid": "MTR/65,131", "zones": ["PZZ540"], "surfZone": null, "marineZone": "PZZ540",
+      "grid": "MTR/65,131", "zones": ["PZZ540"], "surfZone": null, "marineZone": "PZZ540", "beach": { "id": "SN032", "depth": 15, "near": "the harbor entrance" },
       "activities": ["boat"], "notes": ["Swell can build and break near the harbor entrance."]
     },
     {
       "id": "tomales-bay", "name": "Tomales Bay", "area": "Marin", "kind": "boat", "lat": 38.15, "lon": -122.9,
       "tide": "9415469", "tideName": "Tomales Bay entrance", "gauge": "9415020", "gaugeName": "Point Reyes",
-      "grid": "MTR/71,125", "seaGrid": "MTR/69,130", "sheltered": true, "mouth": true, "zones": ["PZZ540"], "surfZone": null, "marineZone": "PZZ540",
+      "grid": "MTR/71,125", "seaGrid": "MTR/69,130", "sheltered": true, "mouth": true, "zones": ["PZZ540"], "surfZone": null, "marineZone": "PZZ540", "beach": { "id": "MA537", "depth": 15, "near": "the mouth" },
       "activities": ["boat"], "notes": ["Stay well inside the bay. The bar at the mouth has killed many boaters."]
     },
     {

@@ -5,19 +5,20 @@ import * as noaa from './noaa.js';
 import * as nws from './nws.js';
 import { makeOffset } from './tide.js';
 import { makeSample } from './sample.js';
+import { beachUrl, nowSizeUrl, nowSize, nowUrl, parseBeach, makeBeach } from './waves.js';
 
 const DAY = 864e5, MIN = 60e3;
 /** A forecast older than this is not used for verdicts. */
 export const STALE_MS = 24 * 60 * MIN;
 
-async function getJson(url) {
+async function getJson(url, as = 'json') {
   for (let i = 0; ; i++) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 25000);
     try {
       const r = await fetch(url, { signal: ctl.signal });
       if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
-      return await r.json();
+      return await r[as]();
     } catch (e) {
       if (i === 2 || (e.status && e.status < 500)) throw e;
       await new Promise((s) => setTimeout(s, 1000 * (i + 1)));
@@ -76,12 +77,24 @@ export async function openData({ mode = 'live', state = '', base = '../data/' })
     const p = await product(type);
     return p.value ? { value: parse(p.value, zone), error: null } : p;
   };
+  const beach = (b) => once(`beach ${b.id}`, async () => {
+    const raw = sample ? need(sample.beach[b.id]) : await cached(`fc beach ${b.id}`, 60 * MIN, async () => {
+      const get = async (url) => parseBeach(await getJson(url, 'text'));
+      const soft = (x) => x.catch(() => null); // the second model and the recent hours are extras
+      const [main, other, recent] = await Promise.all([soft(get(beachUrl(b.id, 'ecmwf_fc'))), soft(get(beachUrl(b.id, 'forecast'))), soft(getJson(nowSizeUrl(b.id), 'text').then((t) => get(nowUrl(b.id, nowSize(t)))))]);
+      if (!main && !other) throw new Error('not available');
+      return { main: main || other, other: main ? other : null, recent };
+    });
+    const v = makeBeach(raw, b.depth, now);
+    if (!v) throw new Error('too old');
+    return v;
+  });
   const current = (c) => once(`current ${c}`, async () => (sample ? need(sample.current[c]) : cached(`fc current ${c}`, 12 * 60 * MIN, async () => noaa.parseCurrents(await getJson(noaa.currentUrl(c, now - DAY, now + 29 * DAY))))));
 
   /** Everything for one place: { hilo, offset, fx, marine, errors, updated, stale }. fx is null when it is too old to trust. */
   async function load(place) {
-    const [h, o, g, sg, su, ma, ...al] = await Promise.all([hilo(place.tide), offset(place.gauge), grid(place.grid), place.seaGrid ? grid(place.seaGrid) : { value: null, error: null },
-      text('SRF', place.surfZone, 'surf', nws.parseSurf), text('CWF', place.marineZone, 'marine', nws.parseMarine), ...place.zones.map(alerts)]);
+    const [h, o, g, sg, su, ma, be, ...al] = await Promise.all([hilo(place.tide), offset(place.gauge), grid(place.grid), place.seaGrid ? grid(place.seaGrid) : { value: null, error: null },
+      text('SRF', place.surfZone, 'surf', nws.parseSurf), text('CWF', place.marineZone, 'marine', nws.parseMarine), place.beach ? beach(place.beach) : { value: null, error: null }, ...place.zones.map(alerts)]);
     const updated = g.value ? g.value.updated : null;
     const stale = updated != null && now - updated > STALE_MS;
     const seen = new Set();
@@ -92,9 +105,10 @@ export async function openData({ mode = 'live', state = '', base = '../data/' })
     if (g.error) errors.push(['Wind and waves', g.error]);
     if (sg.error) errors.push(['Waves offshore', sg.error]);
     if (su.error) errors.push(['Surf forecast', su.error]);
+    if (be.error) errors.push(['Waves at the beach', be.error]);
     if (!list) errors.push(['Warnings', al.find((a) => a.error).error]);
-    return { hilo: h.value, offset: o.value, fx: stale ? { grid: null, seaGrid: null, alerts: list, surf: null } : { grid: g.value, seaGrid: sg.value, alerts: list, surf: su.value }, marine: ma.value, updated, stale, errors };
+    return { hilo: h.value, offset: o.value, fx: stale ? { grid: null, seaGrid: null, alerts: list, surf: null, beach: null } : { grid: g.value, seaGrid: sg.value, alerts: list, surf: su.value, beach: be.value }, marine: ma.value, updated, stale, errors };
   }
 
-  return { mode, state, now, sample: !!sample, builtIn: P.places, activities: A.activities, boat: A.boat, rules, load, current, hilo, stations: () => file('stations-ca.json'), point: (lat, lon) => getJson(nws.pointUrl(lat, lon)) };
+  return { mode, state, now, sample: !!sample, builtIn: P.places, activities: A.activities, boat: A.boat, rules, load, current, hilo, stations: () => file('stations-ca.json'), beachPoints: async () => (await file('beach-points.json')).points, point: (lat, lon) => getJson(nws.pointUrl(lat, lon)) };
 }

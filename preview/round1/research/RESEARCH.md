@@ -157,3 +157,34 @@ Tested 18 December 2026 on the saved storm.
 - The NWS grid cell at Ocean Beach gave 7 to 8 ft of waves while the official surf forecast said 15 to 20 ft. Cells at the shore are not usable for surf.
 - A deep-water cell (MTR/76,106) with the Komar and Gaughan (1973) breaking-wave formula gave about 17 ft for both days; official: 15 to 20 ft and 12 to 16 ft.
 - This is one storm and two days. The formula ignores beach direction, shelter and sandbars.
+
+## Surf forecast sources
+
+Checked 18 December 2026.
+
+| Source | What it gives | Can the app read it? | Decision |
+|---|---|---|---|
+| [CDIP MOP model](https://cdip.ucsd.edu/m/documents/models.html), UC San Diego | Wave height, period and direction at points 10 to 15 m deep, about every 100 m of coast, every 3 hours, about a week ahead. Two versions (European and NOAA input), plus a version fed by buoys, hourly | Yes, from a browser. Files say "may be redistributed and used without restriction" | **Used** |
+| [NWS surf zone forecast](https://forecast.weather.gov/product.php?site=MTR&issuedby=MTR&product=SRF) | Official surf range by the way beaches face, about two days | Yes | **Used** |
+| NWS coastal marine forecast | Offshore seas, period, wind waves, warnings, forecaster's text | Yes | **Used**, shown for shore and boat |
+| [Open-Meteo marine](https://open-meteo.com/en/docs/marine-weather-api) | Offshore waves from several global models. Their page: "Accuracy at coastal areas is limited" | Yes, with credit | Spare: adds little to the above |
+| [NWS NWPS model](https://nomads.ncep.noaa.gov/pub/data/nccf/com/nwps/prod/) | Near-shore waves; files named for rip current chance and wave run-up exist for this office | Not from a browser; large files. Contents not opened | Later, with a scheduled job |
+| [Surfline](https://www.surfline.com/) | Spot forecasts | No: it refuses automated reading (403). Terms could not be read | Not used |
+| [surf-forecast.com](https://www.surf-forecast.com/) | Spot forecasts, 16 days | Not from a browser. [Terms](https://www.surf-forecast.com/pages/terms) bar framing and allow links to the home page only | Not used |
+
+**Test of the beach model.** The buoy-fed version, turned into breaking height (undo the growth up to the model depth, then Komar and Gaughan), against the first official daytime forecast of each day, April 2025 to December 2026. "Match" means the daytime median was inside the official range, give or take 1 ft.
+
+| Beach (point tested) | Official number | Days | Match | Model ÷ middle of official range |
+|---|---|---|---|---|
+| Ocean Beach (SF029) | west or northwest | 625 | 96% | 1.02 |
+| Rodeo (MA049) | west or northwest | 625 | 85% | 0.87 |
+| Muir (MA082) | south or southwest | 282 | 89% | 1.08 |
+| Stinson (MA122) | south or southwest | 282 | 89% | 1.07 |
+
+On days the model stayed at 4 ft or less, the official forecast never went over 7 ft, but it often went over 4.
+
+Limits of this test:
+- The official number is itself a forecast, not a measurement at the beach.
+- It tests the buoy-fed version. How good the model is several days ahead was not tested.
+- The app uses neighbouring points for Rodeo, Muir and Stinson (MA048, MA078, MA123), closer to the beach. The points at Bodega Harbor (SN032) and the Tomales mouth (MA537) were not tested.
+- The model leaves out local wind waves, and nothing on its page covers the currents at the Golden Gate or the bars.

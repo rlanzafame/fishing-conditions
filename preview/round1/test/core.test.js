@@ -5,8 +5,9 @@ import { levelAt, lowWindows, tideDirection, makeOffset, chance } from '../src/t
 import { sunTimes, lightWindow } from '../src/sun.js';
 import { parseHilo, parseSeries } from '../src/noaa.js';
 import { durationMs, parseGrid, parseSurf, at } from '../src/nws.js';
-import { breakerHeight, surfEstimate, under, over, worst, bestLow, assessShore, assessBoat, mouthAt, dayBounds } from '../src/verdict.js';
+import { surfEstimate, under, over, worst, bestLow, assessShore, assessBoat, mouthAt, dayBounds } from '../src/verdict.js';
 import { makeSample } from '../src/sample.js';
+import { breakerHeight, surfHeight, parseBeach, makeBeach, beachSurf, officialSurf, waveInsights } from '../src/waves.js';
 
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 const { places } = json('data/places.json');
@@ -96,7 +97,7 @@ test('surf forecast text: days, directions, headlines, and only the asked zone',
 });
 
 const real = json('data/sample/real.json');
-const ctx = (kind, id) => { const s = makeSample(real, kind), p = place(id); return { place: p, hilo: s.hilo[p.tide], offset: makeOffset(s.level[p.gauge], s.fetched), fx: { grid: s.grid[p.grid], seaGrid: s.grid[p.seaGrid], alerts: p.zones.flatMap((z) => s.alerts[z]), surf: s.surf[p.surfZone] } }; };
+const ctx = (kind, id) => { const s = makeSample(real, kind), p = place(id); return { place: p, hilo: s.hilo[p.tide], offset: makeOffset(s.level[p.gauge], s.fetched), fx: { grid: s.grid[p.grid], seaGrid: s.grid[p.seaGrid], alerts: p.zones.flatMap((z) => s.alerts[z]), surf: s.surf[p.surfZone], beach: p.beach ? makeBeach(s.beach[p.beach.id], p.beach.depth, s.fetched) : null } }; };
 
 test('estimated surf agrees with the official forecast of the saved storm, and is never Good', () => {
   assert.ok(Math.abs(breakerHeight(11, 17) - 16.5) < 0.5);
@@ -107,6 +108,29 @@ test('estimated surf agrees with the official forecast of the saved storm, and i
   }
   const r = assessShore({ ...ctx('calm', 'ocean-beach'), activity: act('crab-shore'), date: '2026-12-22' });
   assert.equal(r.factors.find((f) => f.key === 'surf').verdict, 'caution');
+});
+
+test('CDIP text, breaking height and the correction from recent hours', () => {
+  const text = 'waveTime[3]\n100, 200, 300\n\nwaveHs[3]\n1.5, -99.99, 2\n\nwaveTp[3]\n12, 12, 14\n\nwaveDp[3]\n270, 270, 280\n';
+  assert.deepEqual(parseBeach(text), [[100000, 1.5, 12, 270], [300000, 2, 14, 280]]);
+  assert.throws(() => parseBeach('Error'), /CDIP/);
+  assert.ok(Math.abs(surfHeight(3, 12, 500) - breakerHeight(3 / 0.3048, 12)) < 0.01, 'in deep water nothing to undo');
+  const main = Array.from({ length: 60 }, (_, i) => [T0 - 72 * H + i * 3 * H, 2, 14, 270]), seen = (f) => main.filter((r) => r[0] <= T0).map(([t, h, p, d]) => [t, h * f, p, d]);
+  assert.equal(makeBeach({ main, recent: seen(0.6) }, 10, T0).factor, 1, 'never lowers the forecast');
+  const b = makeBeach({ main, recent: seen(1.25) }, 10, T0);
+  assert.ok(Math.abs(b.factor - 1.25) < 1e-9 && b.steps.find((s) => s.t === T0).surf > b.steps.at(-1).surf);
+  assert.equal(makeBeach({ main }, 10, T0 + 4 * 24 * H), null, 'an old run is not used');
+  assert.equal(beachSurf(b, main.at(-1)[0], main.at(-1)[0] + 12 * H), null, 'must cover the whole trip');
+});
+
+test('saved storm: beach model and official surf forecast agree; the worse one decides', () => {
+  for (const id of ['ocean-beach', 'muir', 'stinson']) {
+    const c = ctx('real', id), [a] = dayBounds('2026-12-19'), m = beachSurf(c.fx.beach, a + 7 * H, a + 17 * H), o = officialSurf(c.fx.surf, '2026-12-19', c.place.beach.facing);
+    assert.ok(m.mid > o.lo * 0.7 && m.mid < o.hi * 1.4, `${id}: ${m.mid.toFixed(1)} against ${o.lo}-${o.hi}`);
+    assert.ok(waveInsights({ beach: c.fx.beach, seaGrid: c.fx.seaGrid, official: o, a: a + 7 * H, b: a + 17 * H }).length > 1);
+  }
+  const c = ctx('calm', 'ocean-beach'), rough = ctx('real', 'ocean-beach').fx.beach;
+  assert.equal(assessShore({ ...c, fx: { ...c.fx, beach: rough }, activity: act('crab-shore'), date: '2026-12-19' }).factors[0].verdict, 'no');
 });
 
 test('hours already past do not count', () => {

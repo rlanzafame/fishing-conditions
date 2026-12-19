@@ -15,7 +15,7 @@ function leaflet() {
 export async function addPlace(m, { D, esc, ICON, save }) {
   m.innerHTML = `<p>Tap the map where you want to go.</p><div id="map"></div><button class="btn" id="here">Use my location</button><p class="small mute" id="msg" role="status"></p><div id="more"></div>`;
   const msg = m.querySelector('#msg'), more = m.querySelector('#more');
-  const [st] = await Promise.all([D.stations(), leaflet()]);
+  const [st, points] = await Promise.all([D.stations(), D.beachPoints(), leaflet()]);
   if (!m.isConnected) return;
   const L = window.L, map = L.map(m.querySelector('#map')).setView([38.02, -122.8], 9);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenStreetMap' }).addTo(map);
@@ -25,6 +25,7 @@ export async function addPlace(m, { D, esc, ICON, save }) {
   async function choose(lat, lon) {
     if (pin) pin.setLatLng([lat, lon]); else pin = L.circleMarker([lat, lon], { radius: 9, color: '#dc3c3d', weight: 3 }).addTo(map);
     const near = (list, n) => list.map((s) => ({ id: s[0], name: s[1], km: km(lat, lon, s[2], s[3]) })).sort((a, b) => a.km - b.km).slice(0, n);
+    const wave = points.map((b) => ({ id: b[0], depth: b[3], facing: b[4] < 235 ? 'SW' : 'W', km: km(lat, lon, b[1], b[2]) })).sort((a, b) => a.km - b.km)[0];
     const tide = near(st.tide, 4), gauge = near(st.gauge, 1)[0];
     if (tide[0].km > 80) { msg.textContent = 'That is too far from any California tide station.'; more.innerHTML = ''; return; }
     msg.textContent = 'Looking up the forecast area…';
@@ -48,6 +49,8 @@ export async function addPlace(m, { D, esc, ICON, save }) {
         id: `own-${Date.now().toString(36)}`, name: name.value.trim(), area: '', kind: kind.value, lat, lon, tide: t.id, tideName: t.name, gauge: gauge.id, gaugeName: gauge.name,
         grid: pt && pt.gridId ? `${pt.gridId}/${pt.gridX},${pt.gridY}` : 'none', zones: zone ? [zone] : [],
         seaGrid: kind.value === 'beach' ? (lat > 37.1 && lat <= 38.1 ? 'MTR/76,106' : lat > 38.1 && lat < 38.8 ? 'MTR/65,131' : undefined) : undefined,
+        // not inside bays or the Golden Gate, where the points are missing
+        beach: kind.value === 'beach' && wave.km < 1.5 ? { id: wave.id, depth: wave.depth, facing: wave.facing } : undefined,
         surfZone: kind.value === 'beach' && lat > 37.1 && lat < 38.8 ? (marin ? 'CAZ505' : 'CAZ509') : null, marineZone: zone && zone.startsWith('PZZ') ? zone : null,
         activities: [...acts.querySelectorAll(':checked')].map((c) => c.value), notes: ['A place you added. Check that the trip is allowed here: some areas are protected.'],
       });

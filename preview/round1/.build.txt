@@ -1,2 +1,2 @@
 2026-12-18
-Notes: GitHub Pages is on
+Surf forecasts: beach-by-beach model beside the NOAA marine forecast, with notes on what they mean together
