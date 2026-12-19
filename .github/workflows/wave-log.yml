@@ -1,0 +1,32 @@
+# Keeps the beach wave forecast of every day, to measure later how good it is 3 to 7 days ahead (scripts/wave-log.mjs).
+# Each day is stored as a build artifact for 90 days: nothing is committed or published.
+# GitHub runs schedules only from the main branch.
+name: Keep wave forecasts
+
+on:
+  schedule:
+    - cron: '20 15 * * *'   # 07:20 in winter in California
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/wave-log.yml, scripts/wave-log.mjs]   # try it out after a change
+
+permissions:
+  contents: read
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/wave-log.mjs save out
+      - run: echo "DAY=$(date -u +%F)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave-log-${{ env.DAY }}
+          path: out/
+          retention-days: 90
+          if-no-files-found: error

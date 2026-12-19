@@ -8,6 +8,23 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- Every rule says where it applies: all of California, fishing zones, a county or one place. The Rules page is grouped that way, and each day page shows only the rules for that place and day.
+- Posted hours. Muir, Stinson and China Beach and Fort Funston are closed to everyone at night, so a night trip there is "Not allowed". At places where perhaps only the parking closes, the app warns.
+- Confirmed limits: 10 pounds of mussels in the shell, 10 horseneck clams. Also rock crab, gear rules, protected areas near each place and health warnings by county.
+- Places you add: a warning inside a protected area, in San Francisco Bay for crab, and outside the coast that the rules were checked for.
+
+### Changed
+
+- The crab trap date names its fishing zones, and says that the mid-January review can change it.
+- Sharp Park Beach warns about the collapsed end of Pacifica Pier and closed streets.
+- Tide predictions come with the app, to the end of 2028, so tides load at once. A source that does not answer can no longer hold a page for more than 25 seconds.
+
+### Fixed
+
+- Drakes Beach is inside the Point Reyes reserve, not on its edge.
+
 ## [1.4.0] - 2026-12-19
 
 ### Added
