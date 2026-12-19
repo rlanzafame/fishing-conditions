@@ -1,6 +1,7 @@
 import test from 'node:test';
 import { yearMean } from '../src/tide.js';
 import { moonAt } from '../src/moon.js';
+import { eelAct, bottleAct } from '../src/ui/kraken-acts.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { levelAt, lowWindows, tideDirection, makeOffset, chance } from '../src/tide.js';
@@ -185,6 +186,16 @@ test('places and activities are complete', () => {
   for (const p of places) {
     assert.ok(real.hilo[p.tide] && real.level[p.gauge] && real.grid[p.grid], p.id);
     for (const a of p.activities) assert.ok(act(a), `${p.id}: ${a}`);
+  }
+});
+
+test('the Kraken\'s tricks can be drawn at every moment, also just before the tap, and end', () => {
+  for (const act of [eelAct, bottleAct]) {
+    for (let s = -0.1; s < 10; s += 0.01) {
+      const a = act(s, { left: -27, right: 367 }), drawn = a.fx([100, 40]);
+      assert.ok([...a.reach, a.turn].every(Number.isFinite) && !/NaN|undefined/.test(drawn), `${act.name} at ${s.toFixed(2)}`);
+    }
+    assert.ok(act(9, { left: -27, right: 367 }).over);
   }
 });
 

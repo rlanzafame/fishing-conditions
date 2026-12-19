@@ -42,7 +42,9 @@ function eel(x, y, angle, s) {
 const HOOKED = 1.1, OFF = 5.4, GONE = 6.4, THROW = 6.7, HIT = 7.2, DRY = 8.8;
 let last = [107, 36];                                    // where the hook was when the eel let go
 
-export function eelAct(s, side) {
+// The first frame after a tap can carry a time just before it, so s can start below 0.
+export function eelAct(since, side) {
+  const s = Math.max(0, since);
   const out = ease(0, 0.7, s) - ease(1.5, 2.3, s), bite = s > 0.85 && s < 1.5 ? Math.sin(s * 34) : 0, jerk = Math.exp(-Math.max(0, s - OFF) * 5) * (s > OFF ? 1 : 0);
   const fx = (hook) => {
     if (s >= HOOKED && s < OFF) { last = hook; return eel(hook[0], hook[1], 5 * Math.sin(s * 5), s); }
@@ -78,7 +80,8 @@ export function eelAct(s, side) {
 
 const SMASH = 2.75, REFILL = 5.75, DONE = 6.9;
 
-export function bottleAct(s, side) {
+export function bottleAct(since, side) {
+  const s = Math.max(0, since);
   // time, how far the arm reaches (right, down), angle of the bottle
   const wall = side.right - 290 - 30;
   const keys = [[0, 0, 0, 14], [0.6, -50, 46, -112], [2.2, -50, 42, -126], [2.48, -30, 30, -70], [SMASH, wall, -4, 70], [2.95, wall - 16, 4, 20], [3.5, 0, 0, 14], [5, 0, 0, 14], [5.6, -110, -38, 0], [5.9, -110, -38, 0], [DONE - 0.1, 0, 0, 14], [99, 0, 0, 14]];

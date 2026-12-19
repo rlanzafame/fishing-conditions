@@ -1,2 +1,2 @@
 2026-12-19
-Version 1.2.0: the Kraken, app icon, 0 ft line
+Version 1.2.1: tapping the bottle no longer freezes the Kraken
