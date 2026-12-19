@@ -4,8 +4,8 @@ Every point from our chats, numbered, so nothing is lost. Managed by `/go` (see 
 Letters: F feedback · I idea · T task · Q question for you. The section an item is in is its status.
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
-Last capture: 2026-12-19T16:08:56Z
-Next number: 61
+Last capture: 2026-12-19T18:45:22Z
+Next number: 64
 
 ## Needs you
 
@@ -18,7 +18,7 @@ Next number: 61
 
 ## Claude can do
 
-- **F37** [general] Preferences: sliders for limits, ignore switches, profiles, reset, share through a filled-in issue, wizard last. Ignored things: official warnings stay visible but do not count. *(12-19)*
+- **F37** [general] Preferences: sliders for limits, ignore switches, profiles, reset, share through a filled-in issue, wizard later. Ignored things: official warnings stay visible but do not count, and the label says "Good, surf ignored". Plan and answers in PREFERENCES.md. Built on the branch `preferences`, for the user to try; the wizard comes later. *(12-19)*
 - **T30** [general] Speed up the first live load (20 s for 18 places), for example with saved data from a scheduled job. *(12-19)*
 - **T9** [rules] Confirm the mussel and gaper clam bag limits in the official text. *(12-18)*
 - **T14** [surf] Save the beach model's forecasts for a few weeks and check how good they are 3 to 7 days ahead. *(12-18)*
@@ -37,6 +37,9 @@ Next number: 61
 
 ## Done
 
+- **T63** [general] Release 1.3.0. *(12-19)*
+- **F61** [design] The button back to Best Where looks like the app's other buttons. *(12-19)*
+- **F62** [design] Kraken: wider splash, more varied glass pieces, light brown liquid from bottle to mouth. *(12-19)*
 - **F33** [tides] Tapping the tide in an answer goes to Tides, with a clear button back to the same view. *(12-19)*
 - **Q60** [tides] Decided: a warning on the better high tide makes the whole day count as dangerous, also when the other tide is clear. *(12-19)*
 - **F31** [design] Switch between the high tides of a day, in Best Where, Best When and on the day page. *(12-19)*

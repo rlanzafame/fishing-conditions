@@ -1,6 +1,6 @@
 // The tabs beside Home: Highlights, Tides, Sea and Rules. They start from the chosen trip and look around it.
 
-import { S, esc, trip, places, placeOf, link, frame, skeleton, loadPlaces, evalDay, problems, wireRetry, warnList, ICON, SKIFF, IC, gchip, dShort, dDow, dNum, dMd, dayName, rangeText, span, addDays, datesOf, daysBetween, dayLink, suggest, seg, wireSeg, clock, skyLine, backBar } from './kit.js';
+import { S, esc, trip, places, placeOf, link, frame, skeleton, loadPlaces, evalDay, problems, wireRetry, warnList, ICON, SKIFF, IC, gchip, dShort, dDow, dNum, dMd, dayName, rangeText, span, addDays, datesOf, daysBetween, dayLink, suggest, seg, wireSeg, clock, skyLine, backBar, gear, ownNote } from './kit.js';
 import { compare, warningsFor } from '../evaluate.js';
 import { dayBounds, TZ } from '../verdict.js';
 import { at } from '../nws.js';
@@ -47,7 +47,7 @@ export async function highlights(p) {
   const [a, b] = [dayBounds(t.from)[0], dayBounds(t.to)[1]], warns = new Map();
   for (const x of list) for (const w of warningsFor({ place: x, activity: null, date: t.from, a, b, data: got.get(x.id) })) if (w.type === 'danger') { const k = w.name; if (!warns.has(k)) warns.set(k, { ...w, at: [] }); warns.get(k).at.push(x.name); }
   const W = [...warns.values()].map((w) => ({ ...w, text: `${w.text} Applies to: ${w.at.length > 6 ? `${w.at.slice(0, 5).join(', ')} and ${w.at.length - 5} more` : w.at.join(', ')}.` }));
-  const n = frame('Highlights', `${tripLine(t)}${problems([...got.values()])}${W.length ? `<h2>Warnings</h2><section class="card">${warnList(W)}</section>` : ''}<h2>Best of everything, ${esc(rangeText(dates[0], dates.at(-1)))}</h2>${best.join('')}${around.length ? `<h2>Worth knowing</h2>${around.join('')}` : ''}${t.dates.length > 14 ? '<p class="small mute">Only the first 14 days are searched.</p>' : ''}`, { tab: 'highlights' });
+  const n = frame('Highlights', `${tripLine(t)}${ownNote()}${problems([...got.values()])}${W.length ? `<h2>Warnings</h2><section class="card">${warnList(W)}</section>` : ''}<h2>Best of everything, ${esc(rangeText(dates[0], dates.at(-1)))}</h2>${best.join('')}${around.length ? `<h2>Worth knowing</h2>${around.join('')}` : ''}${t.dates.length > 14 ? '<p class="small mute">Only the first 14 days are searched.</p>' : ''}`, { tab: 'highlights', actions: gear() });
   wireRetry(n);
 }
 

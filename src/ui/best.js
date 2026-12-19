@@ -1,6 +1,6 @@
 // Evaluate mode: which What, Where or When is best, given the other two. Reasons are always shown; there is no score.
 
-import { S, esc, trip, places, placeOf, actOf, frame, skeleton, choose, seg, wireSeg, ICON, IC, gmark, gchip, factorChips, factorList, warnBadges, warnList, stageTag, stageText, reachBar, evalDay, loadPlaces, problems, wireRetry, dialog, tideSwitch, tidesLink, dShort, dDow, dNum, dLong, dayName, rangeText, span, span24, skyLine, DARK, t24, addDays, datesOf, milesText, dayLink, fixedBar, you, clock } from './kit.js';
+import { S, esc, trip, places, placeOf, actOf, frame, skeleton, choose, seg, wireSeg, ICON, IC, gmark, gchip, factorChips, factorList, warnBadges, warnList, stageTag, stageText, reachBar, evalDay, loadPlaces, problems, wireRetry, dialog, tideSwitch, tidesLink, dShort, dDow, dNum, dLong, dayName, rangeText, span, span24, skyLine, DARK, t24, addDays, datesOf, milesText, dayLink, fixedBar, you, clock, gear, ownNote } from './kit.js';
 import { compare } from '../evaluate.js';
 import { lineMap } from './map.js';
 import { months, wireRange } from './cal.js';
@@ -43,7 +43,7 @@ export async function evalWhere(p) {
   let view = k.view || p.get('view') || 'list', day = dates.includes(day0) ? day0 : '', open = new Set(k.open), on = k.on || null, map = null, got = new Map(), pop = null;
   S.save = () => ({ view, day, open: [...open], on, pop: dialogOpen() ? pop : null, tides: [...chosen] });
   const rows = new Map(); // place id -> answers for every date
-  const m = frame('Best Where', `${fixedBar('where')}${seg('View', [['list', 'Ranked'], ['grid', 'By day'], ['map', 'Map']], view)}<div id="days"></div><div id="prob"></div><p class="small mute" id="prog" role="status">Getting forecasts…</p><div id="out">${'<div class="skeleton"></div>'.repeat(3)}</div><div id="foot"></div><button class="btn jump" id="jump" hidden></button>`, { back: true, tab: 'home' });
+  const m = frame('Best Where', `${fixedBar('where')}${ownNote(t.what)}${seg('View', [['list', 'Ranked'], ['grid', 'By day'], ['map', 'Map']], view)}<div id="days"></div><div id="prob"></div><p class="small mute" id="prog" role="status">Getting forecasts…</p><div id="out">${'<div class="skeleton"></div>'.repeat(3)}</div><div id="foot"></div><button class="btn jump" id="jump" hidden></button>`, { back: true, tab: 'home', actions: gear(t.what) });
   const $ = (s) => m.querySelector(s), out = $('#out');
   // a button that always shows the way to the other end of the list
   const atEnd = () => innerHeight + scrollY > document.documentElement.scrollHeight - 160;
@@ -118,7 +118,7 @@ export async function evalWhen(p) {
   const data = await S.D.load(place);
   if (p.turn !== S.turn) return;
   const memo = new Map(), ev = (d) => { if (!memo.has(d)) memo.set(d, evalDay(place, a, d, data)); return memo.get(d); };
-  const m = frame('Best When', `<div class="fixed"><a href="#/what?back=eval-when">${ICON[a.id]} ${esc(a.name)}</a><a href="#/where?back=eval-when">${IC.pin} ${esc(place.name)}</a></div>${seg('View', [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['list', 'List']], view)}${problems([data])}${reachBar(data, place)}<div id="out"></div><div id="bar" class="stick"></div>${KEY}`, { back: true, tab: 'home' });
+  const m = frame('Best When', `<div class="fixed"><a href="#/what?back=eval-when">${ICON[a.id]} ${esc(a.name)}</a><a href="#/where?back=eval-when">${IC.pin} ${esc(place.name)}</a></div>${ownNote(a)}${seg('View', [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['list', 'List']], view)}${problems([data])}${reachBar(data, place)}<div id="out"></div><div id="bar" class="stick"></div>${KEY}`, { back: true, tab: 'home', actions: gear(a) });
   const out = m.querySelector('#out'), bar = m.querySelector('#bar'); let cal = null;
   const use = (from, to) => choose({ what: a.id, where: place.id, from, to });
   const drawBar = () => {
@@ -168,10 +168,10 @@ export async function evalWhat(p) {
   if (p.turn !== S.turn) return;
   const all = t.where.activities.map(actOf).filter(Boolean).map((a) => ({ a, days: dates.map((d) => evalDay(t.where, a, d, data)) })).map((x) => ({ ...x, best: [...x.days].sort(compare)[0], n: x.days.filter(usable).length }));
   const good = all.filter((x) => usable(x.best)), other = all.filter((x) => !usable(x.best));
-  const line = (x) => { const w = x.best.windows[0]; return `<section class="card"><div class="row between"><h3>${ICON[x.a.id]} ${esc(x.a.name)}</h3>${gchip(x.best)}</div><p class="num"><b>${dayName(x.best.date)}</b>${w ? `, ${span(w.start, w.end)}` : ''}${dates.length > 1 ? ` <span class="mute small">${x.n} of ${dates.length} days could work</span>` : ''}</p>${w ? factorChips(w) : ''}${warnList(x.best.warnings)}<div class="two"><a class="btn center" href="${dayLink(x.best)}">Full day</a><button class="btn main" data-set="${x.a.id}">Select</button></div></section>`; };
+  const line = (x) => { const w = x.best.windows[0]; return `<section class="card"><div class="row between"><h3>${ICON[x.a.id]} ${esc(x.a.name)}</h3>${gchip(x.best)}</div><p class="num"><b>${dayName(x.best.date)}</b>${w ? `, ${span(w.start, w.end)}` : ''}${dates.length > 1 ? ` <span class="mute small">${x.n} of ${dates.length} days could work</span>` : ''}</p>${w ? factorChips(w) : ''}${ownNote(x.a)}${warnList(x.best.warnings)}<div class="two"><a class="btn center" href="${dayLink(x.best)}">Full day</a><button class="btn main" data-set="${x.a.id}">Select</button></div></section>`; };
   const m = frame('Best What', `${fixedBar('what')}${problems([data])}${good.length ? good.map(line).join('') : `<p class="card">Nothing stands out at ${esc(t.where.name)} on these days.</p>`}
     ${other.length ? `<p class="mute">${other.map((x) => `${ICON[x.a.id]} ${esc(x.a.name)}: ${esc(x.best.label.toLowerCase())}`).join('<br>')}</p>` : ''}
-    <p class="small mute">Only trips listed for ${esc(t.where.name)} are checked.</p><p><a href="#/highlights">Look at all places</a></p>`, { back: true, tab: 'home' });
+    <p class="small mute">Only trips listed for ${esc(t.where.name)} are checked.</p><p><a href="#/highlights">Look at all places</a></p>`, { back: true, tab: 'home', actions: gear() });
   wireRetry(m);
   m.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => choose({ what: b.dataset.set }); });
 }

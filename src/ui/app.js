@@ -12,7 +12,8 @@ import { evalWhat, evalWhere, evalWhen } from './best.js';
 import { day, boatPage } from './day.js';
 import { highlights, tides, sea, rules } from './tabs.js';
 import { lowtide } from './lowtide.js';
-import { prefs, docs } from './pages.js';
+import { prefsPage } from './prefs.js';
+import { docs } from './pages.js';
 import { addPlace } from './addplace.js';
 
 function add() {
@@ -20,7 +21,7 @@ function add() {
   addPlace(m, { D: S.D, esc, ICON, save(p) { store.set('places', [...store.get('places', []), p]); location.hash = link('where', { place: p.id, view: 'list', all: 1 }); } });
 }
 
-const PAGES = { home, what, where, when, sheet, 'eval-what': evalWhat, 'eval-where': evalWhere, 'eval-when': evalWhen, day, boat: boatPage, highlights, tides, lowtide, sea, rules, add, prefs, docs };
+const PAGES = { home, what, where, when, sheet, 'eval-what': evalWhat, 'eval-where': evalWhere, 'eval-when': evalWhen, day, boat: boatPage, highlights, tides, lowtide, sea, rules, add, prefs: prefsPage, docs };
 let last = '', entry = null;
 // How every page was left (scroll, what was open), by its place in the browser's history, so going back shows it the same way.
 // A page with more to remember than its scroll sets S.save; it gets that back as p.kept.
