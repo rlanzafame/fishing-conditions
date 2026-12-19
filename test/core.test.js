@@ -1,0 +1,146 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { levelAt, lowWindows, tideDirection, makeOffset, chance } from '../src/tide.js';
+import { sunTimes, lightWindow } from '../src/sun.js';
+import { parseHilo, parseSeries } from '../src/noaa.js';
+import { durationMs, parseGrid, parseSurf, at } from '../src/nws.js';
+import { under, over, worst, bestLow, assessShore, assessBoat, mouthAt, dayBounds } from '../src/verdict.js';
+import { makeSample } from '../src/sample.js';
+
+const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
+const { places } = json('data/places.json');
+const { activities, boat } = json('data/activities.json');
+const place = (id) => places.find((p) => p.id === id);
+const act = (id) => activities.find((a) => a.id === id);
+const H = 36e5, T0 = Date.UTC(2027, 0, 10, 8); // midnight in California
+const min = (a, b) => Math.abs(a - b) / 60e3;
+
+test('tide level runs between high and low and crosses the middle halfway', () => {
+  const r = [[0, 6, 'H'], [6 * H, 0, 'L'], [12 * H, 4, 'H']];
+  assert.equal(levelAt(r, 0), 6);
+  assert.ok(Math.abs(levelAt(r, 3 * H) - 3) < 1e-9);
+  assert.ok(Number.isNaN(levelAt(r, -1)));
+  assert.equal(tideDirection(r, H), 'falling');
+  assert.equal(tideDirection(r, 7 * H), 'rising');
+});
+
+test('a low window starts and ends at the limit', () => {
+  const r = [[0, 6, 'H'], [6 * H, -1, 'L'], [12 * H, 4, 'H']];
+  const [w] = lowWindows(r, 0, 0, 12 * H);
+  assert.ok(Math.abs(levelAt(r, w.start)) < 1e-6 && Math.abs(levelAt(r, w.end)) < 1e-6);
+  assert.ok(w.start < 6 * H && w.end > 6 * H);
+  assert.equal(lowWindows(r, -1.5, 0, 12 * H).length, 0);
+});
+
+test('sunrise and sunset match published San Francisco times', () => {
+  // timeanddate/USNO: 21 Dec 2026 sunrise 7:21 am, sunset 4:54 pm PST; 21 Jun 2027 5:48 am, 8:35 pm PDT
+  const w = sunTimes('2026-12-21', 37.77, -122.42), s = sunTimes('2027-06-21', 37.77, -122.42);
+  assert.ok(min(w.rise, Date.UTC(2026, 11, 21, 15, 21)) < 3 && min(w.set, Date.UTC(2026, 11, 22, 0, 54)) < 3);
+  assert.ok(min(s.rise, Date.UTC(2027, 5, 21, 12, 48)) < 3 && min(s.set, Date.UTC(2027, 5, 22, 3, 35)) < 3);
+  assert.ok(w.astro[0] < w.nautical[0] && w.nautical[0] < w.civil[0] && w.civil[0] < w.rise);
+  assert.equal(lightWindow(w, 'legal')[0], w.rise - 30 * 60e3);
+});
+
+const steady = (v, now) => Array.from({ length: 720 }, (_, i) => [now - (719 - i) * H, v]);
+
+test('the water level difference: steady stays, a spike fades to the monthly average', () => {
+  const o = makeOffset(steady(0.6, T0), T0);
+  assert.ok(Math.abs(o.at(T0) - 0.6) < 1e-9 && Math.abs(o.at(T0 + 90 * 24 * H) - 0.6) < 1e-9);
+  const spike = steady(0.5, T0).map(([t, v]) => [t, t > T0 - 30 * H ? 1.5 : v]);
+  const s = makeOffset(spike, T0);
+  assert.ok(s.at(T0) > 1.49 && s.at(T0 + 30 * 24 * H) < 0.6);
+  assert.ok(s.typical(T0 + 60 * 24 * H) > s.typical(T0 + 24 * H));
+  assert.equal(makeOffset(steady(0.6, T0 - 5 * 24 * H), T0), null, 'old readings are not used');
+});
+
+test('high water turns a tide-table yes into maybe or no', () => {
+  const o = makeOffset(steady(0.6, T0), T0);
+  assert.equal(chance(-1.5, 0, o, T0), 'likely');
+  assert.equal(chance(-0.6, 0, o, T0), 'maybe');
+  assert.equal(chance(-0.1, 0, o, T0), 'no');
+  assert.equal(chance(-1.5, 0, null, T0), 'maybe', 'never "likely" without measured levels');
+});
+
+test('grades: worst wins, missing is never good, danger beats missing', () => {
+  assert.equal(under(10, { green: 10, yellow: 15 }), 'good');
+  assert.equal(under(15.1, { green: 10, yellow: 15 }), 'no');
+  assert.equal(under(null, { green: 10, yellow: 15 }), 'unknown');
+  assert.equal(over(2, { green: 2.5, yellow: 1.5 }), 'caution');
+  assert.equal(worst(['good', 'caution', 'unknown']), 'unknown');
+  assert.equal(worst(['unknown', 'no']), 'no');
+});
+
+test('NOAA and NWS parsing', () => {
+  assert.deepEqual(parseHilo({ predictions: [{ t: '2026-12-22 23:49', v: '-1.334', type: 'L' }] }), [[Date.UTC(2026, 11, 22, 23, 49), -1.334, 'L']]);
+  assert.deepEqual(parseSeries({ data: [{ t: '2026-12-22 23:00', v: '' }] }), []);
+  assert.throws(() => parseHilo({ error: { message: 'No data' } }), /No data/);
+  assert.equal(durationMs('P1DT6H'), 30 * H);
+  assert.equal(durationMs('PT1H30M'), 1.5 * H);
+  const g = parseGrid({ properties: { updateTime: '2026-12-18T16:00:00+00:00', windSpeed: { values: [{ validTime: '2026-12-18T16:00:00+00:00/PT2H', value: 18.52 }] }, waveHeight: { values: [{ validTime: '2026-12-18T16:00:00+00:00/PT2H', value: 3.048 }] } } });
+  const t = Date.UTC(2026, 11, 18, 17);
+  assert.equal(at(g.wind, t), 10);
+  assert.equal(at(g.seas, t), 10);
+  assert.equal(at(g.wind, t + 2 * H), null);
+});
+
+test('surf forecast text: days, directions, headlines, and only the asked zone', () => {
+  const text = `\nCAZ505-191300-\nSONOMA\n302 PM PST Fri Dec 18 2026\n\n...HIGH SURF ADVISORY THROUGH 12 AM\nSUNDAY...\n\n.REST OF TODAY...\nSurf Height...................Northwest Facing Beaches - 15 to 20 feet.\n                              South Facing Beaches - 5 to 8 feet.\n\n.SATURDAY...\nSurf Height...................Northwest Facing Beaches - 16 to 21 feet.\n\n$$\n\nCAZ509-191300-\n.SATURDAY...\nSurf Height...................1 to 3 feet.\n$$`;
+  const p = { issued: Date.UTC(2026, 11, 18, 23, 2), text };
+  const s = parseSurf(p, 'CAZ505');
+  assert.deepEqual(s.headlines, ['HIGH SURF ADVISORY THROUGH 12 AM SUNDAY']);
+  assert.deepEqual(s.days.map((d) => d.date), ['2026-12-18', '2026-12-19']);
+  assert.deepEqual(s.days[0].surf, [{ facing: 'Northwest', lo: 15, hi: 20 }, { facing: 'South', lo: 5, hi: 8 }]);
+  assert.deepEqual(parseSurf(p, 'CAZ509').days[0].surf, [{ facing: '', lo: 1, hi: 3 }]);
+  assert.equal(parseSurf(p, 'CAZ999'), null);
+});
+
+const real = json('data/sample/real.json');
+const ctx = (kind, id) => { const s = makeSample(real, kind), p = place(id); return { place: p, hilo: s.hilo[p.tide], offset: makeOffset(s.level[p.gauge], s.fetched), fx: { grid: s.grid[p.grid], seaGrid: s.grid[p.seaGrid], alerts: p.zones.flatMap((z) => s.alerts[z]), surf: s.surf[p.surfZone] } }; };
+
+test('stormy sample: no crabbing at Ocean Beach and no boat off Bodega', () => {
+  assert.equal(assessShore({ ...ctx('real', 'ocean-beach'), activity: act('crab-shore'), date: '2026-12-19' }).verdict, 'no');
+  assert.equal(assessBoat({ ...ctx('real', 'sea-bodega'), boat, date: '2026-12-19' }).verdict, 'no');
+});
+
+test('calm sample: the same trips are good', () => {
+  assert.equal(assessShore({ ...ctx('calm', 'ocean-beach'), activity: act('crab-shore'), date: '2026-12-19' }).verdict, 'good');
+  assert.equal(assessBoat({ ...ctx('calm', 'sea-bodega'), boat, date: '2026-12-19' }).verdict, 'good');
+});
+
+test('beyond the forecast, or with no weather, a good tide is "not known yet", never good', () => {
+  const c = ctx('calm', 'bodega-inner'), a = act('horseneck');
+  for (let d = 20; d < 120; d++) {
+    const date = new Date(Date.UTC(2026, 11, 18 + d)).toISOString().slice(0, 10);
+    assert.notEqual(assessShore({ ...c, activity: a, date }).verdict, 'good', date);
+  }
+  assert.notEqual(assessShore({ ...c, fx: null, activity: a, date: '2026-12-22' }).verdict, 'good');
+  assert.notEqual(assessBoat({ ...ctx('calm', 'sea-bodega'), fx: null, boat, date: '2026-12-19' }).verdict, 'good');
+});
+
+test('clam windows stay inside legal daylight and on their own date', () => {
+  const c = ctx('real', 'bodega-inner'); let n = 0;
+  for (let d = 0; d < 365; d++) {
+    const date = new Date(Date.UTC(2026, 11, 19 + d)).toISOString().slice(0, 10);
+    const w = bestLow({ ...c, date, limit: 0, daylight: 'legal' });
+    if (!w) continue;
+    const [a, b] = dayBounds(date); n++;
+    assert.ok(w.start >= w.light[0] && w.end <= w.light[1] && w.start >= a && w.end <= b && w.end > w.start, date);
+  }
+  assert.ok(n > 40 && n < 150, `${n} days`);
+});
+
+test('the Tomales mouth is never green, and worse on the outgoing tide', () => {
+  const hilo = [[0, 5, 'H'], [6 * H, 0, 'L'], [12 * H, 5, 'H']], sea = (v) => ({ seas: [[0, 12 * H, v]] });
+  assert.equal(mouthAt({ boat, t: 3 * H, hilo, seaGrid: sea(1) }).verdict, 'caution');
+  assert.equal(mouthAt({ boat, t: 3 * H, hilo, seaGrid: sea(3) }).verdict, 'no');
+  assert.equal(mouthAt({ boat, t: 9 * H, hilo, seaGrid: sea(3) }).verdict, 'caution');
+  assert.equal(mouthAt({ boat, t: 9 * H, hilo, seaGrid: null }).verdict, 'unknown');
+});
+
+test('places and activities are complete', () => {
+  for (const p of places) {
+    assert.ok(real.hilo[p.tide] && real.level[p.gauge] && real.grid[p.grid], p.id);
+    for (const a of p.activities) assert.ok(act(a), `${p.id}: ${a}`);
+  }
+});
