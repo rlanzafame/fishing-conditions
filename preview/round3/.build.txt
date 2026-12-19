@@ -1,2 +1,2 @@
 2026-12-19
-Live site: the app is the front page, Baker Beach first, nearest good places first, circle within thumb reach
+Version 1.0.0: changelog, and releases made automatically from main

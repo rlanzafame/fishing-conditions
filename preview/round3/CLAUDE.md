@@ -31,6 +31,11 @@ Find good days for shore and small-boat fishing on the Bodega to San Francisco c
 - Merge to main (fast-forward) only when the user asks. After pushing main, wait until `gh run list --workflow pages.yml` shows main's run completed, then delete merged branches (the workflow repairs a cancelled main run on its next run, but waiting avoids a stale root in between). Never force-push, `reset --hard` or `branch -D`.
 - Commit or push only when the user asks or the round's plan says so; run the checks first. Every push updates the "Latest build" card in `about.html`.
 
+## Versions and releases
+- `package.json` holds the version (the only place); `CHANGELOG.md` explains major, minor and patch for this app. The Help page shows the version.
+- While working, add plain lines under `[Unreleased]` in `CHANGELOG.md`. Just before a merge to main that should be a release: pick the next number, move those lines to `## [x.y.z] - date`, update the links at the end, and change `package.json`.
+- `.github/workflows/release.yml` then makes the tag and the GitHub release from that section. Never make or move version tags by hand.
+
 ## Working with the user
 - Answers are often dictated: interpret homophones.
 - Plain, short UI text; explain specialist terms the first time they appear.
