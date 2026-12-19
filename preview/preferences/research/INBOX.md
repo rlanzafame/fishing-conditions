@@ -4,8 +4,8 @@ Every point from our chats, numbered, so nothing is lost. Managed by `/go` (see 
 Letters: F feedback · I idea · T task · Q question for you. The section an item is in is its status.
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
-Last capture: 2026-12-19T18:45:22Z
-Next number: 64
+Last capture: 2026-12-19T19:41:01Z
+Next number: 66
 
 ## Needs you
 
@@ -18,7 +18,6 @@ Next number: 64
 
 ## Claude can do
 
-- **F37** [general] Preferences: sliders for limits, ignore switches, profiles, reset, share through a filled-in issue, wizard later. Ignored things: official warnings stay visible but do not count, and the label says "Good, surf ignored". Plan and answers in PREFERENCES.md. Built on the branch `preferences`, for the user to try; the wizard comes later. *(12-19)*
 - **T30** [general] Speed up the first live load (20 s for 18 places), for example with saved data from a scheduled job. *(12-19)*
 - **T9** [rules] Confirm the mussel and gaper clam bag limits in the official text. *(12-18)*
 - **T14** [surf] Save the beach model's forecasts for a few weeks and check how good they are 3 to 7 days ahead. *(12-18)*
@@ -27,6 +26,7 @@ Next number: 64
 
 ## Parked
 
+- **I65** [general] Preferences wizard: a few simple questions that set the limits, after the sliders have been used for a while. *(12-19)*
 - **I56** [tides] Average tidal cycle in tide charts: a typical day's rise and fall at that place, to compare a day with. This was the idea behind F52; the flat average line was a misreading. *(12-19)*
 - **I54** [tides] Moonrise and moonset in the sun and moon pop-up (needs a moon position calculation). *(12-19)*
 - **I38** [general] Per place: parking cost and ease by time of day, carrying distance. *(12-19)*
@@ -37,6 +37,8 @@ Next number: 64
 
 ## Done
 
+- **F64** [design] Preferences page: carefulness as round "pick one" choices with their numbers, apart from the Ignore checkboxes; "Ignore" instead of "Don't mind"; shore part folds; boat moved up. *(12-19)*
+- **F37** [general] Preferences: sliders for limits, ignore switches, profiles, reset, share through a filled-in issue. Ignored things: official warnings stay visible but do not count, and the label says "Good, surf ignored". Released as 1.4.0; see PREFERENCES.md. *(12-19)*
 - **T63** [general] Release 1.3.0. *(12-19)*
 - **F61** [design] The button back to Best Where looks like the app's other buttons. *(12-19)*
 - **F62** [design] Kraken: wider splash, more varied glass pieces, light brown liquid from bottle to mouth. *(12-19)*

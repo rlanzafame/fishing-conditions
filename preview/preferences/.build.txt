@@ -1,2 +1,2 @@
 2026-12-19
-Preferences: your own limits, ignore surf, wind or dark, and share them
+Version 1.4.0: preferences with your own limits, ignore surf, wind or darkness
