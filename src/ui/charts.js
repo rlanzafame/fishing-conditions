@@ -1,14 +1,14 @@
 // Tide drawings as inline SVG: a small strip for lists and a full chart with a touch readout.
 
-import { levelAt } from '../tide.js';
+import { levelAt, yearMean } from '../tide.js';
 import { dayBounds, TZ } from '../verdict.js';
-import { fmtTime } from '../time.js';
+import { SUNRISE, SUNSET } from './sky.js';
 
 const HOUR = 36e5;
 const F24 = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: TZ });
-/** 24-hour time, for tight spaces: 07:27 */
+/** 24-hour time, used everywhere: 07:27 */
 export const t24 = (t) => F24.format(t);
-const clock = (t) => fmtTime(t, TZ).replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
+const clock = t24;
 
 function curve(rows, t0, t1, add, x, y) {
   let d = '';
@@ -33,14 +33,14 @@ export function strip({ date, hilo, offset, sun, limit, win }) {
 }
 
 /** A day at a glance for the home page: night and day, the tide with its highs and lows, and the usable hours. */
-export function dayPicture({ date, hilo, offset, sun, win }) {
+export function dayPicture({ date, hilo, offset, sun, win, sky = '' }) {
   const [t0, t1] = dayBounds(date), W = 340, H = 92, top = 20, base = 72, add = (t) => (offset ? offset.at(t) : 0);
   const day = hilo.filter((r) => r[0] >= t0 && r[0] < t1), vals = day.map((r) => r[1] + add(r[0])), lo = Math.min(0, ...vals) - 0.6, hi = Math.max(5, ...vals) + 0.4;
   const x = (t) => ((t - t0) / (t1 - t0)) * W, y = (v) => top + (1 - (v - lo) / (hi - lo)) * (base - top);
   const marks = day.map((r, i) => { const v = vals[i], X = Math.max(34, Math.min(W - 34, x(r[0]))); return `<circle class="dot" cx="${x(r[0]).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.5"/><text class="val" x="${X}" y="${r[2] === 'H' ? y(v) - 8 : y(v) - 7}" text-anchor="middle">${v.toFixed(1)} <tspan class="tm">${t24(r[0])}</tspan></text>`; }).join('');
   const use = win ? `<path class="use" d="${curve(hilo, Math.max(t0, win.start), Math.min(t1, win.end), add, x, y)}L${x(Math.min(t1, win.end)).toFixed(1)} ${base}L${x(Math.max(t0, win.start)).toFixed(1)} ${base}Z"/>` : '';
-  return `<svg class="daypic" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tide, sunrise ${t24(sun.rise)} and sunset ${t24(sun.set)}">${nightBands(sun, t0, t1, x, base)}${use}<path class="tide" d="${curve(hilo, t0, t1, add, x, y)}"/>${marks}
-    <text class="ax" x="${x(sun.rise)}" y="${H - 5}" text-anchor="middle">🌅 ${t24(sun.rise)}</text><text class="ax" x="${x(sun.set)}" y="${H - 5}" text-anchor="middle">🌇 ${t24(sun.set)}</text></svg>`;
+  return `<svg class="daypic" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tide, sunrise ${t24(sun.rise)} and sunset ${t24(sun.set)}">${nightBands(sun, t0, t1, x, base)}${use}<line class="avg" x1="0" x2="${W}" y1="${y(yearMean(hilo)).toFixed(1)}" y2="${y(yearMean(hilo)).toFixed(1)}"/><path class="tide" d="${curve(hilo, t0, t1, add, x, y)}"/>${marks}
+    ${[[SUNRISE, sun.rise, 'Sunrise'], [SUNSET, sun.set, 'Sunset']].map(([icon, t, n]) => `<g class="tap" ${sky} role="button" aria-label="${n} ${t24(t)}" transform="translate(${(x(t) - 26).toFixed(1)} ${base + 3})"><rect x="-8" y="-8" width="70" height="28" fill="transparent"/>${icon.replace('width="1em" height="1em"', 'width="16" height="16"')}<text class="ax" x="19" y="13">${t24(t)}</text></g>`).join('')}</svg>`;
 }
 
 /** The day's tide chart. `limit` and `win` are optional. Call `wireChart` after it is on the page. */
@@ -53,16 +53,16 @@ export function tideChart({ date, hilo, offset, sun, limit, win, now }) {
   const x = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R), y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   let g = '';
   for (let v = Math.ceil(lo / 2) * 2; v <= hi; v += 2) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 5}" y="${y(v) + 3.5}" text-anchor="end">${v}</text>`;
-  for (let h = 0; h <= 24; h += 6) { const t = t0 + h * HOUR; if (t > t1) break; g += `<text class="ax" x="${x(t)}" y="${H - 6}" text-anchor="${h === 0 ? 'start' : h === 24 ? 'end' : 'middle'}">${['12 am', '6 am', 'noon', '6 pm', '12 am'][h / 6]}</text>`; }
+  for (let h = 0; h <= 24; h += 6) { const t = t0 + h * HOUR; if (t > t1) break; g += `<text class="ax" x="${x(t)}" y="${H - 6}" text-anchor="${h === 0 ? 'start' : h === 24 ? 'end' : 'middle'}">${['00:00', '06:00', '12:00', '18:00', '24:00'][h / 6]}</text>`; }
   const use = win ? `<path class="use" d="${curve(hilo, win.start, win.end, add, x, y)}L${x(win.end)} ${y(lo)}L${x(win.start)} ${y(lo)}Z"/>` : '';
   const marks = day.map((r) => { const v = r[1] + add(r[0]), X = Math.max(L + 18, Math.min(W - 24, x(r[0]))); return `<circle class="dot" cx="${x(r[0])}" cy="${y(v)}" r="4"/><text class="val" x="${X}" y="${r[2] === 'H' ? y(v) - 8 : Math.min(y(v) + 16, H - B - 2)}" text-anchor="middle">${v.toFixed(1)}</text>`; }).join('');
   const lim = limit != null ? `<line class="limit" x1="${L}" x2="${W - R}" y1="${y(limit)}" y2="${y(limit)}"/><text class="lim" x="${W - R - 2}" y="${y(limit) - 4}" text-anchor="end">limit ${limit.toFixed(1)} ft</text>` : '';
   const nowLine = now > t0 && now < t1 ? `<line class="now" x1="${x(now)}" x2="${x(now)}" y1="${T}" y2="${H - B}"/><text class="lim" x="${Math.min(x(now) + 3, W - 26)}" y="${T + 9}">now</text>` : '';
   return `<div class="chart" data-t0="${t0}" data-t1="${t1}" data-l="${L}" data-r="${R}" data-w="${W}">
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tide height through the day">${nightBands(sun, t0, t1, x, H - T - B, T)}${g}${use}${lim}
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tide height through the day">${nightBands(sun, t0, t1, x, H - T - B, T)}${g}${use}${lim}<line class="avg" x1="${L}" x2="${W - R}" y1="${y(yearMean(hilo)).toFixed(1)}" y2="${y(yearMean(hilo)).toFixed(1)}"/>
     ${offset ? `<path class="table" d="${curve(hilo, t0, t1, () => 0, x, y)}"/>` : ''}<path class="tide" d="${curve(hilo, t0, t1, add, x, y)}"/>${marks}${nowLine}
     <line class="cross" y1="${T}" y2="${H - B}" visibility="hidden"/></svg>
-    <p class="legend">${offset ? '<span><i class="k1"></i>likely real level</span><span><i class="k2"></i>tide table</span>' : '<span><i class="k1"></i>tide table</span>'}<span><i class="k3"></i>dark</span></p>
+    <p class="legend">${offset ? '<span><i class="k1"></i>likely real level</span><span><i class="k2"></i>tide table</span>' : '<span><i class="k1"></i>tide table</span>'}<span><i class="k5"></i>year’s average, ${yearMean(hilo).toFixed(1)} ft</span><span><i class="k3"></i>dark</span></p>
     <p class="read" aria-live="polite">Touch the chart to read a time.</p></div>`;
 }
 

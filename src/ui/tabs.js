@@ -1,6 +1,6 @@
 // The tabs beside Home: Highlights, Tides, Sea and Rules. They start from the chosen trip and look around it.
 
-import { S, esc, trip, places, placeOf, link, frame, skeleton, loadPlaces, evalDay, problems, wireRetry, warnList, ICON, SKIFF, IC, gchip, dShort, dDow, dNum, dMd, dayName, rangeText, span, addDays, datesOf, daysBetween, dayLink, suggest, seg, wireSeg, clock } from './kit.js';
+import { S, esc, trip, places, placeOf, link, frame, skeleton, loadPlaces, evalDay, problems, wireRetry, warnList, ICON, SKIFF, IC, gchip, dShort, dDow, dNum, dMd, dayName, rangeText, span, addDays, datesOf, daysBetween, dayLink, suggest, seg, wireSeg, clock, skyLine } from './kit.js';
 import { compare, warningsFor } from '../evaluate.js';
 import { dayBounds, TZ } from '../verdict.js';
 import { at } from '../nws.js';
@@ -12,6 +12,7 @@ import { dayNav, wireDayNav, wavesCard, forecaster } from './day.js';
 import { seasonBar } from './home.js';
 import { openChip } from './pick.js';
 import { usable } from './best.js';
+import { moonIcon } from './sky.js';
 
 const tripLine = (t) => `<div class="fixed"><a href="#/what">${ICON[t.what.id]} ${esc(t.what.short)}</a><a href="#/where">${IC.pin} ${esc(t.where.name)}</a><a href="#/when">${IC.cal} ${esc(rangeText(t.from, t.to))}</a></div>`;
 
@@ -39,7 +40,7 @@ export async function highlights(p) {
   const beach = list.filter((x) => x.kind === 'beach' && got.get(x.id).fx.beach), sizes = dates.map((d) => { const [a, b] = dayBounds(d), v = beach.map((x) => got.get(x.id).fx.beach.steps.filter((s) => s.t >= a + 6 * 36e5 && s.t < b - 6 * 36e5)).filter((l) => l.length >= 3).map((l) => Math.max(...l.map((s) => s.surf))); return v.length >= beach.length / 2 && v.length ? { d, v: v.sort((x, y) => x - y)[v.length >> 1] } : null; }).filter(Boolean);
   if (sizes.length > 1) { const s = [...sizes].sort((a, b) => a.v - b.v), lo = s[0], hi = s.at(-1); around.push(item(IC.sea, `Calmest surf: ${dayName(lo.d)}`, `About ${Math.round(lo.v)} ft at a typical beach. Roughest: ${dayName(hi.d)}, about ${Math.round(hi.v)} ft. Forecast to ${dShort(sizes.at(-1).d)}.`, '#/sea')); }
   const mo = moonPhasesAround(dayBounds(t.from)[0]).next;
-  if (mo && localDateString(mo.t, TZ) <= addDays(t.to, 3)) around.push(item('🌙', `${esc(mo.name)} ${dShort(localDateString(mo.t, TZ))}`, 'High and low tides are more extreme within a few days of a full or new moon.', '#/tides'));
+  if (mo && localDateString(mo.t, TZ) <= addDays(t.to, 3)) around.push(item(moonIcon(mo.phase / 4), `${esc(mo.name)} ${dShort(localDateString(mo.t, TZ))}`, 'High and low tides are more extreme within a few days of a full or new moon.', '#/tides'));
   // rules that change soon
   for (const r of S.D.rules.rules) if (r.from && r.from > S.today && daysBetween(S.today, r.from) <= 45) around.push(item('📅', `Changes ${dShort(r.from)}`, esc(r.text), '#/rules'));
   // official warnings, one line each with the places they touch
@@ -64,7 +65,7 @@ export async function tides(p) {
   const table = !d.hilo ? '' : `<div class="scroll" tabindex="0"><table class="plain tt">${datesOf(first, last).map((x) => { const sun = sunTimes(x, place.lat, place.lon); return `<tr class="${x >= t.from && x <= t.to ? 'mine' : ''}"><th><a href="${link('tides', { place: place.id, date: x })}">${dDow(x)} ${dNum(x)}</a></th>${turns(d.hilo, x, d.offset).map((r) => cell(r, sun)).join('')}</tr>`; }).join('')}</table></div>`;
   const cmp = [[place, d.hilo], ...others.map((x, i) => [x, more[i].value])].filter((x) => x[1]).sort((a, b) => b[0].lat - a[0].lat);
   const m = frame('Tides', `${tripLine(t)}<label class="field"><span>Place</span><select id="place">${places().map((x) => `<option value="${esc(x.id)}" ${x === place ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>${dayNav(date)}${problems([d])}
-    <section class="card">${d.hilo ? tideChart({ date, hilo: d.hilo, offset: d.offset, sun: s, limit: null, win: null, now: S.D.now }) : '<p class="mute">Tides could not be loaded.</p>'}<p class="small mute">${esc(place.tideName)}. Sun ${clock(s.rise)} to ${clock(s.set)}.</p></section>
+    <section class="card">${d.hilo ? tideChart({ date, hilo: d.hilo, offset: d.offset, sun: s, limit: null, win: null, now: S.D.now }) : '<p class="mute">Tides could not be loaded.</p>'}<p class="small mute">${esc(place.tideName)}. </p>${skyLine(place, date)}</section>
     <a class="card hl" href="${link('lowtide', { act: t.what.tideMax != null ? t.what.id : 'horseneck' })}"><span class="icon" aria-hidden="true">🐚</span><span class="grow"><b>Find a low tide</b><span class="small">For clams and mussels, months ahead</span></span></a>
     ${table ? `<h2>Around your dates</h2><section class="card">${table}<p class="small mute">Your dates are marked. ▲ high, ▽ low, in feet${d.offset ? ', with the measured sea level added' : ''}. Gray: in the dark.</p></section>` : ''}
     <h2>Other places, ${dShort(date)}</h2><section class="card"><div class="scroll" tabindex="0"><table class="plain tt">${cmp.map(([x, h]) => `<tr class="${x === place ? 'mine' : ''}"><th>${esc(x.tideName)}</th>${turns(h, date).map((r) => cell(r, s)).join('')}</tr>`).join('')}</table></div><p class="small mute">From the tide table, north at the top.</p></section>`, { tab: 'tides' });

@@ -1,2 +1,2 @@
 2026-12-19
-Home: circle higher with Where and When level, best day as a picture; Best Where: day, time and tide on one line
+Version 1.1.0: sun and moon pop-up, average tide line, 24-hour time

@@ -1,6 +1,6 @@
 // A day at a place, and the boat check: every number behind an answer, with links to the sources.
 
-import { S, esc, store, placeOf, actOf, limitOf, places, boat, trip, link, frame, skeleton, problems, wireRetry, dLong, dShort, span, compass, ICON, G, stageTag, stageText, evalDay, warnList, warnText, factorList, factorChips, suggest, directions, milesText, choose, addDays, clock } from './kit.js';
+import { S, esc, store, placeOf, actOf, limitOf, places, boat, trip, link, frame, skeleton, problems, wireRetry, dLong, dShort, span, compass, ICON, G, stageTag, stageText, evalDay, warnList, warnText, factorList, factorChips, suggest, directions, milesText, choose, addDays, clock, skyLine } from './kit.js';
 import { assessBoat, boatReasons, dayBounds, WORDS, TZ, worst } from '../verdict.js';
 import { warningsFor } from '../evaluate.js';
 import { at } from '../nws.js';
@@ -86,7 +86,7 @@ export async function day(p) {
     ${w ? fold('why', 'Why', factorList(w, place) + (r.windows.length > 1 ? `<p class="small"><b>Also possible:</b></p>${r.windows.slice(1).map((x) => `<p class="small num">${span(x.start, x.end)} ${factorChips(x)}</p>`).join('')}` : '') + `<p class="small mute">${esc(a.sheet.numbers)} <a href="${link('sheet', { act: a.id })}">All limits and sources</a></p>`) : ''}
     <div class="two"><a class="btn center" href="${link('eval-when', { act: a.id, place: place.id })}">Calendar</a><button class="btn" id="use">Select this trip</button></div>
     ${waves ? waves.html + forecaster(d) : ''}${tide}<section class="card"><h2>Weather</h2>${wx}${d.updated && !d.stale && hasWx ? `<p class="small mute">National Weather Service, updated ${fmtDuration(S.D.now - d.updated)} ago.</p>` : ''}</section>
-    <section class="card"><h2>Light</h2><table class="plain"><thead><tr><th></th><th>Morning</th><th>Evening</th></tr></thead>${[['Sun', [s.rise, s.set]], ['Civil twilight', s.civil], ['Nautical', s.nautical], ['Astronomical', s.astro]].map(([n, [x, y]]) => `<tr><th>${n}</th><td>${clock(x)}</td><td>${clock(y)}</td></tr>`).join('')}</table><p class="small mute">${moonText}</p></section>
+    <section class="card"><h2>Light</h2><table class="plain"><thead><tr><th></th><th>Morning</th><th>Evening</th></tr></thead>${[['Sun', [s.rise, s.set]], ['Civil twilight', s.civil], ['Nautical', s.nautical], ['Astronomical', s.astro]].map(([n, [x, y]]) => `<tr><th>${n}</th><td>${clock(x)}</td><td>${clock(y)}</td></tr>`).join('')}</table>${skyLine(place, date)}<p class="small mute">${moonText}</p></section>
     ${current}${rulesCard(a.rules, date)}<p>${directions(place)} · ${suggest('where', place.name, 'Suggest a change to this place')}</p><p class="small mute">For planning only. Check the <a href="https://www.weather.gov/mtr/" target="_blank" rel="noopener">official forecast</a> and look at the water before you go.</p>`, { back: true });
   wireRetry(m); wireFolds(m); wireDayNav(m, 'day', p, date);
   if (d.hilo) wireChart(m, d);

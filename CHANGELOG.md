@@ -8,6 +8,19 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
+### Added
+
+- Sun and moon pop-up: tap a sunrise, sunset or moon anywhere for twilight times, hours of daylight, the shape of the moon and the next phases.
+- Tide charts show the year's average level at that place as a dashed line.
+
+### Changed
+
+- 24-hour time everywhere.
+- New round sun and moon icons. The moon is drawn as it looks that day.
+- The tide picture on the home page no longer repeats the date.
+
 ## [1.0.0] - 2026-12-19
 
 First public release, with live data.
@@ -31,5 +44,6 @@ First public release, with live data.
 - Seasons and health rules are checked by hand. The app warns when the last check is more than 7 days old.
 - For planning only, not for navigation or safety decisions.
 
-[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/rlanzafame/fishing-conditions/releases/tag/v1.0.0
