@@ -15,6 +15,7 @@ First public release, with live data.
 ### Added
 
 - Home page with What, Where and When: tap to choose, or drag one to the center to find its best options.
+- The best day as a picture on the home page: tide, usable hours, sunrise, sunset and moon.
 - Best Where: 18 places for crab from shore, Salmon Creek to Half Moon Bay, compared as a list, by day and on a map. Good places first, then nearest.
 - Best When: suitable days by day, week, month or list, showing where the official forecast, the early forecast and the weather forecast end.
 - Trips for Dungeness crab from shore, horseneck clams, mussels and a 15 ft skiff, each with a data sheet of limits, rules and sources.

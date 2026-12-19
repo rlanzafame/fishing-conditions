@@ -2,9 +2,11 @@
 
 import { SAMPLES } from '../sample.js';
 import { evaluate, alertUrl, miles, reach, GRADE } from '../evaluate.js';
-import { TZ } from '../verdict.js';
+import { TZ, dayBounds } from '../verdict.js';
 import { addDaysToDateString as addDays, localDateString } from '../time.js';
-import { clock } from './charts.js';
+import { clock, t24 } from './charts.js';
+import { sunTimes } from '../sun.js';
+import { moonAt } from '../moon.js';
 
 export const q = new URLSearchParams(location.search);
 export const app = document.getElementById('app');
@@ -25,6 +27,13 @@ export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) 
 export const datesOf = (from, to) => Array.from({ length: Math.max(1, daysBetween(from, to) + 1) }, (_, i) => addDays(from, i));
 export const rangeText = (a, b) => (a === b ? dayName(a) : `${dMd(a)} – ${dMd(b)}`);
 export const span = (a, b) => `${clock(a)} – ${clock(b)}`;
+/** The same in 24-hour time, where a day, its hours and the tide must fit on one line. */
+export const span24 = (a, b) => `${t24(a)}–${t24(b)}`;
+export const noon = (d) => dayBounds(d)[0] + 12 * 36e5;
+/** The moon's shape on a date and its next phase. */
+export const moonLine = (d) => { const m = moonAt(noon(d)); return `${m.icon} ${m.next.name.replace(/ moon$/, '').toLowerCase()} ${dMd(localDateString(m.next.t, TZ))}`; };
+/** Sunrise, sunset and moon in one line. */
+export const skyLine = (place, d) => { const s = sunTimes(d, place.lat, place.lon); return `<p class="small num mute sky"><span aria-label="Sunrise ${t24(s.rise)}">🌅 ${t24(s.rise)}</span><span aria-label="Sunset ${t24(s.set)}">🌇 ${t24(s.set)}</span><span>${moonLine(d)}</span></p>`; };
 export const compass = (d) => (d == null ? '' : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8]);
 
 // ---- places and activities ----
@@ -171,4 +180,4 @@ export function problems(list) {
 export const wireRetry = (m) => m.querySelectorAll('[data-retry]').forEach((b) => { b.onclick = () => location.reload(); });
 export const seg = (name, list, on) => `<div class="seg" role="group" aria-label="${esc(name)}">${list.map(([k, t]) => `<button data-seg="${k}" aria-pressed="${k === on}">${esc(t)}</button>`).join('')}</div>`;
 export const wireSeg = (m, f) => m.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => f(b.dataset.seg); });
-export { addDays, clock };
+export { addDays, clock, t24 };

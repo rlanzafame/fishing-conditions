@@ -141,6 +141,13 @@ export function moonPhases(t0, t1) {
   return out.sort((a, b) => a.t - b.t);
 }
 
+/** The moon's shape at t as a picture, and the next principal phase. */
+export function moonAt(t) {
+  const { prev, next } = moonPhasesAround(t), near = 1.5 * 86400000;
+  const i = t - prev.t < near ? prev.phase * 2 : next.t - t < near ? next.phase * 2 : prev.phase * 2 + 1;
+  return { icon: ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][i], next };
+}
+
 /** The last principal phase at or before t, and the next one after it. */
 export function moonPhasesAround(t) {
   const span = 9 * 86400000;

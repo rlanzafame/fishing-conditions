@@ -5,6 +5,9 @@ import { dayBounds, TZ } from '../verdict.js';
 import { fmtTime } from '../time.js';
 
 const HOUR = 36e5;
+const F24 = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: TZ });
+/** 24-hour time, for tight spaces: 07:27 */
+export const t24 = (t) => F24.format(t);
 const clock = (t) => fmtTime(t, TZ).replace(':00', '').replace(' AM', ' am').replace(' PM', ' pm');
 
 function curve(rows, t0, t1, add, x, y) {
@@ -27,6 +30,17 @@ export function strip({ date, hilo, offset, sun, limit, win }) {
   const fill = win ? `<path class="use" d="${curve(hilo, win.start, win.end, add, x, y)}L${x(win.end).toFixed(1)} ${H}L${x(win.start).toFixed(1)} ${H}Z"/><rect class="usebar" x="${x(win.start).toFixed(1)}" y="${H - 3}" width="${(x(win.end) - x(win.start)).toFixed(1)}" height="3"/>` : '';
   return `<svg class="strip" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${nightBands(sun, t0, t1, x, H)}${fill}
     <line class="limit" x1="0" x2="${W}" y1="${y(limit)}" y2="${y(limit)}"/><path class="tide" d="${curve(hilo, t0, t1, add, x, y)}"/></svg>`;
+}
+
+/** A day at a glance for the home page: night and day, the tide with its highs and lows, and the usable hours. */
+export function dayPicture({ date, hilo, offset, sun, win }) {
+  const [t0, t1] = dayBounds(date), W = 340, H = 92, top = 20, base = 72, add = (t) => (offset ? offset.at(t) : 0);
+  const day = hilo.filter((r) => r[0] >= t0 && r[0] < t1), vals = day.map((r) => r[1] + add(r[0])), lo = Math.min(0, ...vals) - 0.6, hi = Math.max(5, ...vals) + 0.4;
+  const x = (t) => ((t - t0) / (t1 - t0)) * W, y = (v) => top + (1 - (v - lo) / (hi - lo)) * (base - top);
+  const marks = day.map((r, i) => { const v = vals[i], X = Math.max(34, Math.min(W - 34, x(r[0]))); return `<circle class="dot" cx="${x(r[0]).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.5"/><text class="val" x="${X}" y="${r[2] === 'H' ? y(v) - 8 : y(v) - 7}" text-anchor="middle">${v.toFixed(1)} <tspan class="tm">${t24(r[0])}</tspan></text>`; }).join('');
+  const use = win ? `<path class="use" d="${curve(hilo, Math.max(t0, win.start), Math.min(t1, win.end), add, x, y)}L${x(Math.min(t1, win.end)).toFixed(1)} ${base}L${x(Math.max(t0, win.start)).toFixed(1)} ${base}Z"/>` : '';
+  return `<svg class="daypic" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tide, sunrise ${t24(sun.rise)} and sunset ${t24(sun.set)}">${nightBands(sun, t0, t1, x, base)}${use}<path class="tide" d="${curve(hilo, t0, t1, add, x, y)}"/>${marks}
+    <text class="ax" x="${x(sun.rise)}" y="${H - 5}" text-anchor="middle">🌅 ${t24(sun.rise)}</text><text class="ax" x="${x(sun.set)}" y="${H - 5}" text-anchor="middle">🌇 ${t24(sun.set)}</text></svg>`;
 }
 
 /** The day's tide chart. `limit` and `win` are optional. Call `wireChart` after it is on the page. */
