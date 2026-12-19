@@ -100,7 +100,7 @@ export function assessShore({ place, activity, date, hilo, offset, fx, limit = a
       factors.push({ key: 'surf', label: 'Surf', verdict: both, value: `${top.lo}–${top.hi} ft`, why: `Official forecast${top.facing ? ` for ${top.facing.toLowerCase()} facing beaches` : ''}.${near ? ` The beach model says ${near.lo}–${near.hi} ft${both !== own ? ', so the app goes with that' : ''}.` : ''}` });
     } else if (near) {
       const v = under(near.hi, activity.surf);
-      factors.push({ key: 'surf', label: 'Surf', verdict: v === 'good' ? 'caution' : v, value: `about ${near.lo}–${near.hi} ft`, why: `From the beach model. There is no official surf forecast for this ${now > span[0] - HOUR && now < span[1] ? 'time' : 'day yet'}.${v === 'good' ? ' Looks calm so far.' : ''}` });
+      factors.push({ key: 'surf', label: 'Surf', calm: v === 'good', verdict: v === 'good' ? 'caution' : v, value: `about ${near.lo}–${near.hi} ft`, why: `From the beach model. There is no official surf forecast for this ${now > span[0] - HOUR && now < span[1] ? 'time' : 'day yet'}.${v === 'good' ? ' Looks calm so far.' : ''}` });
     } else {
       // an estimate may warn or forbid, but never says Good
       const s = surfEstimate(fx && fx.seaGrid, ...span), v = under(s, activity.surf);

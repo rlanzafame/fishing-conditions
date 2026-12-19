@@ -13,7 +13,7 @@ const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url),
 const { places } = json('data/places.json');
 const { activities, boat } = json('data/activities.json');
 const place = (id) => places.find((p) => p.id === id);
-const act = (id) => activities.find((a) => a.id === id);
+const act = (id) => { const a = activities.find((x) => x.id === id); return id === 'crab-shore' ? { ...a, surf: { green: 4, yellow: 7 }, wind: { green: 15, yellow: 25 } } : a; };
 const H = 36e5, T0 = Date.UTC(2027, 0, 10, 8); // midnight in California
 const min = (a, b) => Math.abs(a - b) / 60e3;
 
