@@ -112,6 +112,7 @@ export function wake(box) {
       if (!arm.item) return;
       const mine = arm.item === now.item, sway = 5 * Math.sin(s * 1.1 + i * 2), turn = mine ? now.turn + sway * 0.4 : sway + (arm.item === 'bottle' ? 14 : 0);
       const g = arm.item === 'pole' ? pole : bottle; g.setAttribute('transform', `translate(${a.grip[0].toFixed(1)} ${a.grip[1].toFixed(1)}) rotate(${turn.toFixed(1)})`);
+      if (arm.item === 'bottle' && mine) { const t = turn * Math.PI / 180; now.hook = [a.grip[0] + 42 * Math.sin(t), a.grip[1] - 42 * Math.cos(t)]; } // the mouth of the bottle
       if (arm.item === 'pole') {
         const swing = 9 * Math.sin(s * 2.1) + (mine ? now.swing : 0), t = turn * Math.PI / 180, w = swing * Math.PI / 180;
         line.setAttribute('transform', `translate(${TIP}) rotate(${(swing - turn).toFixed(1)})`);
