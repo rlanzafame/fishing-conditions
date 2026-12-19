@@ -37,7 +37,7 @@ async function open(name, query, hash, { file = 'app.html', w = 393, h = 759, da
   await send('Page.navigate', { url: `${base}${file}?${query}${hash}` });
   const ok = await until(ready, ms), over = await js('document.documentElement.scrollWidth - innerWidth');
   let note = [!ok && 'not ready', over > 0 && `${over}px too wide`, ...errors].filter(Boolean).join('; ');
-  if (ok && test) { const t = await js(`(async()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],nap=ms=>new Promise(r=>setTimeout(r,ms)),text=()=>$('main').innerText;${test}})()`).catch((e) => e.message); if (t !== true) note += ` check: ${t}`; }
+  if (ok && test) { const t = await js(`(async()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],nap=ms=>new Promise(r=>setTimeout(r,ms)),text=()=>$('main').innerText;${test}})()`).catch((e) => e.message); if (t !== true) note += ` check: ${t}`; if (!note && errors.length) note = `during the check: ${errors.join('; ')}`; }
   await shot(name, full); say(!note, name, note);
 }
 
