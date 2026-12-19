@@ -5,7 +5,7 @@ Letters: F feedback · I idea · T task · Q question for you. The section an it
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
 Last capture: 2026-12-19T19:51:30Z
-Next number: 71
+Next number: 72
 
 ## Needs you
 
@@ -20,7 +20,7 @@ Next number: 71
 
 ## Claude can do
 
-- **T14** [surf] Check how good the beach model is 3 to 7 days ahead. The daily job that keeps the forecasts is ready and starts after a merge to main; run `scripts/wave-log.mjs check` in mid-January. *(12-18)*
+- **T14** [surf] Check how good the beach model is 3 to 7 days ahead. A daily job keeps the forecasts since 1.5.0; run `scripts/wave-log.mjs check` in mid-January. *(12-18)*
 - **T68** [rules] Check the crab trap rule again after the mid-January 2027 review (Fishing Zone 3). *(12-19)*
 
 ## Doing
@@ -38,6 +38,7 @@ Next number: 71
 
 ## Done
 
+- **T71** [general] Release 1.5.0 and delete the branches `high-tides` and `preferences`. *(12-19)*
 - **F66** [rules] Rules take the location into account (the January 2 trap date is for fishing zones 1 to 5), all rules checked again, a few more added, shown by area on the Rules page. *(12-19)*
 - **T67** [general] Everything Claude could do alone: rules check, bag limits, wave forecast log, loading. *(12-19)*
 - **T9** [rules] Bag limits confirmed: mussels 10 pounds in the shell, gaper clams 10. *(12-19)*

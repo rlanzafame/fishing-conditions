@@ -8,6 +8,8 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-19
+
 ### Added
 
 - Every rule says where it applies: all of California, fishing zones, a county or one place. The Rules page is grouped that way, and each day page shows only the rules for that place and day.
@@ -108,7 +110,8 @@ First public release, with live data.
 - Seasons and health rules are checked by hand. The app warns when the last check is more than 7 days old.
 - For planning only, not for navigation or safety decisions.
 
-[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.0...v1.2.1
