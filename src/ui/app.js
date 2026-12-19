@@ -25,7 +25,7 @@ let last = '';
 async function route() {
   const me = ++S.turn, [name, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
   window.__ready = false;
-  const dlg = document.getElementById('dlg'); if (dlg && dlg.open) dlg.close();
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   const y = name === last ? scrollY : 0; last = name;
   const p = Object.assign(new URLSearchParams(query), { turn: me });
   try { await (PAGES[name] || home)(p); } catch (e) { console.error(e); app.innerHTML = `<main><div class="card warn"><h3>Something went wrong</h3><p class="small">${esc(e.message)}</p><p><a href="#/home">Go to the home screen</a></p></div></main>`; }

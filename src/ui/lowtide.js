@@ -57,7 +57,7 @@ export async function lowtide(p) {
     const likely = ok.filter((x) => x.low.chance === 'likely').length;
     const count = `<p><b>${likely} likely</b>${ok.length - likely ? ` and ${ok.length - likely} possible` : ''} ${ok.length === 1 ? 'day' : 'days'} in ${dMonth(`${month}-01`)}.${missed ? ` <span class="mute">${missed} more ${missed === 1 ? 'is' : 'are'} low enough in the tide table, but probably not in reality.</span>` : ''}</p>`;
     const by = new Map(ok.map((x) => [x.date, x.low]));
-    const cal = monthCells(month, (date) => { const l = by.get(date); return l ? { cls: l.chance, label: l.chance === 'likely' ? 'likely low enough' : 'might be low enough', html: `<small class="num">${clock(l.start).replace(/ .*/, '')}–${clock(l.end)}</small>` } : { cls: '', html: '' }; });
+    const cal = monthCells(month, (date) => { const l = by.get(date); return l ? { cls: l.chance, label: l.chance === 'likely' ? 'likely low enough' : 'might be low enough', html: `<small class="num">${clock(l.start)}<br>${clock(l.end)}</small>` } : { cls: '', html: '' }; });
     const nav = cal.split('<div class="cal">')[0];
     return `<div class="seg" role="group" aria-label="View"><button data-view="list" aria-pressed="${view === 'list'}">Days</button><button data-view="cal" aria-pressed="${view === 'cal'}">Calendar</button></div>${view === 'cal' ? `${cal}<p class="small mute">Solid blue: likely low enough. Dashed: might be. Tap a day for details.</p>${count}` : `${nav}${count}${ok.map(item).join('') || '<p class="card">No daylight low tides like this here this month. Try the next month or a higher limit.</p>'}`}`;
   };

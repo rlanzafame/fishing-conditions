@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { yearMean } from '../src/tide.js';
+import { moonAt } from '../src/moon.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { levelAt, lowWindows, tideDirection, makeOffset, chance } from '../src/tide.js';
@@ -184,4 +186,12 @@ test('places and activities are complete', () => {
     assert.ok(real.hilo[p.tide] && real.level[p.gauge] && real.grid[p.grid], p.id);
     for (const a of p.activities) assert.ok(act(a), `${p.id}: ${a}`);
   }
+});
+
+test('year average tide and the shape of the moon', () => {
+  const H = 36e5, rows = Array.from({ length: 1500 }, (_, i) => [i * 6.2 * H, i % 2 ? 5 : 1, i % 2 ? 'H' : 'L']);
+  assert.ok(Math.abs(yearMean(rows) - 3) < 1e-9);
+  const full = Date.parse('2026-12-24T01:28:00Z'); // full moon
+  assert.equal(moonAt(full).shape, 4); assert.ok(Math.abs(moonAt(full).cycle - 0.5) < 0.01);
+  assert.equal(moonAt(full - 10 * 864e5).shape, 1); assert.equal(moonAt(full + 11 * 864e5).shape, 7);
 });

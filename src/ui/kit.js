@@ -2,11 +2,10 @@
 
 import { SAMPLES } from '../sample.js';
 import { evaluate, alertUrl, miles, reach, GRADE } from '../evaluate.js';
-import { TZ, dayBounds } from '../verdict.js';
+import { TZ } from '../verdict.js';
 import { addDaysToDateString as addDays, localDateString } from '../time.js';
 import { clock, t24 } from './charts.js';
-import { sunTimes } from '../sun.js';
-import { moonAt } from '../moon.js';
+import { DARK, skyLine, skyDetail } from './sky.js';
 
 export const q = new URLSearchParams(location.search);
 export const app = document.getElementById('app');
@@ -29,11 +28,6 @@ export const rangeText = (a, b) => (a === b ? dayName(a) : `${dMd(a)} – ${dMd(
 export const span = (a, b) => `${clock(a)} – ${clock(b)}`;
 /** The same in 24-hour time, where a day, its hours and the tide must fit on one line. */
 export const span24 = (a, b) => `${t24(a)}–${t24(b)}`;
-export const noon = (d) => dayBounds(d)[0] + 12 * 36e5;
-/** The moon's shape on a date and its next phase. */
-export const moonLine = (d) => { const m = moonAt(noon(d)); return `${m.icon} ${m.next.name.replace(/ moon$/, '').toLowerCase()} ${dMd(localDateString(m.next.t, TZ))}`; };
-/** Sunrise, sunset and moon in one line. */
-export const skyLine = (place, d) => { const s = sunTimes(d, place.lat, place.lon); return `<p class="small num mute sky"><span aria-label="Sunrise ${t24(s.rise)}">🌅 ${t24(s.rise)}</span><span aria-label="Sunset ${t24(s.set)}">🌇 ${t24(s.set)}</span><span>${moonLine(d)}</span></p>`; };
 export const compass = (d) => (d == null ? '' : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8]);
 
 // ---- places and activities ----
@@ -78,7 +72,7 @@ export const gmark = (r) => `<span class="mark g-${r.grade} ${r.stage === 'early
 export const gchip = (r, word = r.label) => `<span class="chip g-${r.grade} ${r.stage === 'early' && r.grade !== 'no' ? 'early' : ''}"><i aria-hidden="true">${G[r.grade]}</i>${esc(word)}</span>`;
 const F_ICON = { tide: '≋', waves: '🌊', wind: '💨', gust: '💨', chop: '〰️', steep: '〰️', vis: '🌫️' };
 /** The factors of a window as small colored labels. */
-export const factorChips = (w) => `<span class="fchips">${w.factors.map((f) => `<span class="fc g-${f.grade}" title="${esc(`${f.label}: ${f.value}`)}"><b aria-hidden="true">${F_ICON[f.key] || ''}</b>${esc(f.value.replace(/^(High|Low) /, ''))}</span>`).join('')}${w.dark ? '<span class="fc" title="Mostly in the dark"><b aria-hidden="true">🌙</b>dark</span>' : ''}</span>`;
+export const factorChips = (w) => `<span class="fchips">${w.factors.map((f) => `<span class="fc g-${f.grade}" title="${esc(`${f.label}: ${f.value}`)}"><b aria-hidden="true">${F_ICON[f.key] || ''}</b>${esc(f.value.replace(/^(High|Low) /, ''))}</span>`).join('')}${w.dark ? '<span class="fc" title="Mostly in the dark"><b aria-hidden="true">${DARK}</b>dark</span>' : ''}</span>`;
 
 const STAGE = { official: ['Official forecast', 'The official forecasts cover this day.'], early: ['Early forecast', 'No official surf forecast yet. This can still change.'], tide: ['Tide only', 'Weather and wave forecasts do not reach this day yet.'] };
 export const stageTag = (r) => `<span class="stage s-${r.stage}">${STAGE[r.stage][0]}</span>`;
@@ -115,14 +109,17 @@ export function reachBar(data, place) {
 /** Warnings in full: tap to open, then a link to the source. */
 export const warnList = (list, open = false) => list.map((w) => `<details class="warn-item" ${open ? 'open' : ''}><summary><i class="w-${w.type} ${w.serious ? 'serious' : ''}" aria-hidden="true">${W_GLYPH[w.type]}</i><b>${esc(w.name)}</b>${w.to ? `<span class="small mute">until ${esc(dShort(localDateString(w.to, TZ)))}</span>` : ''}</summary><p class="small">${esc(w.text)}</p><p class="small"><a href="${esc(w.url)}" target="_blank" rel="noopener">Open the source: ${esc(w.source)}</a> · ${suggest('warning', w.name)}</p></details>`).join('');
 
-export function dialog(title, html) {
-  const d = document.getElementById('dlg') || document.body.appendChild(Object.assign(document.createElement('dialog'), { id: 'dlg' }));
+/** A pop-up. Another id opens on top of one that is already there. */
+export function dialog(title, html, id = 'dlg') {
+  const d = document.getElementById(id) || document.body.appendChild(Object.assign(document.createElement('dialog'), { id }));
   d.innerHTML = `<div class="row between"><h2 style="margin:0">${esc(title)}</h2><button class="btn" data-close aria-label="Close">✕</button></div>${html}`;
   d.onclick = (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); };
   if (!d.open) d.showModal();
   return d;
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-warn]'); if (!b) return; e.preventDefault(); e.stopPropagation(); dialog('Warnings', warnList(kept.get(b.dataset.warn) || [], true)); }, true);
+
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-sky]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const [lat, lon, d] = b.dataset.sky.split(','); dialog(`Sun and moon, ${dShort(d)}`, skyDetail(+lat, +lon, d), 'dlg2'); }, true);
 
 // ---- suggestions ----
 /** type: what, where, when, warning or general. Opens the issue form in .github/ISSUE_TEMPLATE, filled in with the page and item. */
@@ -180,4 +177,4 @@ export function problems(list) {
 export const wireRetry = (m) => m.querySelectorAll('[data-retry]').forEach((b) => { b.onclick = () => location.reload(); });
 export const seg = (name, list, on) => `<div class="seg" role="group" aria-label="${esc(name)}">${list.map(([k, t]) => `<button data-seg="${k}" aria-pressed="${k === on}">${esc(t)}</button>`).join('')}</div>`;
 export const wireSeg = (m, f) => m.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => f(b.dataset.seg); });
-export { addDays, clock, t24 };
+export { addDays, clock, t24, skyLine, DARK };

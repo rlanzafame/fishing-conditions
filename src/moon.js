@@ -141,11 +141,12 @@ export function moonPhases(t0, t1) {
   return out.sort((a, b) => a.t - b.t);
 }
 
-/** The moon's shape at t as a picture, and the next principal phase. */
+/** The moon at t: its shape (0 new, 1 growing crescent … 7 shrinking crescent), place in the cycle, and the next phase. */
 export function moonAt(t) {
   const { prev, next } = moonPhasesAround(t), near = 1.5 * 86400000;
   const i = t - prev.t < near ? prev.phase * 2 : next.t - t < near ? next.phase * 2 : prev.phase * 2 + 1;
-  return { icon: ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][i], next };
+  // where we are in the cycle: 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter
+  return { shape: i, cycle: ((prev.phase + (t - prev.t) / (next.t - prev.t)) / 4) % 1, next };
 }
 
 /** The last principal phase at or before t, and the next one after it. */

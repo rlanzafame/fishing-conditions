@@ -1,18 +1,16 @@
 // Evaluate mode: which What, Where or When is best, given the other two. Reasons are always shown; there is no score.
 
-import { S, esc, trip, places, placeOf, actOf, frame, skeleton, choose, seg, wireSeg, ICON, IC, gmark, gchip, factorChips, factorList, warnBadges, warnList, stageTag, stageText, reachBar, evalDay, loadPlaces, problems, wireRetry, dialog, dShort, dDow, dNum, dLong, dayName, rangeText, span, span24, skyLine, t24, addDays, datesOf, milesText, dayLink, fixedBar, you, clock } from './kit.js';
+import { S, esc, trip, places, placeOf, actOf, frame, skeleton, choose, seg, wireSeg, ICON, IC, gmark, gchip, factorChips, factorList, warnBadges, warnList, stageTag, stageText, reachBar, evalDay, loadPlaces, problems, wireRetry, dialog, dShort, dDow, dNum, dLong, dayName, rangeText, span, span24, skyLine, DARK, t24, addDays, datesOf, milesText, dayLink, fixedBar, you, clock } from './kit.js';
 import { compare } from '../evaluate.js';
 import { lineMap } from './map.js';
 import { months, wireRange } from './cal.js';
 
-/** A time for small boxes: 6:37a */
-const short = (t) => clock(t).replace(' am', 'a').replace(' pm', 'p');
 export const usable = (r) => ['good', 'ok', 'tide'].includes(r.grade);
 
 /** One answer in full, for dialogs and opened rows. `pick` = html of the button that selects it. */
 export function detail(r, data, pick = '') {
   const w = r.windows[0];
-  return `<div class="row between">${gchip(r)}${stageTag(r)}</div>${w ? `<p class="num one"><b>${dShort(r.date)}</b><span>${span24(w.start, w.end)}</span>${w.at ? `<span aria-label="${r.activity.windows ? 'High' : 'Low'} tide ${t24(w.at)}">${IC.tide}${r.activity.windows ? '▲' : '▼'} ${t24(w.at)}</span>` : ''}${w.dark ? '<span aria-label="in the dark">🌙</span>' : ''}</p>${skyLine(r.place, r.date)}${factorList(w, r.place)}` : ''}
+  return `<div class="row between">${gchip(r)}${stageTag(r)}</div>${w ? `<p class="num one"><b>${dShort(r.date)}</b><span>${span24(w.start, w.end)}</span>${w.at ? `<span aria-label="${r.activity.windows ? 'High' : 'Low'} tide ${t24(w.at)}">${IC.tide}${r.activity.windows ? '▲' : '▼'} ${t24(w.at)}</span>` : ''}${w.dark ? `<span aria-label="in the dark">${DARK}</span>` : ''}</p>${skyLine(r.place, r.date)}${factorList(w, r.place)}` : ''}
     <p class="small mute">${esc(stageText(r, data))}</p>${warnList(r.warnings)}<div class="two"><a class="btn center" href="${dayLink(r)}" data-close>Full day</a>${pick}</div>`;
 }
 const KEY = '<p class="small mute key"><span class="mark g-good">✓</span> good <span class="mark g-ok">~</span> OK <span class="mark g-poor">–</span> poor <span class="mark g-no">✕</span> danger or not allowed <span class="mark g-tide">≋</span> only the tide is known <span class="mark g-none">·</span> no tide. A dashed ring is an early forecast.</p>';
@@ -116,10 +114,10 @@ export async function evalWhen(p) {
   const draw = () => {
     m.querySelectorAll('[data-seg]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.seg === view));
     const box = document.createElement('div'); out.replaceChildren(box); cal = null; // a new box, so old touch handlers are gone
-    if (view === 'month') { cal = months(box, { start: date, cell: (d) => { const r = ev(d), w = r.windows[0]; return { cls: `c-${r.grade} ${r.stage === 'early' ? 'early' : ''}`, label: r.label, html: `${gmark(r)}<small class="num">${w && usable(r) ? short(w.start) : ''}</small>` }; } }); wireRange(box, range); }
+    if (view === 'month') { cal = months(box, { start: date, cell: (d) => { const r = ev(d), w = r.windows[0]; return { cls: `c-${r.grade} ${r.stage === 'early' ? 'early' : ''}`, label: r.label, html: `${gmark(r)}<small class="num">${w && usable(r) ? clock(w.start) : ''}</small>` }; } }); wireRange(box, range); }
     if (view === 'week') {
       const l = datesOf(date, addDays(date, 6));
-      box.innerHTML = `${nav(7, rangeText(l[0], l[6]))}<div class="week">${l.map((d) => { const r = ev(d), w = r.windows[0]; return `<button data-date="${d}" class="c-${r.grade} ${r.stage === 'early' ? 'early' : ''}" aria-label="${dLong(d)}: ${esc(r.label)}"><span>${dDow(d)}<br><b>${dNum(d)}</b></span>${gmark(r)}${w ? `${small(w)}<small class="num">${short(w.start)}</small>${w.dark ? '<small>🌙</small>' : ''}` : ''}${r.warnings.length ? `<i class="w-${r.warnings[0].type} serious" aria-hidden="true">!</i>` : ''}</button>`; }).join('')}</div>`;
+      box.innerHTML = `${nav(7, rangeText(l[0], l[6]))}<div class="week">${l.map((d) => { const r = ev(d), w = r.windows[0]; return `<button data-date="${d}" class="c-${r.grade} ${r.stage === 'early' ? 'early' : ''}" aria-label="${dLong(d)}: ${esc(r.label)}"><span>${dDow(d)}<br><b>${dNum(d)}</b></span>${gmark(r)}${w ? `${small(w)}<small class="num">${clock(w.start)}</small>${w.dark ? `<small>${DARK}</small>` : ''}` : ''}${r.warnings.length ? `<i class="w-${r.warnings[0].type} serious" aria-hidden="true">!</i>` : ''}</button>`; }).join('')}</div>`;
       wireRange(box.querySelector('.week'), range);
     }
     if (view === 'day') { const r = ev(date); box.innerHTML = `${nav(1, dLong(date))}<section class="card">${detail(r, data, '<button class="btn main" id="one">Select this day</button>')}</section>`; box.querySelector('#one').onclick = () => use(date, date); }

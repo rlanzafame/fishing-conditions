@@ -67,6 +67,18 @@ function lookup(days, col) {
  * Method: the 30-day average, plus the last day's departure from it, fading over about 4 days.
  * Returns null when there is too little recent data (under 12 h in the last 30 h).
  */
+const means = new WeakMap();
+/** Average predicted level over the coming year, or over what is loaded. */
+export function yearMean(hilo) {
+  if (!means.has(hilo)) {
+    let sum = 0, time = 0;
+    const end = hilo[0][0] + 365.25 * 864e5;
+    for (let i = 1; i < hilo.length && hilo[i][0] <= end; i++) { const dt = hilo[i][0] - hilo[i - 1][0]; sum += dt * (hilo[i][1] + hilo[i - 1][1]) / 2; time += dt; }
+    means.set(hilo, time ? sum / time : null);
+  }
+  return means.get(hilo);
+}
+
 export function makeOffset(diff, now) {
   const mean = (a, b) => { const v = diff.filter(([t]) => t > a && t <= b).map((r) => r[1]); return { n: v.length, v: v.reduce((s, x) => s + x, 0) / v.length }; };
   const last = mean(now - 30 * HOUR, now);

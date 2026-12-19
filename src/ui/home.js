@@ -1,12 +1,11 @@
 // Home: the circle with What, Where and When, the answer for that trip, and general information.
 
-import { S, esc, trip, frame, skeleton, ICON, IC, rangeText, dayName, dShort, dDow, dNum, span, link, gmark, gchip, factorChips, warnList, warnBadges, dayLink, stageText, loadPlaces, evalDay, problems, wireRetry, dialog, you, store, milesText, directions, clock, suggest, moonLine, span24 } from './kit.js';
+import { S, esc, trip, frame, skeleton, ICON, IC, rangeText, dayName, dShort, dDow, dNum, span, link, gmark, gchip, factorChips, warnList, warnBadges, dayLink, stageText, loadPlaces, evalDay, problems, wireRetry, dialog, you, store, milesText, directions, clock, suggest, skyLine, span24 } from './kit.js';
 import { dayPicture } from './charts.js';
+import { moonLine, skyData, SUN } from './sky.js';
 import { compare, seasonOn, warningsFor } from '../evaluate.js';
-import { dayBounds, TZ } from '../verdict.js';
+import { dayBounds } from '../verdict.js';
 import { sunTimes } from '../sun.js';
-import { moonPhasesAround } from '../moon.js';
-import { localDateString } from '../time.js';
 import { lineMap } from './map.js';
 
 const ACTIONS = `<a class="hbtn" href="#/prefs" aria-label="Preferences">${IC.gear}</a><a class="hbtn" href="#/docs" aria-label="Help">${IC.help}</a>`;
@@ -83,12 +82,12 @@ export async function home(p) {
       <div class="two" style="margin-top:8px"><a class="btn center" href="${link(t.what.boat ? 'boat' : 'day', { place: t.where.id, act: t.what.id, date: best.date })}">Details</a><a class="btn center" href="#/eval-when">Calendar</a></div></section>`;
   }
   // the best day (or the first one) as a picture; it only shows where the screen is tall enough
-  if (data.hilo) over += `<a class="plainlink pic" href="${link('tides', { place: t.where.id, date: look })}">${dayPicture({ date: look, hilo: data.hilo, offset: data.offset, sun: sunTimes(look, t.where.lat, t.where.lon), win })}<span class="row between small mute"><span>Tide in feet, ${dShort(look)}</span><span>${moonLine(look)}</span></span></a>`;
-  const s = sunTimes(t.from, t.where.lat, t.where.lon), moon = moonPhasesAround(a + 12 * 36e5);
+  if (data.hilo) over += `<a class="plainlink pic" href="${link('tides', { place: t.where.id, date: look })}">${dayPicture({ date: look, hilo: data.hilo, offset: data.offset, sun: sunTimes(look, t.where.lat, t.where.lon), win, sky: skyData(t.where, look) })}</a><div class="pic row between small mute"><span><i class="k5"></i>year’s average tide</span><button class="moonbtn" ${skyData(t.where, look)}>${moonLine(look)}</button></div>`;
+  const s = sunTimes(t.from, t.where.lat, t.where.lon);
   const m = frame('Fishing Conditions', `<div class="first"><div class="card over">${over}</div>${wheel(t)}</div>${problems([data])}${answer}
     <section class="card"><h2>Warnings</h2>${warns.length ? warnList(warns) : `<p class="mute">${data.fx.alerts ? `No official warnings for ${esc(t.where.name)} on these days.` : 'Could not be checked.'}</p>`}</section>
     <section class="card"><h2>Seasons</h2>${S.D.activities.filter((x) => !x.boat).map((x) => { const o = seasonOn(x, t.from, S.D.rules.rules); return `<a class="line" href="${link('sheet', { act: x.id })}"><span>${ICON[x.id]} ${esc(x.short)}</span><span class="chip ${o.open ? 'g-good' : 'g-no'}"><i aria-hidden="true">${o.open ? '✓' : '✕'}</i>${o.open ? 'Open' : 'Closed'}</span></a>`; }).join('')}<p class="small mute">Checked ${dShort(S.D.rules.checked)}. <a href="#/rules">All rules</a></p></section>
-    <section class="card"><h2>Sun and moon, ${dShort(t.from)}</h2><p>☀️ ${clock(s.rise)} – ${clock(s.set)}<span class="mute small"> (light from ${clock(s.civil[0])} to ${clock(s.civil[1])})</span></p><p>🌙 ${moon.next ? `${esc(moon.next.name)} ${dShort(localDateString(moon.next.t, TZ))}` : ''}</p></section>
+    <section class="card"><h2>Sun and moon, ${dShort(t.from)}</h2>${skyLine(t.where, t.from)}<p class="small mute">${SUN} Light from ${clock(s.civil[0])} to ${clock(s.civil[1])}. Tap for more.</p></section>
     ${locationCard(t.where)}
     <p class="small mute">For planning only. Look at the water before you go. ${suggest('general', 'The app')}</p>`, { tab: 'home', actions: ACTIONS });
   wireWheel(m); wireRetry(m);
