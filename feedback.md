@@ -1,3 +1,51 @@
+# Feedback
+
+Dump feedback here. Claude will process it. Anyone can commit it. Periodically it will be cleared out.
+
+
+## Round 2
+
+i don't need to see the feedback in this file once you ingest it. you can commit it once it is processed and i'll keep adding more as we go. you can always retrieve it in the git history if needed.
+
+
+in parallel we updated gh permissions for the repo token. the idea of issue forms is great, these can be tied to the specific page or context from which the user is sent when giving feedback. you can continue with your plan create the five labels and prepare the issue forms, but adapt the plan based on the feedback in this file.
+
+best days looks great; i love the other tabs. no feedback now.
+
+for best where:
+- when opening an item, the daily summary is mixed with teh best day data below it. use thin lines and add the day to clarify. i.e., instead of "7:27 am – 10:27 am, high tide 8:57 am" it should be "Wed, Dec 23 7:27 am – 10:27 am, high tide 8:57 am". if you need to save space use military time and icons for tides. in expanded view, good to add sunrise, sunset, moon phase for reference. use icons. clicking brings up more data
+- for this crab view i want to be able to switch between the other high tide of the day. keep an eye out for general things like this: if some of the options for the "best" has alternatives like tides, day/night, etc, we will want user to be able to easily evaluate them 
+- clicking the tide data in the expanded mode should jump to the tides page from the app (but be sure to have a back button that is obvious that it goes back to the select place where user was at)
+- Ranked view, need to have an arrow, side slider or other way to easily and obviously jump to the bottom of the list
+
+
+- develop a simple pop up view for astronomical data whenever a sun moon etc is clicked in a drill down case
+- comment on how challenging this would be to implement. consider adding a 'user-defined' drill down. sliders to adjust the limits for certain activities (e.g., wind, wave limits). if it auto updates all "best" pages and rating tools, lets put it higher on the priority list. there might also be toggles to ignore this criteria. this could be set in a user preferences page in general (perhaps at start of use) but then any page in the app also provides a way to easily get to modify, depending on what we are looking at. preferences feature should be something where we have buttons to select common profiles to ignore things. for example: "i don't care about surf" would mean ignoring a number of noaa wave and surf predictions. when user modifies preferences from an app defined set, the preferences page makes it visually clear. theree can be a "reset preferences" button but also a "save preferences" button that takes user to a github issue page where the template is autofilled by the app based on preferences data (is that possible?). there could also be a "preferences wizard" that guides user through selecting a bunch of preferences easily.
+
+new home page:
+- make default baker beach
+- i like the data boxes and love the drill down. e.g., species.
+- replace the evaluate circle with some cool icon inspired by the kraken rum kraken. make it a bit ridiculous, with its tentacles moving around the three variables. put a poke pole and a bottle of booze in a couple tentacles. Try to keep it small though, i like the cleanliness of the page. then the text at the bottom reads "Drag item to kraken to evaluate options." to fit on one line. line below says "Selections here are used on other pages."
+
+Create a favicon based on the Kraken too. this would be the icone that is used when saving the app as a home screen web app on an iphone too.
+
+on iphone:
+- you didn't put the circle where i asked for it. it's too high to use with my thumb when holding the phone. move it down so that by default when the page is at the top it starts above the bottom page panel. the space between the top of the circle and the top of screen can be reserved for some overview or key info, icon to link to preferences. link to documentation page (put placeholder for that page for now).
+- when sliding  slider with thumb on the tide panel is sticky - maybe the window where my finger is observed is too small?
+
+Answers to "What I need from you"
+Please create these labels, because my access doesn't allow it: user-what, user-where, user-when, user-warning, user-general. Until then, "Suggest a change" links open an issue without a label.
+- Done.
+Does the order of crab places look right to you?
+- i don't know. for now you can sort by distance from golden gate or user defined location, if available. this would make baker beach the best if conditions didn't play a role elsewhere. if conditions suck at baker, then obviously i would want to see other alternatives. ask me about criteria or ranking if you need to set this up. these criteria would be user-definable on the preferences page.
+Which of the crab places do you know, and is anything wrong about them?
+- Fine for now. users can use the gh issues to provide this feedback.
+Should a crab trip count as daylight if only one of its three hours is light? I assumed yes; a stricter rule would move many early-morning trips down the list.
+- yes, that is ok. just needs to be easily understandable what the conditions are when drilling down, which i think it is
+- later we will want to provide info about a site like parking cost and ease (times of day play a role due to crowds), if carrying gear to the site is required, etc.
+
+## Round 1
+
 on iphone, mock app, live data:
 - icons are ok.
 - make boat tab colorless like others. use an icon of a skiff with outbopard instead of sailoat
@@ -19,18 +67,4 @@ based on the above two paragraphs, here are some suggestions for the pages for e
 - what, select: list of activities/species. each item in list highlights key info like season. clicking it opens smmary of all data for it (with link to provide edits via gh issues).
 - what, evaluate: identify if there is any activity with something particularly awesome. for example, locations with great daylight tides for clams, in places identified as good for clams. this will require a fair amount of user-defined info. model is that user defined is to highlight the good things and its ok if there isn't much in the highlight list
 - when, select: this needs to be a very easy and intuitive way to select a range of days. provide buttons for easy choices like next 1 day, week, etc. then abiltiy to shift it or grow/shrink. also a calendar select where a specific range can be entered (start, end). or enter period (e.g., 2 weeks) then pick start date
-- when, evaluate: this is about identifying days with suitable conditions. we'll need a way to indicate where forecast data is no longer available. views in day, week, month. list view wouldbe handy too because more data could be shown. if small areas, just colors and small icons. clicking gives more info; this is what distinguishes it from the more simple select mode for when. can allow "select" in this mode with a simple button in day mode and hold then swipe over a range in week and month mode. make sure the months scroll up/down so it's continuous.
-
-for the other pages with icons at bottom, the thing that distinguishes them is that they can consider more than the single value of the other two varialbes selected on the home page. so it would show highlights of good or bad things (species, weather, etc). im not really sure, so think on this and make a proposal. i'm wondering if we need to invent a rating system for things, but i really don't want to do that.
-
-in general, someone can request something be added to the website with an issue, tagged with "user xxxx" for different types, depending on the page from which it came
-
-identify any warnings with icons. icons expand or open a window when clicked. clicking that new window/expansion would lead to the source data, just like other places in the app
-
-i've identified some things like warnings that could be generalized across the app, and we may need to discuss specific things to include in this class. let me know what you think.
-
-here is a solid example that i would like to see sooner rather than later. i want to be able to use the app to evaluate all locations for crab fishing from shore based on dates. mock it up!
-
-crab fishing data: best 1.5 hours before and after the high tide. either high tide is ok, but high high probably better. <3 ft optimal, 3-5 ft ok; >5 not worth it. wind: 0-8 kn, 8-12, >15. reduce with high surf. 
-
-this example illustrates that we need data sheets for species, fishing method, etc....we will have to define a data standard for this at some point, but not now.
+- when, evaluate: this is about identifying days with suitable conditions. we'll need a way to indicate where forecast data is no longer available. views in day, week, month. list view wouldbe handy too because more data could be shown. if small areas, just colors and small icons. clicking gives more info; this is what distinguishes it from the more simple select mode for when. can allow "select" in this mode with a simple button in day mode and hold then swipe over a range in week and month mode. 
