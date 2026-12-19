@@ -11,6 +11,7 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 ### Added
 
 - A Kraken on the home page instead of the "Evaluate" circle. It holds What, Where and When, a poke pole and a bottle; drag an item to it to evaluate options. It keeps still if your phone is set to reduce motion.
+- Tap the Kraken's poke pole or its bottle to see what happens. Pull an item far away and it struggles to hold on.
 - An app icon, also used when you save the app to a phone's home screen.
 
 ### Changed

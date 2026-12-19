@@ -8,7 +8,7 @@ Find good days for shore and small-boat fishing on the Bodega to San Francisco c
 - `.github/workflows/pages.yml`: publishes the site (see below). `.github/workflows/test.yml`: runs `npm test`.
 - `mockups/review.html`: phone frames side by side. `mockups/app.html`: the app; `?data=live|real|mixed|calm&state=loading|offline|old&trip=what,where,from,to` (a fixed trip that is not remembered; for the review page), screens after `#/`.
 - `icons/`: drawn from `src/ui/kraken.js` by `scripts/make-icons.mjs`.
-- `src/`: calculations without page code (`verdict.js` decides Good/Caution/No/Not known yet; `tide.js` adds the measured water level; `waves.js` reads the CDIP beach model and compares it with the NWS; `data.js` loads live or sample data; `evaluate.js` gives one answer per place, activity and day, in one shape, and sorts them). `src/ui/`: `kit.js` shared parts (trip, warnings, labels, frame), `home.js`, `kraken.js` (the moving drawing on the home page), `pick.js` (select), `best.js` (evaluate), `day.js` (day, boat), `tabs.js`, `map.js` (line map from `data/coast.json`), `cal.js`.
+- `src/`: calculations without page code (`verdict.js` decides Good/Caution/No/Not known yet; `tide.js` adds the measured water level; `waves.js` reads the CDIP beach model and compares it with the NWS; `data.js` loads live or sample data; `evaluate.js` gives one answer per place, activity and day, in one shape, and sorts them). `src/ui/`: `kit.js` shared parts (trip, warnings, labels, frame), `home.js`, `kraken.js` (the moving drawing on the home page; its tricks are in `kraken-acts.js`), `pick.js` (select), `best.js` (evaluate), `day.js` (day, boat), `tabs.js`, `map.js` (line map from `data/coast.json`), `cal.js`.
 - `data/`: places, activities and limits, handwritten rules (with the date checked), saved sample forecasts (`scripts/fetch-samples.mjs` refreshes them).
 - `research/`: RESEARCH.md (sources, tests), PLAN.md, ROUND2.md and ROUND3.md (decisions), INBOX.md (open questions; managed by `/go`).
 
@@ -22,7 +22,8 @@ Find good days for shore and small-boat fishing on the Bodega to San Francisco c
 - Node: `C:/code/miniforge/envs/fishing-conditions-dev/node.exe`
 - Manual viewing: `C:/code/miniforge/envs/fishing-conditions-dev/node.exe scripts/serve.mjs`, then http://localhost:8765/
 - Unit tests: `C:/code/miniforge/envs/fishing-conditions-dev/node.exe --test`
-- Browser checks: `C:/code/miniforge/envs/fishing-conditions-dev/node.exe scripts/smoke.mjs <screenshot folder in the scratchpad>` (a few minutes; look at the screenshots too; `ONLY=regex` and `LIVE=0` limit it)
+- Browser checks: `C:/code/miniforge/envs/fishing-conditions-dev/node.exe scripts/smoke.mjs <screenshot folder in the scratchpad>` (a few minutes; look at the screenshots too; `--only=regex` and `--no-live` limit it)
+- Keep approval prompts rare: change files with the edit tools, never with `sed -i`, heredocs or scripts written in the shell. Run one plain command per call, starting with the literal path: no variables, no `cd`, no environment settings in front.
 
 ## Branches and publishing
 - GitHub Pages publishes `main` at the site root and every other branch at `/preview/<branch>/` (slashes in branch names become dashes); `/preview/` lists them with build date and last commit subject. Deleting a branch removes its preview.
@@ -39,5 +40,6 @@ Find good days for shore and small-boat fishing on the Bodega to San Francisco c
 
 ## Working with the user
 - Answers are often dictated: interpret homophones.
+- `feedback.md` is the user's scratch space. Don't open, act on, or ask about new text in it until the user says to process it; leave it out of commits until then.
 - Plain, short UI text; explain specialist terms the first time they appear.
 - Personal files never go in the repo: everything in it is published.
