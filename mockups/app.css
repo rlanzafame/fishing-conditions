@@ -142,3 +142,5 @@ button.sky, .moonbtn { border: 0; background: none; padding: 6px 0; min-height: 
 .avg { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 9 5; opacity: .5; } i.k5 { display: inline-block; width: 22px; height: 0; border-top: 1.5px dashed var(--ink) !important; opacity: .6; vertical-align: middle; margin-right: 6px; }
 @media (min-height: 640px) { .over .pic.row { display: flex; } }
 .skyhead { display: flex; gap: 14px; align-items: center; margin: 12px 0; } .skybig { font-size: 46px; line-height: 1; } .skybig .sk { vertical-align: 0; width: 1em; height: 1em; } .phases { display: flex; justify-content: space-between; gap: 6px; margin: 8px 0; } .phases span { display: grid; justify-items: center; gap: 2px; font-size: 13px; } .phases .sk { width: 30px; height: 30px; } .phases small { color: var(--mute); }
+/* home picture: the 0 ft line, white with a thin edge so it also shows on the white daytime part */
+.zero { stroke: #fff; stroke-width: 1.8; } .zero-edge { stroke: #7d8792; stroke-width: 3.2; } i.k6 { display: inline-block; width: 22px; height: 4px; background: #fff; border: 1px solid #7d8792; vertical-align: middle; margin-right: 6px; }

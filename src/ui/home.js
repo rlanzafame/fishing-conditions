@@ -82,7 +82,7 @@ export async function home(p) {
       <div class="two" style="margin-top:8px"><a class="btn center" href="${link(t.what.boat ? 'boat' : 'day', { place: t.where.id, act: t.what.id, date: best.date })}">Details</a><a class="btn center" href="#/eval-when">Calendar</a></div></section>`;
   }
   // the best day (or the first one) as a picture; it only shows where the screen is tall enough
-  if (data.hilo) over += `<a class="plainlink pic" href="${link('tides', { place: t.where.id, date: look })}">${dayPicture({ date: look, hilo: data.hilo, offset: data.offset, sun: sunTimes(look, t.where.lat, t.where.lon), win, sky: skyData(t.where, look) })}</a><div class="pic row between small mute"><span><i class="k5"></i>year’s average tide</span><button class="moonbtn" ${skyData(t.where, look)}>${moonLine(look)}</button></div>`;
+  if (data.hilo) over += `<a class="plainlink pic" href="${link('tides', { place: t.where.id, date: look })}">${dayPicture({ date: look, hilo: data.hilo, offset: data.offset, sun: sunTimes(look, t.where.lat, t.where.lon), win, sky: skyData(t.where, look) })}</a><div class="pic row between small mute"><span><i class="k6"></i>0 ft tide</span><button class="moonbtn" ${skyData(t.where, look)}>${moonLine(look)}</button></div>`;
   const s = sunTimes(t.from, t.where.lat, t.where.lon);
   const m = frame('Fishing Conditions', `<div class="first"><div class="card over">${over}</div>${wheel(t)}</div>${problems([data])}${answer}
     <section class="card"><h2>Warnings</h2>${warns.length ? warnList(warns) : `<p class="mute">${data.fx.alerts ? `No official warnings for ${esc(t.where.name)} on these days.` : 'Could not be checked.'}</p>`}</section>

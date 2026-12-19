@@ -8,6 +8,10 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Changed
+
+- The tide picture on the home page shows the 0 ft line (solid white) instead of the year's average. The Tides pages keep the average.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added

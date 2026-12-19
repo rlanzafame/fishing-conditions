@@ -5,7 +5,7 @@ Letters: F feedback · I idea · T task · Q question for you. The section an it
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
 Last capture: 2026-12-19T16:08:56Z
-Next number: 55
+Next number: 57
 
 ## Needs you
 
@@ -31,6 +31,7 @@ Next number: 55
 
 ## Parked
 
+- **I56** [tides] Average tidal cycle in tide charts: a typical day's rise and fall at that place, to compare a day with. This was the idea behind F52; the flat average line was a misreading. *(12-19)*
 - **I54** [tides] Moonrise and moonset in the sun and moon pop-up (needs a moon position calculation). *(12-19)*
 - **I38** [general] Per place: parking cost and ease by time of day, carrying distance. *(12-19)*
 - **I39** [general] Ranking rules that users can change, on the preferences page. *(12-19)*
@@ -40,6 +41,7 @@ Next number: 55
 
 ## Done
 
+- **F55** [tides] Home tide picture: a solid white 0 ft line instead of the average; the Tides pages keep the average for now. *(12-19)*
 - **F34** [design] Pop-up with sun and moon times, from every sunrise, sunset and moon. *(12-19)*
 - **F50** [design] Round sun and moon icons, moon-colored moon. *(12-19)*
 - **F51** [design] Home tide picture without the date. *(12-19)*
