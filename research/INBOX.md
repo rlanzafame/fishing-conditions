@@ -5,7 +5,7 @@ Letters: F feedback · I idea · T task · Q question for you. The section an it
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
 Last capture: 2026-12-19T16:08:56Z
-Next number: 57
+Next number: 60
 
 ## Needs you
 
@@ -39,6 +39,9 @@ Next number: 57
 
 ## Done
 
+- **F57** [design] Kraken tricks: poke pole catches a monkeyface eel, bottle gets drunk and smashed, struggling face when pulled far; pole with wire, line and hook. *(12-19)*
+- **F58** [design] Thinner 0 ft line on the home page. *(12-19)*
+- **T59** [general] Fewer approval prompts: rules for editing project files and reading GitHub runs, simpler commands. `feedback.md` is left alone until the user says to process it. *(12-19)*
 - **F35** [design] Kraken instead of "Evaluate": small, tentacles around the three icons, poke pole and bottle. Text "Drag item to kraken to evaluate options." *(12-19)*
 - **F36** [design] Favicon and iPhone home screen icon from the Kraken. *(12-19)*
 - **F55** [tides] Home tide picture: a solid white 0 ft line instead of the average; the Tides pages keep the average for now. *(12-19)*

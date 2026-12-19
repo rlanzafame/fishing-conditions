@@ -2,5 +2,4 @@
   <path class="k-shine" d="M148 131c2-8 8-13 15-15"/>
   <g class="k-eyes"><circle class="k-white" cx="159" cy="145" r="9"/><circle class="k-white" cx="182" cy="146" r="7"/><g class="k-pupils"><circle cx="159" cy="145" r="3.800"/><circle cx="182" cy="146" r="2.800"/></g></g>
   <path class="k-brow" d="M148 133l17 4M192 133l-14 5"/>
-  <path class="k-mouth" d="M158 162q12 6 25 -2"/><path class="k-tooth" d="M164 163.800l2.500 5l3 -4.200z"/>
-  <g class="k-open"><ellipse cx="170" cy="164" rx="12" ry="9"/><path d="M161 158.500l3 5l3 -7zM172 156l3 7l3.500 -5z"/></g></svg>
+  <g class="k-grin"><path class="k-mouth" d="M158 162q12 6 25 -2"/><path class="k-tooth" d="M164 163.800l2.500 5l3 -4.200z"/></g></svg>

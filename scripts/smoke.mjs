@@ -1,13 +1,13 @@
 // Browser checks: opens every mock screen at iPhone size in headless Edge and checks that it loads, has no script
 // errors and does not scroll sideways, then tries the main controls. Needs Node 22+ and Edge or Chrome.
-//   node scripts/smoke.mjs [folder for screenshots]
+//   node scripts/smoke.mjs [folder for screenshots] [--only=regex] [--no-live]
 import { spawn } from 'node:child_process';
 import { mkdtempSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { serve } from './serve.mjs';
 
-const shots = process.argv[2];
+const args = process.argv.slice(2), shots = args.find((a) => !a.startsWith('--')), only = args.find((a) => a.startsWith('--only='))?.slice(7) || process.env.ONLY;
 if (shots) mkdirSync(shots, { recursive: true });
 const exe = [process.env.BROWSER, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p));
 if (!exe) { console.log('No Edge or Chrome found; set BROWSER. Skipped.'); process.exit(0); }
@@ -41,7 +41,7 @@ async function open(name, query, hash, { file = 'app.html', w = 393, h = 759, da
   await shot(name, full); say(!note, name, note);
 }
 
-const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
+const ONLY = only ? new RegExp(only) : null;
 const CRAB = 'trip=crab-shore,ocean-beach,2026-12-19,2026-12-25', S = `data=mixed&${CRAB}`, CLAM = 'data=mixed&trip=horseneck,bodega-inner,2026-12-19,2026-12-25';
 const check = (name, query, hash, opt) => (ONLY && !ONLY.test(name) ? null : open(name, query, hash, opt));
 const PEN = 'const pen=(t,el,x,y)=>el.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerId:1})),mid=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};HTMLElement.prototype.setPointerCapture=()=>{};';
@@ -50,6 +50,10 @@ const PEN = 'const pen=(t,el,x,y)=>el.dispatchEvent(new PointerEvent(t,{clientX:
 await check('home', S, '#/home', { test: 'return ($$(".var").length===3 && /Warnings/.test(text()) && /Seasons/.test(text()) && !!$(".answer")) || "parts missing"' });
 await check('home-drag', S, '#/home', { full: false, test: PEN + 'const v=$(".v-where"),a=mid(v),h=mid($("#hub")); pen("pointerdown",v,...a); pen("pointermove",v,a[0]+20,a[1]); pen("pointermove",v,...h); if(!$("#wheel.hot #hub.hot")) return "center not hot"; pen("pointerup",v,...h); await nap(1500); return location.hash==="#/eval-where" || location.hash' });
 await check('kraken', S, '#/home', { full: false, test: PEN + 'const arm=()=>$("[data-arm=\\"3\\"] path").getAttribute("d"), a0=arm(); await nap(300); if(arm()===a0) return "does not move"; const v=$(".v-where"),a=mid(v),h=mid($("#hub")); pen("pointerdown",v,...a); pen("pointermove",v,a[0]+20,a[1]); pen("pointermove",v,a[0]+(h[0]-a[0])*.6,h[1]+30); await nap(300); for (const x of ["link[rel=apple-touch-icon]","link[rel=manifest]","link[rel=icon]"]) if(!(await fetch($(x).href)).ok) return x; return true' });
+// the Kraken's tricks: [name, what to tap, ms until the picture, what must be there]
+for (const [name, tap, ms, want] of [['eel', 'pole', 3000, '.k-eel'], ['eel-off', 'pole', 5800, '.k-eel'], ['splash', 'pole', 7400, '[data-face=wet] .k-water'], ['chug', 'bottle', 1500, '[data-face=open]'], ['smash', 'bottle', 3000, '.k-shard'], ['burp', 'bottle', 4500, '.k-bubble'], ['refill', 'bottle', 6150, '[clip-path]']])
+  await check(`kraken-${name}`, S, '#/home', { full: false, test: `const svg=$(".kraken"), bad=[]; $("[data-item=${tap}] .k-tap").dispatchEvent(new MouseEvent("click",{bubbles:true})); const end=performance.now()+${ms}; while(performance.now()<end){ await nap(50); if(document.documentElement.scrollWidth>innerWidth) bad.push("wide"); if(/NaN|undefined/.test(svg.innerHTML)) bad.push("NaN"); } return bad.length ? bad[0] : (svg.parentElement.querySelector(".kraken ${want}, .kraken${want.split(' ')[0].startsWith('[data-face') ? want : ':not(*)'}") ? true : "no ${want.replace(/"/g, '')}")` });
+await check('kraken-strain', S, '#/home', { full: false, test: PEN + 'const v=$(".v-when"),a=mid(v); pen("pointerdown",v,...a); pen("pointermove",v,a[0]+20,a[1]); pen("pointermove",v,a[0]+20,a[1]+110); await nap(300); return $(".kraken").dataset.face==="strain" || $(".kraken").dataset.face' });
 await check('home-center', S, '#/home', { full: false, test: '$("#hub").click(); await nap(200); return ($("#dlg").open && $$("#dlg a.card").length===3) || "no choice"' });
 await check('home-storm', 'data=real&trip=crab-shore,ocean-beach,2026-12-19,2026-12-20', '#/home', { test: 'return (!$(".answer .g-good.chip") && $$(".warn-item").length>0) || "storm looks good"' });
 await check('home-boat', 'data=mixed&trip=boat,tomales-bay,2026-12-19,2026-12-25', '#/home', { test: 'return /Bay mouth/.test($(".answer").innerText) || "no mouth warning"' });
@@ -110,7 +114,7 @@ await check('old', `${S}&state=old`, '#/eval-where', { test: 'return (!$(".rank 
 for (const x of ['home', 'eval-where', 'day']) await check(`dark-${x}`, S, `#/${x}`, { dark: true });
 for (const x of ['home', 'what', 'where', 'when', 'eval-what', 'eval-where', 'eval-where?view=grid', 'eval-when', 'eval-when?view=week', 'highlights', 'tides', 'sea', 'rules']) await check(`small-${x.replace(/\W+/g, '-')}`, S, `#/${x}`, { w: 320, h: 568, full: false });
 await check('fast-switching', S, '#/highlights', { full: false, test: 'location.hash="#/eval-where"; await nap(5); location.hash="#/rules"; await nap(2000); return $("h1").textContent==="Rules" || $("h1").textContent' });
-if (process.env.LIVE !== '0') {
+if (process.env.LIVE !== '0' && !args.includes('--no-live')) {
   const miss = 'return !/missing/.test(text()) || text().match(/[^\\n]*could not be loaded[^\\n]*/)[0]';
   await check('live-home', 'data=live', '#/home', { ready: 'window.__ready === true && !document.querySelector(".skeleton")', test: miss });
   const t0 = Date.now(); await check('live-eval-where', 'data=live', '#/eval-where', { wait: 90000, test: miss }); console.log(`     live comparison of all crab places: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
