@@ -32,9 +32,9 @@ const size = (w, h, dark) => Promise.all([send('Emulation.setDeviceMetricsOverri
 const shot = async (name, full) => { if (shots) { const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: !!full, ...(full ? { clip: { x: 0, y: 0, width: 393, height: Math.min(3000, await js('document.documentElement.scrollHeight')), scale: 1 } } : {}) }); writeFileSync(join(shots, `${name}.png`), Buffer.from(r.data, 'base64')); } };
 const say = (ok, name, note = '') => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${note ? `: ${note}` : ''}`); };
 
-async function open(name, query, hash, { w = 393, h = 759, dark = false, ready = 'window.__ready === true', full = true, wait: ms = 25000, test } = {}) {
+async function open(name, query, hash, { file = 'app.html', w = 393, h = 759, dark = false, ready = 'window.__ready === true', full = true, wait: ms = 25000, test } = {}) {
   errors = []; await size(w, h, dark); await send('Page.navigate', { url: 'about:blank' });
-  await send('Page.navigate', { url: `${base}app.html?${query}${hash}` });
+  await send('Page.navigate', { url: `${base}${file}?${query}${hash}` });
   const ok = await until(ready, ms), over = await js('document.documentElement.scrollWidth - innerWidth');
   let note = [!ok && 'not ready', over > 0 && `${over}px too wide`, ...errors].filter(Boolean).join('; ');
   if (ok && test) { const t = await js(`(async()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],nap=ms=>new Promise(r=>setTimeout(r,ms)),text=()=>$('main').innerText;${test}})()`).catch((e) => e.message); if (t !== true) note += ` check: ${t}`; }
@@ -53,6 +53,12 @@ await check('home-center', S, '#/home', { full: false, test: '$("#hub").click();
 await check('home-storm', 'data=real&trip=crab-shore,ocean-beach,2026-12-19,2026-12-20', '#/home', { test: 'return (!$(".answer .g-good.chip") && $$(".warn-item").length>0) || "storm looks good"' });
 await check('home-boat', 'data=mixed&trip=boat,tomales-bay,2026-12-19,2026-12-25', '#/home', { test: 'return /Bay mouth/.test($(".answer").innerText) || "no mouth warning"' });
 await check('home-unfit', 'data=mixed&trip=horseneck,ocean-beach,2026-12-19,2026-12-25', '#/home', { test: 'return /not listed/.test(text()) || "no note"' });
+await check('home-thumb', S, '#/home', { full: false, test: 'const t=$("nav.tabs").getBoundingClientRect().top, b=$("#tip").getBoundingClientRect().bottom, o=$(".over").getBoundingClientRect(), w=$("#wheel").getBoundingClientRect().top; return (b<=t && t-b<24 && o.bottom<=w && scrollY===0) || [b,t,o.bottom,w].join()' });
+await check('home-thumb-small', S, '#/home', { w: 375, h: 600, full: false, test: 'const t=$("nav.tabs").getBoundingClientRect().top, b=$("#tip").getBoundingClientRect().bottom; return (b<=t && t-b<24) || [b,t].join()' });
+await check('front-page', 'data=mixed', '', { file: '../index.html', test: 'localStorage.clear(); return /Baker/.test($(".v-where").innerText) || $(".v-where").innerText' });
+await check('prefs', S, '#/prefs', { test: 'return !!$("#gps") || "no location"' });
+await check('docs', S, '#/docs');
+await check('jump', S, '#/eval-where', { full: false, test: 'const b=$("#jump"); if(b.hidden) return "hidden"; b.click(); await nap(1200); const end=innerHeight+scrollY>document.documentElement.scrollHeight-170; return (end && /Top/.test(b.textContent)) || scrollY+" "+b.textContent' });
 // select
 await check('what', S, '#/what', { test: '$("[data-set=horseneck]").click(); await nap(1500); return ($("h1").textContent==="Fishing Conditions" && /Clams/.test($(".v-what").innerText)) || $(".v-what").innerText' });
 await check('sheet-crab', S, '#/sheet?act=crab-shore', { test: 'return /BEFORE they break/.test(text()) || "no explanation"' });
@@ -86,7 +92,7 @@ await check('boat-limits', `data=calm&${CRAB}`, '#/boat?place=sea-bodega&date=20
 await check('highlights', S, '#/highlights', { test: 'return $$(".hl").length>=6 || $$(".hl").length' });
 await check('highlights-storm', 'data=real&trip=crab-shore,ocean-beach,2026-12-19,2026-12-25', '#/highlights', { test: 'return $$(".warn-item").length>0 || "no warnings"' });
 await check('tides', S, '#/tides', { test: 'return ($$("tr.mine").length===8) || $$("tr.mine").length' });
-await check('lowtide', CLAM, '#/lowtide', { test: 'const n=$$("a.card").length; const s=$("#limit"); s.value=-2; s.oninput(); const few=$$("a.card").length; s.value=0; s.oninput(); return (n>0 && few<n) || n+" then "+few' });
+await check('lowtide', CLAM, '#/lowtide', { test: 'const n=$$("a.card").length; const s=$("#limit"); s.value=-2; s.oninput(); await nap(200); const few=$$("a.card").length; s.value=0; s.oninput(); return (n>0 && few<n) || n+" then "+few' });
 await check('lowtide-cal', CLAM, '#/lowtide?act=horseneck&place=lawsons&view=cal&month=2027-05', { test: 'const n=$$(".cal .likely, .cal .maybe").length; return n>5 || n' });
 await check('sea', S, '#/sea', { test: 'const n=$$(".heat tr").length; $("[data-seg=wind]").click(); return ($$(".heat tr").length===24) || n+" then "+$$(".heat tr").length' });
 await check('rules', S, '#/rules');

@@ -134,15 +134,15 @@ export function evaluate({ place, activity, date, data, boat, limit = activity.t
   return { ...base, grade, stage, label, windows, warnings, goods: count(best, 'good'), oks: count(best, 'ok') };
 }
 
-const ORDER = { good: 0, ok: 0, tide: 1, unknown: 2, poor: 3, none: 4, no: 5 };
+const ORDER = { good: 0, ok: 1, tide: 1.5, unknown: 2, poor: 3, none: 4, no: 5 };
 /**
- * Sort answers, best first: usable ones before unknown, poor, and not allowed or dangerous; then daylight, most good things,
- * most OK things, longer, nearer (miles may be missing), and earlier.
+ * Sort answers, best first: good, OK, tide only, unknown, poor, not allowed or dangerous. Inside each group daylight first,
+ * then nearest (miles may be missing), then most good things, most OK things, longer, and earlier.
  */
 export function compare(a, b) {
   const x = a.windows[0], y = b.windows[0];
-  return ORDER[a.grade] - ORDER[b.grade] || (x && y ? x.dark - y.dark : 0) || b.goods - a.goods || b.oks - a.oks
-    || (x && y ? Math.round((y.end - y.start - (x.end - x.start)) / (30 * MIN)) : 0) || (a.miles ?? 0) - (b.miles ?? 0) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  return ORDER[a.grade] - ORDER[b.grade] || (x && y ? x.dark - y.dark : 0) || (a.miles ?? 0) - (b.miles ?? 0) || b.goods - a.goods || b.oks - a.oks
+    || (x && y ? Math.round((y.end - y.start - (x.end - x.start)) / (30 * MIN)) : 0) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 }
 
 /** Last date each forecast covers for a place: { official, weather, waves } as date strings or null. */

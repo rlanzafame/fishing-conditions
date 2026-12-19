@@ -1,0 +1,30 @@
+name: "Anything else"
+description: "Questions, ideas and problems"
+labels: ["user-general"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for helping. This page is public, so leave out private details."
+  - type: input
+    id: about
+    attributes:
+      label: "What is this about?"
+      placeholder: "Home page"
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: "What should change?"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "How do you know?"
+      description: "A link, or your own experience and the date."
+  - type: input
+    id: page
+    attributes:
+      label: "Page in the app"
+      description: "Filled in by the app. You can leave it as it is."

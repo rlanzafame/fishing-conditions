@@ -72,6 +72,6 @@ export async function lowtide(p) {
   m.querySelector('#act').onchange = (e) => { location.hash = link('lowtide', { act: e.target.value }); };
   m.querySelector('#place').onchange = (e) => { location.hash = link('lowtide', { act: a.id, place: e.target.value }); };
   const s = m.querySelector('#limit');
-  s.oninput = () => { limit = +s.value; m.querySelector('#lim').textContent = ft(limit); draw(); };
+  s.oninput = () => { limit = +s.value; m.querySelector('#lim').textContent = ft(limit); clearTimeout(s.t); s.t = setTimeout(draw, 90); };
   s.onchange = () => store.set('limits', { ...store.get('limits', {}), [a.id]: limit });
 }

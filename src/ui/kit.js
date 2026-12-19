@@ -41,7 +41,7 @@ export const link = (page, p = {}) => `#/${page}${Object.keys(p).length ? `?${ne
 export const trip = {
   get() {
     const t = store.get('trip', null) || {}, f = !store.get('trip', null) && fixedTrip ? fixedTrip.split(',') : [];
-    const what = actOf(t.what || f[0]) || actOf('crab-shore'), where = placeOf(t.where || f[1]) || placeOf('ocean-beach');
+    const what = actOf(t.what || f[0]) || actOf('crab-shore'), where = placeOf(t.where || f[1]) || placeOf('baker');
     let from = t.from || f[2] || S.today, to = t.to || f[3] || addDays(S.today, 6);
     if (from < S.today) from = S.today;
     if (to < from) to = from;
@@ -57,6 +57,8 @@ export const IC = {
   home: svg('<path d="M4 11l8-7 8 7v9h-5.500v-5h-5v5H4z"/>'), star: svg('<path d="M12 4l2.400 5.100 5.600.7-4.100 3.900 1 5.500-4.900-2.700-4.900 2.700 1-5.500L4 9.800l5.600-.7z"/>'),
   tide: svg('<path d="M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0"/>'), sea: svg('<path d="M3 17c2.500 0 2.500-1.500 5-1.500s2.500 1.500 5 1.500 2.500-1.500 5-1.500 1.500.8 3 1.200"/><path d="M4 13c1-5 5-8.500 9.500-8 2.500.3 4 2.200 3.500 4.200-2.200-1.200-4.600-.2-4.600 2.300"/>'),
   rules: svg('<path d="M6 3.500h9l3.500 3.500v13.500H6zM9 10h6M9 13.500h6M9 17h4"/>'), pin: svg('<path d="M12 21c4.500-5.500 6.500-8.700 6.500-11.500a6.500 6.500 0 0 0-13 0C5.500 12.300 7.500 15.500 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>'),
+  gear: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'),
+  help: svg('<circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.600c.2-1.300 1.200-2 2.400-2 1.300 0 2.400.8 2.400 2.100 0 1.900-2.500 1.900-2.500 3.700M12 16.300v.1"/>'),
   cal: svg('<path d="M4 6h16v14H4zM4 10.500h16M8 3.500V8M16 3.500V8"/>'),
 };
 export const ICON = { horseneck: '🐚', mussels: '🦪', 'crab-shore': '🦀', boat: SKIFF };
@@ -114,19 +116,21 @@ export function dialog(title, html) {
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-warn]'); if (!b) return; e.preventDefault(); e.stopPropagation(); dialog('Warnings', warnList(kept.get(b.dataset.warn) || [], true)); }, true);
 
 // ---- suggestions ----
-/** type: what, where, when, warning or general */
-export const suggest = (type, item, text = 'Suggest a change') => `<a class="small" target="_blank" rel="noopener" href="https://github.com/rlanzafame/fishing-conditions/issues/new?${new URLSearchParams({ labels: `user-${type}`, title: `[${type}] ${item}: `, body: `About: ${item}\n\nWhat should change?\n\n\nHow do you know (link or own experience)?\n` })}">${esc(text)}</a>`;
+/** type: what, where, when, warning or general. Opens the issue form in .github/ISSUE_TEMPLATE, filled in with the page and item. */
+export const suggest = (type, item, text = 'Suggest a change') => `<a class="small" target="_blank" rel="noopener" href="https://github.com/rlanzafame/fishing-conditions/issues/new?${new URLSearchParams({ template: `${type}.yml`, title: `[${type}] ${item}: `, about: item, page: location.hash.replace(/^#\/?/, '') || 'home' })}">${esc(text)}</a>`;
 
 export const dayLink = (r) => link(r.activity.boat ? 'boat' : 'day', { place: r.place.id, act: r.activity.id, date: r.date });
 
 // ---- distance ----
 export const you = () => store.get('you', null);
+/** Places are sorted from here until you set your location. */
+const GOLDEN_GATE = { lat: 37.8199, lon: -122.4783 };
 export const milesTo = (p) => (you() ? miles(you(), p) : null);
 export const milesText = (p) => { const m = milesTo(p); return m == null ? '' : `${m < 10 ? m.toFixed(1) : Math.round(m)} mi`; };
 export const directions = (p) => `<a target="_blank" rel="noopener" href="${/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? `https://maps.apple.com/?daddr=${p.lat},${p.lon}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`}">Directions</a>`;
 
 // ---- evaluation ----
-export const evalDay = (place, activity, date, data) => Object.assign(evaluate({ place, activity, date, data, boat: boat(), limit: limitOf(activity), rules: S.D.rules.rules, now: S.D.now }), { miles: milesTo(place) });
+export const evalDay = (place, activity, date, data) => Object.assign(evaluate({ place, activity, date, data, boat: boat(), limit: limitOf(activity), rules: S.D.rules.rules, now: S.D.now }), { miles: miles(you() || GOLDEN_GATE, place) });
 export { alertUrl };
 
 /** Load places a few at a time, calling `each` as they arrive, so long lists fill in instead of blocking. */
@@ -138,8 +142,9 @@ export async function loadPlaces(list, each = () => {}) {
 
 // ---- page frame ----
 const TABS = [['home', 'home', IC.home, 'Home'], ['highlights', 'highlights', IC.star, 'Highlights'], ['tides', 'tides', IC.tide, 'Tides'], ['sea', 'sea', IC.sea, 'Sea'], ['rules', 'rules', IC.rules, 'Rules']];
-export function frame(title, body, { tab = '', back = false, sub = '' } = {}) {
-  app.innerHTML = `<header class="top">${S.D.sample ? `<p class="sample" style="margin:0">Sample: ${esc(SAMPLES[S.D.mode])}</p>` : ''}<div>${back ? '<button class="back" aria-label="Back">‹</button>' : ''}<h1>${esc(title)}${sub ? `<small>${sub}</small>` : ''}</h1></div></header>
+export function frame(title, body, { tab = '', back = false, sub = '', actions = '' } = {}) {
+  app.classList.toggle('sampled', S.D.sample);
+  app.innerHTML = `<header class="top">${S.D.sample ? `<p class="sample" style="margin:0">Sample: ${esc(SAMPLES[S.D.mode])}</p>` : ''}<div>${back ? '<button class="back" aria-label="Back">‹</button>' : ''}<h1>${esc(title)}${sub ? `<small>${sub}</small>` : ''}</h1>${actions}</div></header>
     <main>${body}</main>
     <nav class="tabs">${TABS.map(([k, r, i, t]) => `<a href="#/${r}" ${tab === k ? 'aria-current="page"' : ''}>${i}${t}</a>`).join('')}</nav>`;
   const b = app.querySelector('.back');

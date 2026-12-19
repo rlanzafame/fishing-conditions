@@ -4,15 +4,11 @@ Every point from our chats, numbered, so nothing is lost. Managed by `/go` (see 
 Letters: F feedback · I idea · T task · Q question for you. The section an item is in is its status.
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
-Last capture: 2026-12-19T06:48:02Z
-Next number: 31
+Last capture: 2026-12-19T15:15:41Z
+Next number: 46
 
 ## Needs you
 
-- **T25** [general] Create the GitHub labels `user-what`, `user-where`, `user-when`, `user-warning`, `user-general` at https://github.com/rlanzafame/fishing-conditions/labels. Claude's token may not (403). *(12-19)*
-- **Q26** [design] Does the order of crab places look right to you? *(12-19)*
-- **Q27** [general] Which of the 18 crab places do you know? Claude checked them on paper only: access, fees, rocks, protected areas. *(12-19)*
-- **Q28** [tides] Is a crab trip "daylight" when only one of the three hours is light? *(12-19)*
 - **Q3** [tides] Mussel tide limit? Placeholder +0.5 ft. *(12-18)*
 - **Q4** [tides] Which mussel places? Muir Beach is only an example. *(12-18)*
 - **Q5** [tides] Do your limits (0.0 ft for clams) come from tide tables or from real water levels? The app now compares them with the likely real level. *(12-18)*
@@ -22,7 +18,13 @@ Next number: 31
 
 ## Claude can do
 
-- **T29** [general] Issue forms that set the labels by themselves; works only after a merge to main. *(12-19)*
+- **F31** [design] Best Where: switch between the high tides of a day; same control wherever a "best" has alternatives. *(12-19)*
+- **F32** [design] Best Where, open item: sunrise, sunset and moon phase as icons. *(12-19)*
+- **F33** [tides] Tapping the tide in an open item goes to Tides, with a clear button back. *(12-19)*
+- **F34** [design] Small pop-up with sun and moon times wherever they are tapped. *(12-19)*
+- **F35** [design] Kraken instead of "Evaluate": small, tentacles around the three icons, poke pole and bottle. Text "Drag item to kraken to evaluate options." *(12-19)*
+- **F36** [design] Favicon and iPhone home screen icon from the Kraken. *(12-19)*
+- **F37** [general] Preferences: sliders for limits, ignore switches, profiles, reset, share through a filled-in issue, wizard last. Ignored things: official warnings stay visible but do not count. *(12-19)*
 - **T30** [general] Speed up the first live load (20 s for 18 places), for example with saved data from a scheduled job. *(12-19)*
 - **T9** [rules] Confirm the mussel and gaper clam bag limits in the official text. *(12-18)*
 - **T14** [surf] Save the beach model's forecasts for a few weeks and check how good they are 3 to 7 days ahead. *(12-18)*
@@ -31,12 +33,25 @@ Next number: 31
 
 ## Parked
 
+- **I38** [general] Per place: parking cost and ease by time of day, carrying distance. *(12-19)*
+- **I39** [general] Ranking rules that users can change, on the preferences page. *(12-19)*
 - **T11** [general] Scheduled job for buoys and health notices (not readable from a browser). *(12-18)*
 - **I15** [surf] Rip current and wave run-up forecasts from the NWS near-shore model; needs a scheduled job. *(12-18)*
 - **I12** [general] Suggest the best activity; how each beach faces the surf. *(12-18)*
 
 ## Done
 
+- **T29** [general] Issue forms that set the labels by themselves; works only after a merge to main. *(12-19)*
+- **T25** [general] The five `user-` labels. *(12-19)*
+- **Q26** [design] Ranking: good, OK, poor; inside each, nearest first from you or the Golden Gate. *(12-19)*
+- **Q27** [general] Crab places are fine for now; corrections come through issues. *(12-19)*
+- **Q28** [tides] One light hour is enough to count as daylight. *(12-19)*
+- **F40** [design] Best Where: day in front of the time, lines between week and day, button to the end of the list. *(12-19)*
+- **F41** [design] Baker Beach as default. *(12-19)*
+- **F42** [design] Home circle within reach of the thumb; key information, preferences and help above it. *(12-19)*
+- **F43** [tides] Tide charts easier to slide with a thumb. *(12-19)*
+- **T44** [general] Live site: the app is the front page. *(12-19)*
+- **F45** [general] feedback.md is cleared once it is processed. *(12-19)*
 - **F17** [general] Round 2 from feedback.md: home page with What, Where, When (select and evaluate), five tabs, shared warnings. See ROUND2.md. *(12-18)*
 - **F18** [surf] Crab from shore: compare all places by date. Waves under 3 ft good, 3–5 OK, over 5 no. *(12-18)*
 - **F19** [surf] Those wave limits are heights before breaking; explain this in the details and the documentation. *(12-18)*

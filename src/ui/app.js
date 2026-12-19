@@ -12,6 +12,7 @@ import { evalWhat, evalWhere, evalWhen } from './best.js';
 import { day, boatPage } from './day.js';
 import { highlights, tides, sea, rules } from './tabs.js';
 import { lowtide } from './lowtide.js';
+import { prefs, docs } from './pages.js';
 import { addPlace } from './addplace.js';
 
 function add() {
@@ -19,7 +20,7 @@ function add() {
   addPlace(m, { D: S.D, esc, ICON, save(p) { store.set('places', [...store.get('places', []), p]); location.hash = link('where', { place: p.id, view: 'list', all: 1 }); } });
 }
 
-const PAGES = { home, what, where, when, sheet, 'eval-what': evalWhat, 'eval-where': evalWhere, 'eval-when': evalWhen, day, boat: boatPage, highlights, tides, lowtide, sea, rules, add };
+const PAGES = { home, what, where, when, sheet, 'eval-what': evalWhat, 'eval-where': evalWhere, 'eval-when': evalWhen, day, boat: boatPage, highlights, tides, lowtide, sea, rules, add, prefs, docs };
 let last = '';
 async function route() {
   const me = ++S.turn, [name, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
@@ -34,7 +35,7 @@ async function route() {
 if (self !== top) document.documentElement.style.scrollbarWidth = 'none'; // in the review frames, look like a phone
 
 try {
-  S.D = await openData({ mode: SAMPLES[q.get('data')] ? q.get('data') : 'live', state: q.get('state') || '' });
+  S.D = await openData({ mode: SAMPLES[q.get('data')] ? q.get('data') : 'live', state: q.get('state') || '', base: new URL('../../data/', import.meta.url).href });
   S.today = localDateString(S.D.now, TZ);
   addEventListener('hashchange', route);
   await route();

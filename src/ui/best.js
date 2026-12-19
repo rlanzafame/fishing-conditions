@@ -12,11 +12,11 @@ export const usable = (r) => ['good', 'ok', 'tide'].includes(r.grade);
 /** One answer in full, for dialogs and opened rows. `pick` = html of the button that selects it. */
 export function detail(r, data, pick = '') {
   const w = r.windows[0];
-  return `<div class="row between">${gchip(r)}${stageTag(r)}</div>${w ? `<p class="num"><b>${span(w.start, w.end)}</b>${r.activity.windows ? `, high tide ${clock(w.at)}` : ''}${w.dark ? ' 🌙 in the dark' : ''}</p>${factorList(w, r.place)}` : ''}
+  return `<div class="row between">${gchip(r)}${stageTag(r)}</div>${w ? `<p class="num"><b>${dShort(r.date)}</b> ${span(w.start, w.end)}${r.activity.windows ? `, high tide ${clock(w.at)}` : ''}${w.dark ? ' 🌙 in the dark' : ''}</p>${factorList(w, r.place)}` : ''}
     <p class="small mute">${esc(stageText(r, data))}</p>${warnList(r.warnings)}<div class="two"><a class="btn center" href="${dayLink(r)}" data-close>Full day</a>${pick}</div>`;
 }
 const KEY = '<p class="small mute key"><span class="mark g-good">✓</span> good <span class="mark g-ok">~</span> OK <span class="mark g-poor">–</span> poor <span class="mark g-no">✕</span> danger or not allowed <span class="mark g-tide">≋</span> only the tide is known <span class="mark g-none">·</span> no tide. A dashed ring is an early forecast.</p>';
-const HOW = '<details class="small"><summary>How they are sorted</summary><p>Not allowed and dangerous last. Then daylight before dark, most good things (tide, waves, wind), most OK things, more hours, and nearer to you. There is no score.</p></details>';
+const HOW = '<details class="small"><summary>How they are sorted</summary><p>Good days first, then OK, then days where only the tide is known. Poor, dangerous and not allowed come last. Inside each group daylight comes before dark, then the nearest place: from you, or from the Golden Gate until you set your location.</p></details>';
 
 // ---- Where ----
 
@@ -24,15 +24,20 @@ export async function evalWhere(p) {
   const t = trip.get(), dates = t.dates.slice(0, 31), list = places().filter((x) => x.activities.includes(t.what.id));
   let view = p.get('view') || 'list', day = dates.includes(p.get('day')) ? p.get('day') : '', open = new Set(), on = null, map = null, got = new Map();
   const rows = new Map(); // place id -> answers for every date
-  const m = frame('Best Where', `${fixedBar('where')}${seg('View', [['list', 'Ranked'], ['grid', 'By day'], ['map', 'Map']], view)}<div id="days"></div><div id="prob"></div><p class="small mute" id="prog" role="status">Getting forecasts…</p><div id="out">${'<div class="skeleton"></div>'.repeat(3)}</div><div id="foot"></div>`, { back: true, tab: 'home' });
+  const m = frame('Best Where', `${fixedBar('where')}${seg('View', [['list', 'Ranked'], ['grid', 'By day'], ['map', 'Map']], view)}<div id="days"></div><div id="prob"></div><p class="small mute" id="prog" role="status">Getting forecasts…</p><div id="out">${'<div class="skeleton"></div>'.repeat(3)}</div><div id="foot"></div><button class="btn jump" id="jump" hidden></button>`, { back: true, tab: 'home' });
   const $ = (s) => m.querySelector(s), out = $('#out');
+  // a button that always shows the way to the other end of the list
+  const atEnd = () => innerHeight + scrollY > document.documentElement.scrollHeight - 160;
+  const jump = () => { const b = $('#jump'); if (!b || !m.isConnected) { removeEventListener('scroll', jump); return; } b.hidden = view !== 'list' || document.documentElement.scrollHeight < innerHeight * 1.5; const t2 = atEnd() ? '↑ Top' : '↓ End of list'; if (b.textContent !== t2) b.textContent = t2; };
+  $('#jump').onclick = () => scrollTo({ top: atEnd() ? 0 : document.documentElement.scrollHeight, behavior: 'smooth' });
+  addEventListener('scroll', jump, { passive: true });
   const bestOf = (id) => { const l = rows.get(id); return day ? l.find((r) => r.date === day) : [...l].sort(compare)[0]; };
   const row = (r, n) => {
     const l = rows.get(r.place.id), w = r.windows[0], good = l.filter(usable).length;
     return `<details class="card rank" data-id="${esc(r.place.id)}" ${open.has(r.place.id) ? 'open' : ''}><summary><span class="no">${n || ''}</span><span class="grow"><span class="row between"><h3>${esc(r.place.name)}</h3>${gchip(r)}</span>
       <span class="small num">${usable(r) || day || dates.length === 1 ? `<b>${dayName(r.date)}</b>${w ? `, ${span(w.start, w.end)}` : ''}` : r.warnings.some((x) => x.type === 'closure') ? esc(r.warnings.find((x) => x.type === 'closure').text) : `No good day${dates.length > 1 ? `. Least bad: ${dayName(r.date)}` : ''}`}</span>${w ? factorChips(w) : ''}
       <span class="row between small mute"><span>${esc(r.place.county || 'Your place')}${milesText(r.place) ? `, ${milesText(r.place)}` : ''}${dates.length > 1 && !day ? ` · ${good} of ${dates.length} days` : ''}</span>${warnBadges(r.warnings)}</span></span></summary>
-      <div class="inside">${dates.length > 1 ? `<div class="dots wrap">${l.map((x) => `<button data-cell="${esc(x.place.id)}|${x.date}" aria-label="${dShort(x.date)}: ${esc(x.label)}">${dDow(x.date)} ${dNum(x.date)}${gmark(x)}</button>`).join('')}</div>` : ''}${detail(r, got.get(r.place.id), pickBtn(r))}</div></details>`;
+      <div class="inside">${dates.length > 1 ? `<div class="dots wrap">${l.map((x) => `<button data-cell="${esc(x.place.id)}|${x.date}" aria-label="${dShort(x.date)}: ${esc(x.label)}">${dDow(x.date)} ${dNum(x.date)}${gmark(x)}</button>`).join('')}</div><p class="small mute sect">${day ? 'This day' : usable(r) ? 'Best day' : 'Least bad day'}</p>` : ''}${detail(r, got.get(r.place.id), pickBtn(r))}</div></details>`;
   };
   const pickBtn = (r) => `<button class="btn main" data-sel="${esc(r.place.id)}|${r.date}">Select</button>`;
   const ranked = () => [...rows.keys()].map(bestOf).sort(compare);
@@ -62,7 +67,7 @@ export async function evalWhere(p) {
       if (map) map.redraw({ items });
       else { map = { redraw() {} }; map = await lineMap($('#map2'), { items, you: you(), onPick: (near) => { const i = near.findIndex((x) => x.id === on); on = near[(i + 1) % near.length].id; open = new Set([on]); draw(); } }); map.redraw({ items: ranked().map((r) => ({ lat: r.place.lat, lon: r.place.lon, name: r.place.name, id: r.place.id, cls: `g-${r.grade}`, on: r.place.id === on })) }); }
     }
-    wire(out);
+    wire(out); jump();
   };
   wireSeg(m, (v) => { view = v; draw(); });
   let timer = 0;
@@ -75,7 +80,7 @@ export async function evalWhere(p) {
   });
   clearTimeout(timer);
   if (p.turn !== S.turn) return;
-  $('#prog').textContent = `${list.length} places, ${rangeText(t.from, t.to)}.${t.dates.length > 31 ? ' Only the first 31 days are compared.' : ''}${milesText(list[0] || {}) ? '' : ' Set your location on the home page to see distances.'}`;
+  $('#prog').textContent = `${list.length} places, ${rangeText(t.from, t.to)}.${t.dates.length > 31 ? ' Only the first 31 days are compared.' : ''}${milesText(list[0] || {}) ? '' : ' Nearest to the Golden Gate first; set your location on the home page to change that.'}`;
   $('#prob').innerHTML = problems([...got.values()]); wireRetry(m);
   $('#foot').innerHTML = `${list.length ? reachBar(got.get(list[0].id), list[0]) : ''}${KEY}`;
   if (list.length) await draw(); else out.innerHTML = '<p class="card">No place is set up for this yet. <a href="#/add">Add a place</a></p>';

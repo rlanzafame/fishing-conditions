@@ -52,6 +52,22 @@ export function tideChart({ date, hilo, offset, sun, limit, win, now }) {
     <p class="read" aria-live="polite">Touch the chart to read a time.</p></div>`;
 }
 
+/**
+ * Slide a finger over a chart. The whole chart block listens, not only the drawing, and once the finger moves sideways the
+ * page stays still, so a thumb that drifts up or down does not lose the line.
+ */
+function slide(el, move) {
+  let at = null, lock = false;
+  el.addEventListener('pointerdown', (e) => { if (e.target.setPointerCapture) try { el.setPointerCapture(e.pointerId); } catch { /* not a real pointer */ } move(e); });
+  el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons || e.pointerType === '') move(e); });
+  el.addEventListener('touchstart', (e) => { at = [e.touches[0].clientX, e.touches[0].clientY]; lock = false; }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    const dx = Math.abs(e.touches[0].clientX - at[0]), dy = Math.abs(e.touches[0].clientY - at[1]);
+    if (!lock && dx > 4 && dx >= dy) lock = true;
+    if (lock && e.cancelable) e.preventDefault();
+  }, { passive: false });
+}
+
 /** Touch or mouse readout for a chart made by tideChart. */
 export function wireChart(root, { hilo, offset }) {
   const el = root.querySelector('.chart');
@@ -66,8 +82,7 @@ export function wireChart(root, { hilo, offset }) {
     line.setAttribute('x1', X); line.setAttribute('x2', X); line.setAttribute('visibility', 'visible');
     out.textContent = `${clock(t)}: ${offset ? `about ${(v + offset.at(t)).toFixed(1)} ft (tide table ${v.toFixed(1)})` : `${v.toFixed(1)} ft by the tide table`}`;
   };
-  svg.addEventListener('pointerdown', move);
-  svg.addEventListener('pointermove', move);
+  slide(el, move);
 }
 
 /**
@@ -99,8 +114,7 @@ export function wireWaves(root, { near, sea, names }) {
     line.setAttribute('x1', X); line.setAttribute('x2', X); line.setAttribute('visibility', 'visible');
     out.textContent = `${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: TZ }).format(t)} ${clock(t)}: ${names[0]} ${pick(near, t)}, ${names[1]} ${pick(sea, t)}`;
   };
-  svg.addEventListener('pointerdown', move);
-  svg.addEventListener('pointermove', move);
+  slide(el, move);
 }
 
 export { clock };
