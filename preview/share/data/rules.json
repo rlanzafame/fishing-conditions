@@ -1,0 +1,167 @@
+{
+  "_about": "Rules and health statuses, written by hand from official pages. area = where the rule applies (a key of areas); without it, all of California. from/to are dates the line applies (to is the last day). topic: crab, clams, mussels, shellfish (health warnings), place (protected areas near a place). level: ok, note, closed; 'closed' closes the season there. covers = the stretch of coast, by latitude, that these rules were checked for. Rules of one place (posted hours, not allowed) are in places.json.",
+  "checked": "2026-12-19",
+  "staleDays": 7,
+  "covers": [37.183, 38.769],
+  "coversText": "from the Sonoma/Mendocino county line to Pigeon Point",
+  "areas": {
+    "south": { "name": "South of the Sonoma/Mendocino county line", "lat": [32, 38.769] },
+    "zones1to5": { "name": "Fishing Zones 1 to 5", "text": "Oregon border to Point Conception", "lat": [34.45, 42.01] },
+    "zone3": { "name": "Fishing Zone 3", "text": "Sonoma/Mendocino county line to Pigeon Point", "lat": [37.183, 38.769] },
+    "bay": { "name": "San Francisco and San Pablo bays", "text": "everything east of the Golden Gate Bridge", "bay": true },
+    "sonoma": { "name": "Sonoma County", "county": "Sonoma" },
+    "marin": { "name": "Marin County", "county": "Marin" },
+    "sf": { "name": "San Francisco", "county": "San Francisco" },
+    "sanmateo": { "name": "San Mateo County", "county": "San Mateo" },
+    "humboldt": { "name": "Humboldt Bay", "away": true, "lat": [40.6, 40.9], "lon": [-124.3, -124.05] },
+    "elkhorn": { "name": "Elkhorn Slough", "away": true, "lat": [36.79, 36.9], "lon": [-121.8, -121.7] },
+    "near-bodega-head": { "name": "Near Bodega Head", "places": ["salmon-creek", "bodega-inner", "doran", "sea-bodega"] },
+    "near-san-antonio": { "name": "Near Dillon Beach", "places": ["dillon-beach", "lawsons"] },
+    "near-point-reyes": { "name": "Near Drakes Bay", "places": ["point-reyes-north", "drakes", "limantour"] },
+    "near-duxbury": { "name": "Near Stinson Beach", "places": ["stinson"] },
+    "near-montara": { "name": "Near Montara and Pillar Point", "places": ["montara", "pillar-point-pier"] }
+  },
+  "rules": [
+    {
+      "topic": "crab", "area": "south", "to": "2027-06-30", "level": "ok",
+      "text": "Dungeness crab is open from November 7, 2026 to June 30, 2027. North of that line it stays open to July 30.",
+      "url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Fishing-Map/san-francisco", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "area": "south", "from": "2027-07-01", "to": "2027-11-05", "level": "closed",
+      "text": "Dungeness crab season closed (July 1 to early November).",
+      "url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Fishing-Map/san-francisco", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "area": "zones1to5", "to": "2027-01-01", "level": "note",
+      "text": "No crab traps until January 2, 2027, 08:01, to protect whales. Snares and hoop nets are allowed.",
+      "url": "https://wildlife.ca.gov/Conservation/Marine/Whale-Safe-Fisheries", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "area": "zones1to5", "from": "2027-01-02", "to": "2027-06-30", "level": "ok",
+      "text": "Crab traps allowed from January 2, 2027, 08:01.",
+      "url": "https://wildlife.ca.gov/Conservation/Marine/Whale-Safe-Fisheries", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "area": "zone3", "to": "2027-06-30", "level": "note",
+      "text": "Trap rules are set zone by zone. The next review is expected in mid-January 2027 and can close this zone to traps again.",
+      "url": "https://wildlife.ca.gov/Conservation/Marine/Whale-Safe-Fisheries", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "area": "bay", "level": "closed", "name": "Not allowed here",
+      "text": "Dungeness crab may never be taken in the bays, or kept if caught there.",
+      "url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Fishing-Map/san-francisco", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "level": "ok",
+      "text": "Limit 10 Dungeness crab per day, at least 5¾ inches wide.",
+      "url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Sport-Fishing/Invertebrate-Fishing-Regs", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "level": "ok",
+      "text": "Rock crab: open all year, limit 35, at least 4 inches wide. The trap rules cover them too.",
+      "url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Sport-Fishing/Invertebrate-Fishing-Regs", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "level": "ok",
+      "text": "Gear: a snare may have up to 6 loops. Check hoop nets at least every 2 hours. On a public pier, use at most 2 lines, nets or traps per person.",
+      "url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Sport-Fishing/Invertebrate-Fishing-Regs", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "from": "2027-01-02", "to": "2027-06-30", "level": "ok",
+      "text": "Traps need a Recreational Crab Trap Validation and a buoy with your GO ID number. At most 10 per person.",
+      "url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Sport-Fishing/Invertebrate-Fishing-Regs", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "level": "ok",
+      "text": "A fishing license is needed, except on a public pier.",
+      "url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Sport-Fishing/Invertebrate-Fishing-Regs", "source": "CDFW"
+    },
+    {
+      "topic": "crab", "level": "note",
+      "text": "Health advice: do not eat the guts (“crab butter”), where natural poisons collect.",
+      "url": "https://www.cdph.ca.gov/Programs/OPA/Pages/Shellfish-Advisories.aspx", "source": "CDPH"
+    },
+    {
+      "topic": "clams", "level": "ok",
+      "text": "Dig only from half an hour before sunrise to half an hour after sunset, with hand tools. No digging tools on the beach at night.",
+      "url": "https://wildlife.ca.gov/Fishing/Ocean/Regulations/Sport-Fishing/Invertebrate-Fishing-Regs", "source": "CDFW"
+    },
+    {
+      "topic": "clams", "level": "ok",
+      "text": "Limit 10 horseneck (gaper) clams per day. Keep every one you dig until you have 10, whatever its size. Each person needs their own container.",
+      "url": "https://www.law.cornell.edu/regulations/california/14-CCR-29.25", "source": "State regulations, section 29.25"
+    },
+    {
+      "topic": "clams", "area": "humboldt", "level": "note",
+      "text": "Other limits: 50 gaper and Washington clams together, at most 25 of them gapers.",
+      "url": "https://www.law.cornell.edu/regulations/california/14-CCR-29.25", "source": "State regulations, section 29.25"
+    },
+    {
+      "topic": "clams", "area": "elkhorn", "level": "note",
+      "text": "Other limit: 12 gaper and Washington clams together.",
+      "url": "https://www.law.cornell.edu/regulations/california/14-CCR-29.25", "source": "State regulations, section 29.25"
+    },
+    {
+      "topic": "mussels", "to": "2027-04-30", "level": "ok",
+      "text": "Outside the yearly mussel quarantine, which runs from May 1 to October 31 on the whole ocean coast and can be extended.",
+      "url": "https://www.cdph.ca.gov/Programs/OPA/Pages/Shellfish-Advisories.aspx", "source": "CDPH"
+    },
+    {
+      "topic": "mussels", "from": "2027-05-01", "to": "2027-10-31", "level": "closed",
+      "text": "Yearly mussel quarantine: do not eat sport-harvested mussels.",
+      "url": "https://www.cdph.ca.gov/Programs/OPA/Pages/Shellfish-Advisories.aspx", "source": "CDPH"
+    },
+    {
+      "topic": "mussels", "level": "ok",
+      "text": "Limit 10 pounds per day, in the shell: California sea mussels and bay mussels together. Take them by hand.",
+      "url": "https://www.law.cornell.edu/regulations/california/14-CCR-29.55", "source": "State regulations, section 29.55"
+    },
+    {
+      "topic": "shellfish", "level": "note",
+      "text": "Shellfish poison warnings are given county by county and can start any day. Call (800) 553-4133 before you go.",
+      "url": "https://www.cdph.ca.gov/Programs/OPA/Pages/Shellfish-Advisories.aspx", "source": "CDPH"
+    },
+    {
+      "topic": "shellfish", "area": "sonoma", "level": "ok", "text": "No warning found. The last one ended June 11, 2026.",
+      "url": "https://www.cdph.ca.gov/Programs/OPA/Pages/Shellfish-Advisories.aspx", "source": "CDPH"
+    },
+    {
+      "topic": "shellfish", "area": "marin", "level": "ok", "text": "No warning found. The last one ended May 21, 2026.",
+      "url": "https://www.cdph.ca.gov/Programs/OPA/Pages/Shellfish-Advisories.aspx", "source": "CDPH"
+    },
+    {
+      "topic": "shellfish", "area": "sf", "level": "ok", "text": "No warning found.",
+      "url": "https://www.cdph.ca.gov/Programs/OPA/Pages/Shellfish-Advisories.aspx", "source": "CDPH"
+    },
+    {
+      "topic": "shellfish", "area": "sanmateo", "level": "ok", "text": "No warning found. The last one ended May 26, 2026.",
+      "url": "https://www.cdph.ca.gov/Programs/OPA/Pages/Shellfish-Advisories.aspx", "source": "CDPH"
+    },
+    {
+      "topic": "place", "area": "near-bodega-head", "level": "note",
+      "text": "Bodega Head State Marine Reserve: nothing may be taken. In the conservation area south of it, Dungeness crab only with traps, not with snares or hoop nets.",
+      "url": "https://www.law.cornell.edu/regulations/california/14-CCR-632", "source": "State regulations, section 632"
+    },
+    {
+      "topic": "place", "area": "near-san-antonio", "level": "note",
+      "text": "Estero de San Antonio, north of Dillon Beach, is a protected area with its own rules.",
+      "url": "https://www.law.cornell.edu/regulations/california/14-CCR-632", "source": "State regulations, section 632"
+    },
+    {
+      "topic": "place", "area": "near-point-reyes", "level": "note",
+      "text": "Point Reyes and Estero de Limantour State Marine Reserves: nothing may be taken. In the Point Reyes conservation area offshore, Dungeness crab only with traps.",
+      "url": "https://www.law.cornell.edu/regulations/california/14-CCR-632", "source": "State regulations, section 632"
+    },
+    {
+      "topic": "place", "area": "near-duxbury", "level": "note",
+      "text": "Duxbury Reef, near Bolinas, is a conservation area: no crab, clams or mussels.",
+      "url": "https://www.law.cornell.edu/regulations/california/14-CCR-632", "source": "State regulations, section 632"
+    },
+    {
+      "topic": "place", "area": "near-montara", "level": "note",
+      "text": "Montara State Marine Reserve: nothing may be taken. In the Pillar Point conservation area, west of the harbor, Dungeness crab only with traps.",
+      "url": "https://www.law.cornell.edu/regulations/california/14-CCR-632", "source": "State regulations, section 632"
+    }
+  ]
+}
