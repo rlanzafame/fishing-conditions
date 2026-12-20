@@ -5,7 +5,7 @@ Letters: F feedback · I idea · T task · Q question for you. The section an it
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
 Last capture: 2026-12-20T14:57:30Z
-Next number: 81
+Next number: 82
 
 ## Needs you
 
@@ -22,8 +22,6 @@ Next number: 81
 - **T68** [rules] Check the crab trap rule again after the mid-January 2027 review (Fishing Zone 3). *(12-19)*
 
 ## Doing
-
-- **F80** [design] Share button on the Help page: the phone's own share menu, or copy the link. On branch `share`, to be released. *(12-20)*
 
 ## Parked
 
@@ -43,6 +41,8 @@ Next number: 81
 
 ## Done
 
+- **F81** [general] Help page starts with what the app is for, an example and how to give feedback. Released as 1.6.0. *(12-20)*
+- **F80** [design] Share button on the Help page: the phone's own share menu, or copy the link. Released as 1.6.0. *(12-20)*
 - **F72** [rules] Rules page: an arrow per species in the season overview goes to its rules; species start closed; "Checked by Claude". *(12-19)*
 - **F73** [design] "Details" instead of "Full day" in Best When, Best What and Best Where. *(12-19)*
 - **Q74** [general] Patch releases need no check with the user first. *(12-19)*

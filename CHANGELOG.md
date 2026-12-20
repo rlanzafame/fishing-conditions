@@ -8,9 +8,12 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-20
+
 ### Added
 
 - A share button on the Help page. On a phone it opens the phone's own share menu; on a computer it copies the link to the app.
+- The Help page starts with what the app is for, an example, and how to give feedback.
 
 ## [1.5.1] - 2026-12-19
 
@@ -122,7 +125,8 @@ First public release, with live data.
 - Seasons and health rules are checked by hand. The app warns when the last check is more than 7 days old.
 - For planning only, not for navigation or safety decisions.
 
-[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/rlanzafame/fishing-conditions/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.3.0...v1.4.0
