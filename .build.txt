@@ -1,2 +1,2 @@
 2026-12-20
-Version 1.6.0: Help explains what the app is for, and a button to share the app
+Version 1.6.1: clearer Help page, and the Kraken in the icon holds its poke pole and bottle

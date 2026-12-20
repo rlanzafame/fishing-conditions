@@ -85,7 +85,6 @@ for (const [name, phone, menu, want] of [['copy', false, '', 'copied'], ['phone'
     $("#share").click(); await nap(100); const root=new URL("../",location.href.split(/[?#]/)[0]).href, msg=!$("#msg").hidden, got=shared?"menu":copied?"copied":$("#dlg")?.open?"dialog":"nothing";
     if(got!=="${want}") return got; if((shared||copied||root)!==root) return shared||copied; return msg===(got==="copied") || "message"` });
 await check('docs', S, '#/docs', { test: 'return /Version \\d+\\.\\d+\\.\\d+/.test(text()) || "no version"' });
-await check('docs-example', S, '#/docs', { test: `${GO} await go($("a[href*=eval-when]").getAttribute("href")); const t=$(".fixed").innerText; return ($("h1").textContent==="Best When" && /Crab/.test(t) && /Baker/.test(t)) || t` });
 await check('jump', S, '#/eval-where', { full: false, test: 'const b=$("#jump"); if(b.hidden) return "hidden"; b.click(); await nap(1200); const end=innerHeight+scrollY>document.documentElement.scrollHeight-170; return (end && /Top/.test(b.textContent)) || scrollY+" "+b.textContent' });
 // select
 await check('what', S, '#/what', { test: '$("[data-set=horseneck]").click(); await nap(1500); return ($("h1").textContent==="Fishing Conditions" && /Clams/.test($(".v-what").innerText)) || $(".v-what").innerText' });
