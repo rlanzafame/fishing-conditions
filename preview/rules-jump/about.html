@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Fishing Conditions</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  :root { --ink: #1d2733; --mute: #5b6775; --line: #d6dbe1; --bg: #f6f7f9; --card: #fff; --accent: #1f4e99; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e6eaf2; --mute: #9aa4b6; --line: #2c3545; --bg: #10141b; --card: #181e28; --accent: #8db8f0; } }
+  body { font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: var(--bg); color: var(--ink); }
+  main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { margin: 0 0 .2rem; font-size: 1.6rem; }
+  h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); margin: 2rem 0 .6rem; }
+  a { color: var(--accent); }
+  .lead { color: var(--mute); margin: 0 0 1rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; margin: .6rem 0; }
+  .card h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
+  .card p { margin: .2rem 0; }
+  .meta { font-size: .85rem; color: var(--mute); }
+  ul { padding-left: 1.2rem; margin: .4rem 0; }
+  li { margin: .2rem 0; }
+  .new { border-left: 4px solid var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>About Fishing Conditions</h1>
+  <p class="lead">Find good days for shore and small-boat fishing on the Bodega to San Francisco coast, from tides, daylight, weather, waves and closures. For planning only, not for navigation.</p>
+  <p><a href="./">Open the app</a></p>
+
+  <!-- Update this section on every build: what changed, for whom, and where to look. Remove cards for pages that are gone. -->
+  <h2>Latest build</h2>
+  <div class="card new">
+    <p class="meta">19 December 2026 · version 1.5.1</p>
+    <ul>
+      <li><a href="./#/rules">Rules</a>: each species starts closed; the arrow in the season overview opens its rules.</li>
+      <li><a href="./#/rules">Rules</a> say where they apply: all of California, fishing zones, a county or one place. Day pages show only the rules for that place.</li>
+      <li>Beaches that are closed at night are "Not allowed" for night trips.</li>
+      <li>Mussel and clam limits are confirmed. Tides load at once.</li>
+      <li><a href="./#/prefs">Preferences</a>: set your own limits with sliders, ignore the surf, wind or dark, or pick Careful or Less careful. Every answer follows.</li>
+      <li>Switch between the high tides of a day in <a href="./#/eval-where">Best Where</a>, Best When and on the day page.</li>
+      <li>Tap the tide in an answer to see its chart, then go back to exactly where you were.</li>
+      <li>A Kraken on the <a href="./">home page</a>: drag What, Where or When to it. Tap its poke pole or its bottle.</li>
+      <li>The Kraken is also the icon, in the browser and when you save the app to a home screen.</li>
+      <li>The tide picture on the home page shows the 0 ft line.</li>
+    </ul>
+  </div>
+
+  <h2>Pages</h2>
+  <!-- One card per page: <div class="card"><h3><a href="path/page.html">Name</a></h3><p>What it is for.</p></div> -->
+  <div class="card"><h3><a href="mockups/review.html">Review the mockups</a></h3><p>For a laptop: compare screens at iPhone size.</p></div>
+  <div class="card"><h3><a href="./">The app</a></h3><p>For a phone, with today's tides and forecasts.</p></div>
+  <div class="card"><h3><a href="mockups/app.html?data=mixed">The app with sample data</a></h3><p>A made-up storm that clears, so most answers appear.</p></div>
+
+  <h2>Work in progress</h2>
+  <p>Each branch on GitHub gets its own preview of these pages: <a href="https://rlanzafame.github.io/fishing-conditions/preview/">list of previews</a>. The list shows each branch's last change and when it was built.</p>
+</main>
+</body>
+</html>
