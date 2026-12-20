@@ -81,6 +81,7 @@ export const IC = {
   rules: svg('<path d="M6 3.500h9l3.500 3.500v13.500H6zM9 10h6M9 13.500h6M9 17h4"/>'), pin: svg('<path d="M12 21c4.500-5.500 6.500-8.700 6.500-11.500a6.500 6.500 0 0 0-13 0C5.500 12.300 7.500 15.500 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>'),
   gear: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'),
   help: svg('<circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.600c.2-1.300 1.200-2 2.400-2 1.300 0 2.400.8 2.400 2.100 0 1.900-2.500 1.900-2.500 3.700M12 16.300v.1"/>'),
+  share: svg('<path d="M12 14.500V3.500M8 7l4-3.700L16 7M8.500 10.500H5.500v10h13v-10h-3"/>'),
   cal: svg('<path d="M4 6h16v14H4zM4 10.500h16M8 3.500V8M16 3.500V8"/>'),
 };
 export const ICON = { horseneck: '🐚', mussels: '🦪', 'crab-shore': '🦀', boat: SKIFF };
