@@ -147,7 +147,7 @@ export const suggest = (type, item, text = 'Suggest a change') => `<a class="sma
 export const dayLink = (r) => link(r.activity.boat ? 'boat' : 'day', { place: r.place.id, act: r.activity.id, date: r.date, ...(r.alt ? { tide: r.windows[0].at } : {}) });
 
 // ---- to the Tides page and back ----
-const PAGE_NAMES = { home: 'Home', 'eval-where': 'Best Where', 'eval-when': 'Best When', day: 'the full day' };
+const PAGE_NAMES = { home: 'Home', 'eval-where': 'Best Where', 'eval-when': 'Best When', day: 'the details' };
 /** The Tides page for a place and day, with a button back to this page. w: the hours to show in the chart. */
 export const tidesLink = (place, date, w = null) => link('tides', { place: place.id, date, ...(w ? { a: w.start, b: w.end } : {}), from: location.hash.replace(/^#\/?/, '').split('?')[0] || 'home' });
 /** The button back, for under the title. Empty when the page was not opened from another one. */
