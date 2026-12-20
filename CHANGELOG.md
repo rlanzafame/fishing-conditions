@@ -8,6 +8,10 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- A share button on the Help page. On a phone it opens the phone's own share menu; on a computer it copies the link to the app.
+
 ## [1.5.1] - 2026-12-19
 
 ### Changed

@@ -77,6 +77,13 @@ await check('prefs-share', S, '#/prefs', { full: false, test: `${GO} $("[data-le
 await check('prefs-old', 'data=mixed', '#/prefs', { test: `localStorage.clear(); localStorage.setItem("fc.boat",'{"wind":{"green":7,"yellow":12},"gust":{"green":15,"yellow":20}}'); localStorage.setItem("fc.limits",'{"horseneck":-0.4}'); ${GO} await go("#/docs"); await go("#/prefs"); const r=[$('[data-row="boat|wind"] .val2').textContent,$('[data-row="horseneck|tide"] .val2').textContent,$$(".changed").length].join(); localStorage.clear(); return r==="Good up to 7, OK up to 12 knots,Water below −0.4 ft,2" || r` });
 await check('prefs-dark', S, '#/prefs', { dark: true, test: '$("[data-level=careful]").click(); $("[data-all=dark]").click(); return true' });
 await check('prefs-small', S, '#/prefs', { w: 320, h: 568, test: '$$("details").forEach(d=>d.open=true); $("[data-level=careful]").click(); $("[data-all=waves]").click(); await nap(50); return true' });
+// sharing the app: [name, coarse pointer (a phone), what the share menu does, what must happen]
+for (const [name, phone, menu, want] of [['copy', false, '', 'copied'], ['phone', true, '', 'menu'], ['phone-closed', true, 'AbortError', 'nothing'], ['phone-broken', true, 'NotAllowedError', 'copied'], ['no-clipboard', false, '', 'dialog']])
+  await check(`share-${name}`, S, '#/docs', { full: false, test: `let shared="", copied=""; const mm=window.matchMedia.bind(window); window.matchMedia=q=>/coarse/.test(q)?{matches:${phone}}:mm(q);
+    Object.defineProperty(navigator,"share",{configurable:true,value:async x=>{ if("${menu}") throw new DOMException("","${menu}"); shared=x.url; }});
+    Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async x=>{ if("${want}"==="dialog") throw new Error("no"); copied=x; }}});
+    $("#share").click(); await nap(100); const root=new URL("../",location.href.split(/[?#]/)[0]).href, msg=!$("#msg").hidden, got=shared?"menu":copied?"copied":$("#dlg")?.open?"dialog":"nothing";
+    if(got!=="${want}") return got; if((shared||copied||root)!==root) return shared||copied; return msg===(got==="copied") || "message"` });
 await check('docs', S, '#/docs', { test: 'return /Version \\d+\\.\\d+\\.\\d+/.test(text()) || "no version"' });
 await check('jump', S, '#/eval-where', { full: false, test: 'const b=$("#jump"); if(b.hidden) return "hidden"; b.click(); await nap(1200); const end=innerHeight+scrollY>document.documentElement.scrollHeight-170; return (end && /Top/.test(b.textContent)) || scrollY+" "+b.textContent' });
 // select

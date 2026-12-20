@@ -132,7 +132,7 @@ dialog { border: 0; border-radius: 18px; background: var(--card); color: var(--i
 .pick3 a { margin: 8px 0; }
 /* ---- round 3 ---- */
 .first { display: flex; flex-direction: column; min-height: calc(100vh - 124px); min-height: calc(100svh - 124px - env(safe-area-inset-bottom)); } .sampled .first { min-height: calc(100svh - 151px - env(safe-area-inset-bottom)); } .first .wheel { margin-top: auto; flex: none; } .first .over { margin: 4px 0 8px; min-height: 76px; flex: none; } .tip { margin: 0 0 auto; }
-.hbtn { width: 44px; height: 44px; display: grid; place-items: center; font-size: 24px; color: var(--mute); margin: -4px -6px -4px 0; }
+.hbtn { width: 44px; height: 44px; display: grid; place-items: center; font-size: 24px; color: var(--mute); margin: -4px -6px -4px 0; } button.hbtn { border: 0; background: none; padding: 0; } p.toast.plain { padding: 10px 14px; }
 .sect { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; font-weight: 600; } .jump { position: fixed; right: 14px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 4; box-shadow: 0 2px 10px rgb(0 0 0 / .22); border-radius: 99px; font-size: 14px; } .jump[hidden] { display: none; }
 .daypic { display: block; width: 100%; height: auto; margin-top: 6px; border-radius: 6px; } .daypic .val { font-size: 12px; } .daypic .tm { font-weight: 400; } .daypic .ax { font-size: 12px; } .over .pic { display: none; }
 @media (min-height: 640px) { .over .pic { display: block; } .first .over { min-height: 190px; } } /* shorter screens: the circle comes first */

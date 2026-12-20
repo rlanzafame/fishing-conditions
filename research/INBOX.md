@@ -4,8 +4,8 @@ Every point from our chats, numbered, so nothing is lost. Managed by `/go` (see 
 Letters: F feedback · I idea · T task · Q question for you. The section an item is in is its status.
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
-Last capture: 2026-12-20T04:43:40Z
-Next number: 75
+Last capture: 2026-12-20T14:57:30Z
+Next number: 81
 
 ## Needs you
 
@@ -15,7 +15,6 @@ Next number: 75
 - **Q6** [tides] How much later is low tide inside Bodega Harbor than at the entrance? *(12-18)*
 - **Q7** [boat] Are the skiff limits right? Gusts, seas, steepness, visibility and the Tomales mouth are Claude's judgement. *(12-18)*
 - **Q8** [surf] Are the surf limits for shore trips right? *(12-18)*
-- **Q70** [rules] Night trips: "Not allowed" at the four beaches that are closed at night, only a warning at state and county beaches. Right? *(12-19)*
 
 ## Claude can do
 
@@ -24,8 +23,15 @@ Next number: 75
 
 ## Doing
 
+- **F80** [design] Share button on the Help page: the phone's own share menu, or copy the link. On branch `share`, to be released. *(12-20)*
+
 ## Parked
 
+- **I75** [general] Content manager role, desktop only: a review page that runs on the user's computer and shows what the app says about one what, where or when, with sources and dates. The user accepts, corrects or comments; Claude updates the data files, runs the checks and releases. *(12-20)*
+- **I76** [general] Show per place how well it is known: on paper, researched, visited. *(12-20)*
+- **I77** [rules] Visit checklist per place: posted hours, parking, access, hazards. Includes Q70: are the night closures right ("Not allowed" at Stinson, Muir, China Beach and Fort Funston, only a warning at state and county beaches)? *(12-20)*
+- **I78** [general] Bring corrections from GitHub issues into the review page (I75). Issues are public: corrections to the app only, no trip notes. *(12-20)*
+- **I79** [general] Connect to the separate, private fishing notes project, once it exists. Notes never go in this repo or the app; only general rules that the user picks, such as when a species is worth trying. To decide: how such a rule is handed over, and how the app names its basis. *(12-20)*
 - **I65** [general] Preferences wizard: a few simple questions that set the limits, after the sliders have been used for a while. *(12-19)*
 - **I56** [tides] Average tidal cycle in tide charts: a typical day's rise and fall at that place, to compare a day with. This was the idea behind F52; the flat average line was a misreading. *(12-19)*
 - **I54** [tides] Moonrise and moonset in the sun and moon pop-up (needs a moon position calculation). *(12-19)*
