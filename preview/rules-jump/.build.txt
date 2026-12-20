@@ -1,2 +1,0 @@
-2026-12-19
-Version 1.5.1: arrows to the rules of each species, which start closed; Details instead of Full day
