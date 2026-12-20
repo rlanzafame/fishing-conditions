@@ -4,8 +4,8 @@ Every point from our chats, numbered, so nothing is lost. Managed by `/go` (see 
 Letters: F feedback · I idea · T task · Q question for you. The section an item is in is its status.
 
 Tags: `general` `tides` `boat` `surf` `design` `rules`
-Last capture: 2026-12-19T19:51:30Z
-Next number: 72
+Last capture: 2026-12-20T04:43:40Z
+Next number: 75
 
 ## Needs you
 
@@ -15,7 +15,6 @@ Next number: 72
 - **Q6** [tides] How much later is low tide inside Bodega Harbor than at the entrance? *(12-18)*
 - **Q7** [boat] Are the skiff limits right? Gusts, seas, steepness, visibility and the Tomales mouth are Claude's judgement. *(12-18)*
 - **Q8** [surf] Are the surf limits for shore trips right? *(12-18)*
-- **Q69** [rules] Is the Rules page clear, grouped by where each rule applies? *(12-19)*
 - **Q70** [rules] Night trips: "Not allowed" at the four beaches that are closed at night, only a warning at state and county beaches. Right? *(12-19)*
 
 ## Claude can do
@@ -38,6 +37,10 @@ Next number: 72
 
 ## Done
 
+- **F72** [rules] Rules page: an arrow per species in the season overview goes to its rules; species start closed; "Checked by Claude". *(12-19)*
+- **F73** [design] "Details" instead of "Full day" in Best When, Best What and Best Where. *(12-19)*
+- **Q74** [general] Patch releases need no check with the user first. *(12-19)*
+- **Q69** [rules] The Rules page is clear, grouped by where each rule applies. *(12-19)*
 - **T71** [general] Release 1.5.0 and delete the branches `high-tides` and `preferences`. *(12-19)*
 - **F66** [rules] Rules take the location into account (the January 2 trap date is for fishing zones 1 to 5), all rules checked again, a few more added, shown by area on the Rules page. *(12-19)*
 - **T67** [general] Everything Claude could do alone: rules check, bag limits, wave forecast log, loading. *(12-19)*

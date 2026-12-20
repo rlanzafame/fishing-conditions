@@ -18,7 +18,7 @@ const dialogOpen = () => !!document.querySelector('#dlg[open]');
 /** One answer in full, for dialogs and opened rows. `pick` = html of the button that selects it. */
 export function detail(r, data, pick = '') {
   const id = `d${++count}`; shown.set(id, { r, data });
-  return `<div data-det="${id}">${answer(r, data)}</div><div class="two"><a class="btn center" href="${dayLink(current(r))}" data-full="${id}" data-close>Full day</a>${pick}</div>`;
+  return `<div data-det="${id}">${answer(r, data)}</div><div class="two"><a class="btn center" href="${dayLink(current(r))}" data-full="${id}" data-close>Details</a>${pick}</div>`;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-det] [data-tide]'); if (!b) return;
@@ -168,7 +168,7 @@ export async function evalWhat(p) {
   if (p.turn !== S.turn) return;
   const all = t.where.activities.map(actOf).filter(Boolean).map((a) => ({ a, days: dates.map((d) => evalDay(t.where, a, d, data)) })).map((x) => ({ ...x, best: [...x.days].sort(compare)[0], n: x.days.filter(usable).length }));
   const good = all.filter((x) => usable(x.best)), other = all.filter((x) => !usable(x.best));
-  const line = (x) => { const w = x.best.windows[0]; return `<section class="card"><div class="row between"><h3>${ICON[x.a.id]} ${esc(x.a.name)}</h3>${gchip(x.best)}</div><p class="num"><b>${dayName(x.best.date)}</b>${w ? `, ${span(w.start, w.end)}` : ''}${dates.length > 1 ? ` <span class="mute small">${x.n} of ${dates.length} days could work</span>` : ''}</p>${w ? factorChips(w) : ''}${ownNote(x.a)}${warnList(x.best.warnings)}<div class="two"><a class="btn center" href="${dayLink(x.best)}">Full day</a><button class="btn main" data-set="${x.a.id}">Select</button></div></section>`; };
+  const line = (x) => { const w = x.best.windows[0]; return `<section class="card"><div class="row between"><h3>${ICON[x.a.id]} ${esc(x.a.name)}</h3>${gchip(x.best)}</div><p class="num"><b>${dayName(x.best.date)}</b>${w ? `, ${span(w.start, w.end)}` : ''}${dates.length > 1 ? ` <span class="mute small">${x.n} of ${dates.length} days could work</span>` : ''}</p>${w ? factorChips(w) : ''}${ownNote(x.a)}${warnList(x.best.warnings)}<div class="two"><a class="btn center" href="${dayLink(x.best)}">Details</a><button class="btn main" data-set="${x.a.id}">Select</button></div></section>`; };
   const m = frame('Best What', `${fixedBar('what')}${problems([data])}${good.length ? good.map(line).join('') : `<p class="card">Nothing stands out at ${esc(t.where.name)} on these days.</p>`}
     ${other.length ? `<p class="mute">${other.map((x) => `${ICON[x.a.id]} ${esc(x.a.name)}: ${esc(x.best.label.toLowerCase())}`).join('<br>')}</p>` : ''}
     <p class="small mute">Only trips listed for ${esc(t.where.name)} are checked.</p><p><a href="#/highlights">Look at all places</a></p>`, { back: true, tab: 'home', actions: gear() });

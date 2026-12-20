@@ -112,16 +112,25 @@ export async function sea(p) {
 
 // ---- Rules ----
 
-export function rules() {
+export function rules(p) {
+  const open = new Set(p.kept && p.kept.open); // the kinds of catch start closed; going back shows them as they were left
+  S.save = () => ({ open: [...open] });
   const t = trip.get(), R = S.D.rules, age = daysBetween(R.checked, S.today), old = age > R.staleDays;
   const acts = S.D.activities.filter((a) => !a.boat), own = S.D.builtIn.filter((x) => x.closed || x.hours || x.caution);
   const of = (topics) => rulesFor(R.rules, { topics, since: S.today });
   const z = R.areas.zone3;
-  frame('Rules', `<section class="card ${old ? 'warn' : ''}"><p style="margin:0">Checked by hand ${dShort(R.checked)}${old ? `, <b>${age} days ago. Check the official pages.</b>` : ', from official pages. Rules can change any day.'}</p></section>
+  const m = frame('Rules', `<section class="card ${old ? 'warn' : ''}"><p style="margin:0">Checked by Claude, ${dShort(R.checked)}${old ? `, <b>${age} days ago. Check the official pages.</b>` : ', from official pages. Rules can change any day.'}</p></section>
     <section class="card" id="zones"><h2>Where a rule applies</h2><p>Some rules cover all of California, others only a part of the coast, a county or one beach. ${IC.pin} shows where each rule applies.</p><p>Every place that comes with the app is in <b>${esc(z.name)}</b>, ${esc(z.text)}. For a trip elsewhere, check the rules there: they can differ. <a href="https://wildlife.ca.gov/Fishing/Ocean/Regulations/Fishing-Map/san-francisco" target="_blank" rel="noopener">CDFW: rules for this region</a></p><p class="small"><a href="${link('day', { place: t.where.id, act: t.where.activities.includes(t.what.id) ? t.what.id : t.where.activities[0], date: t.from, to: 'rules' })}">Only the rules for ${esc(t.where.name)}, ${dMd(t.from)}</a></p></section>
-    <h2>Seasons</h2><section class="card">${acts.map((a) => `<div class="srow"><span class="row between"><b>${ICON[a.id]} ${esc(a.short)}</b>${openChip(a, t.from)}</span>${seasonBar(a, t.from)}</div>`).join('')}<p class="small mute">For the places that come with the app. Filled months are open for all or part of the month. The outlined month is ${dShort(t.from).split(', ')[1].split(' ')[0]}, the start of your dates.</p></section>
-    ${acts.map((a) => `<h2>${esc(a.name)}</h2><section class="card">${ruleGroups(of(a.topics.filter((x) => x !== 'shellfish')))}<p class="small"><a href="${link('sheet', { act: a.id })}">Data sheet</a> · ${suggest('what', `${a.name}: rules`)}</p></section>`).join('')}
+    <h2>Seasons</h2><section class="card">${acts.map((a) => `<div class="srow"><span class="row between"><button class="jumpto" data-jump="r-${a.id}" aria-label="${esc(a.short)}: go to the rules"><b>${ICON[a.id]} ${esc(a.short)}</b><span class="arrow" aria-hidden="true">↓</span></button>${openChip(a, t.from)}</span>${seasonBar(a, t.from)}</div>`).join('')}<p class="small mute">For the places that come with the app. Filled months are open for all or part of the month. The outlined month is ${dShort(t.from).split(', ')[1].split(' ')[0]}, the start of your dates.</p></section>
+    <h2>Rules by species</h2>${acts.map((a) => `<details class="card fold" id="r-${a.id}" ${open.has(a.id) ? 'open' : ''}><summary><span aria-hidden="true">${ICON[a.id]}</span> ${esc(a.name)}</summary>${ruleGroups(of(a.topics.filter((x) => x !== 'shellfish')))}<p class="small"><a href="${link('sheet', { act: a.id })}">Data sheet</a> · ${suggest('what', `${a.name}: rules`)}</p></details>`).join('')}
     <h2>Clams and mussels: health warnings</h2><section class="card">${ruleGroups(of(['shellfish']))}</section>
     <h2>Protected areas</h2><section class="card">${ruleGroups(of(['place']))}<p class="small mute">The maps show these areas. Read the signs on site.</p></section>
     <h2>Single places</h2><section class="card">${own.map((x) => `<div class="rgroup"><h3 class="rwhere">${IC.pin}<span>${esc(x.name)}</span></h3>${placeRules(x)}</div>`).join('')}<p class="small mute">For the other places the app has no hours or closures of their own. That does not mean there are none.</p></section>`, { tab: 'rules' });
+  for (const a of acts) { const d = m.querySelector(`#r-${a.id}`); d.ontoggle = () => { if (d.open) open.add(a.id); else open.delete(a.id); }; }
+  // the arrow opens the rules of that species and goes there
+  m.querySelectorAll('[data-jump]').forEach((b) => { b.onclick = () => {
+    const d = m.querySelector(`#${b.dataset.jump}`); d.open = true;
+    d.querySelector('summary').focus({ preventScroll: true });
+    d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }; });
 }

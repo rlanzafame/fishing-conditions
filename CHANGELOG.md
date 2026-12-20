@@ -8,6 +8,14 @@ What changed in each release, newest first. Format: [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-19
+
+### Changed
+
+- Rules page: the rules of each species start closed. The arrow beside a species in the season overview opens its rules and goes there.
+- The Rules page says who checked the rules: Claude.
+- The button "Full day" in Best Where, Best When and Best What is now called "Details".
+
 ## [1.5.0] - 2026-12-19
 
 ### Added
@@ -110,7 +118,8 @@ First public release, with live data.
 - Seasons and health rules are checked by hand. The app warns when the last check is more than 7 days old.
 - For planning only, not for navigation or safety decisions.
 
-[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/rlanzafame/fishing-conditions/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/rlanzafame/fishing-conditions/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/rlanzafame/fishing-conditions/compare/v1.2.1...v1.3.0
