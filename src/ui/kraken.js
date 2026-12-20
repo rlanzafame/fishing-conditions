@@ -58,9 +58,11 @@ export function armShape(arm, i, s, move = [0, 0], strain = 0) {
 
 // The poke pole, for fishing between the rocks: a long cane, a short stiff wire, and as much fishing line with a hook.
 // The line always hangs down, so it has its own angle. The wide see-through shapes are for fingers.
-const TIP = [39, -52.5], LINE = 11;
-const POLE = `<path class="k-tap" d="M-16 17L${TIP}"/><path class="k-cane" d="M-34 40L32 -44"/><path class="k-wire" d="M32 -44L${TIP}"/><g data-line><path class="k-string" d="M0 0V${LINE}"/><path class="k-hook" d="M0 ${LINE}v3.500a2.800 2.800 0 0 1 -5.600 0v-1.500l1.500 1.200"/></g>`;
-const BOTTLE = '<rect class="k-tap" x="-14" y="-32" width="28" height="56"/><path class="k-glass" d="M-3 -26h6v9c0 4 6 5 6 11v22q0 3 -3 3h-12q-3 0 -3 -3v-22c0 -6 6 -7 6 -11z"/><rect class="k-drink" data-drink x="-7.500" y="-11" width="15" height="28" rx="2"/><path class="k-label" d="M-9 -1h18v12h-18z"/><path class="k-x" d="M-5.500 2l3.500 6m0 -6l-3.500 6M2 2l3.500 6m0 -6l-3.500 6"/><path class="k-cork" data-cork d="M-2.600 -30h5.200v5h-5.200z"/>';
+// The pole, its tip and the bottle are also used for the icon.
+export const TIP = [39, -52.5];
+const LINE = 11;
+export const POLE = `<path class="k-tap" d="M-16 17L${TIP}"/><path class="k-cane" d="M-34 40L32 -44"/><path class="k-wire" d="M32 -44L${TIP}"/><g data-line><path class="k-string" d="M0 0V${LINE}"/><path class="k-hook" d="M0 ${LINE}v3.500a2.800 2.800 0 0 1 -5.600 0v-1.500l1.500 1.200"/></g>`;
+export const BOTTLE ='<rect class="k-tap" x="-14" y="-32" width="28" height="56"/><path class="k-glass" d="M-3 -26h6v9c0 4 6 5 6 11v22q0 3 -3 3h-12q-3 0 -3 -3v-22c0 -6 6 -7 6 -11z"/><rect class="k-drink" data-drink x="-7.500" y="-11" width="15" height="28" rx="2"/><path class="k-label" d="M-9 -1h18v12h-18z"/><path class="k-x" d="M-5.500 2l3.500 6m0 -6l-3.500 6M2 2l3.500 6m0 -6l-3.500 6"/><path class="k-cork" data-cork d="M-2.600 -30h5.200v5h-5.200z"/>';
 
 /** The head alone, around [170, 146]. Also used for the icon (scripts/make-icons.mjs). */
 export const HEAD = `<path class="k-arm" d="M149 172C150 162 139 154 139 138C139 121 152 109 171 108C190 109 202 121 202 138C202 154 190 162 191 172Q181 179 170 176Q159 179 149 172Z"/>
